@@ -36,3 +36,6 @@
 
 /app/assets/builds/*
 !/app/assets/builds/.keep
+
+# 課題の仕様（手元にだけ置き、リポジトリには載せない）
+/docs/requirements/技術試験_ひるどき_課題とレギュレーション.*

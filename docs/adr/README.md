@@ -10,3 +10,11 @@
 | 番号 | タイトル | ステータス |
 |---|---|---|
 | [0001](0001-use-postgresql.md) | DB に PostgreSQL を採用する | 承認済み |
+| [0002](0002-deploy-to-heroku.md) | 稼働環境に Heroku を使う | 置き換え済み（→ 0008） |
+| [0003](0003-authentication-with-has-secure-password.md) | 認証は has_secure_password で自作する | 承認済み |
+| [0004](0004-store-images-in-database.md) | 弁当の画像は Active Storage で PostgreSQL に保存する | 置き換え済み（→ 0009） |
+| [0005](0005-mobile-first-single-layout.md) | UI はスマホ幅の1レイアウトで作り、UI ライブラリは使わない | 承認済み |
+| [0006](0006-workaround-capybara-chrome-reset.md) | Capybara のセッションリセットが Chrome 158 以降で失敗する問題を、テスト側で回避する | 承認済み |
+| [0007](0007-no-solid-adapters-on-heroku.md) | 本番のキャッシュ・ジョブ・WebSocket は Solid 系を使わず、プロセス内で済ませる | 置き換え済み（→ 0008） |
+| [0008](0008-deploy-to-lightsail-with-kamal.md) | Kamal で Amazon Lightsail にデプロイする | 承認済み |
+| [0009](0009-store-images-on-disk.md) | 弁当の画像は Active Storage でサーバーのディスクに保存する | 承認済み |
