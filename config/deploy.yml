@@ -7,7 +7,7 @@ image: hirudoki
 # Deploy to these servers.
 servers:
   web:
-    - 192.168.0.1
+    - 52.198.251.248
   # job:
   #   hosts:
   #     - 192.168.0.1
@@ -20,9 +20,9 @@ servers:
 #
 # Don't use this when deploying to multiple web servers (then you have to terminate SSL at your load balancer).
 #
-# proxy:
-#   ssl: true
-#   host: app.example.com
+proxy:
+  ssl: true
+  host: hirudoki.kurahashi-app.com
 
 # Where you keep your container images.
 registry:
@@ -40,7 +40,10 @@ registry:
 env:
   secret:
     - RAILS_MASTER_KEY
+    - HIRUDOKI_DATABASE_PASSWORD
   clear:
+    DB_HOST: hirudoki-db
+
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
     # When you start using multiple servers, you should split out job processing to a dedicated machine.
     SOLID_QUEUE_IN_PUMA: true
@@ -91,10 +94,26 @@ builder:
   #   - RAILS_MASTER_KEY
 
 # Use a different ssh user than root
-# ssh:
-#   user: app
+ssh:
+  user: ubuntu
+  keys:
+    - ~/.ssh/hirudoki_lightsail
 
 # Use accessory services (secrets come from .kamal/secrets).
+# PostgreSQL はアプリと同じサーバーに置く（ADR-0008）。ポートは公開しない。
+# 18 以降の公式イメージは、データのボリュームを /var/lib/postgresql に付ける。
+accessories:
+  db:
+    image: postgres:18
+    host: 52.198.251.248
+    env:
+      clear:
+        POSTGRES_USER: hirudoki
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql
+#
 # accessories:
 #   db:
 #     image: mysql:8.0

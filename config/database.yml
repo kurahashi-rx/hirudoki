@@ -88,6 +88,7 @@ production:
   primary: &primary_production
     <<: *default
     database: hirudoki_production
+    host: <%= ENV["DB_HOST"] %>
     username: hirudoki
     password: <%= ENV["HIRUDOKI_DATABASE_PASSWORD"] %>
   cache:
