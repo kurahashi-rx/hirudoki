@@ -1,6 +1,6 @@
 # hirudoki の構成
 
-最終更新：2026-12-20（M0「本番の疎通」の初回デプロイ前）
+最終更新：2026-12-20（M0「本番の疎通」の完了）
 
 「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今は仮のトップページ1枚だけで、テーブルはまだ無い。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、マイルストーンごとの仕様は `docs/specs/` に書く。
@@ -8,7 +8,7 @@
 
 ## 本番の構成
 
-**まだデプロイしていない。** 以下は ADR-0008〜0012 で決めた形で、設定は `config/deploy.yml` にある。
+https://hirudoki.kurahashi-app.com で公開している（2026-12-20 に初回デプロイ）。ADR-0008〜0012 で決めた形で、設定は `config/deploy.yml` にある。
 
 ```mermaid
 flowchart LR
@@ -22,8 +22,8 @@ flowchart LR
 
 | 項目 | 内容 |
 |---|---|
-| サーバー | 東京リージョンの 2GB プラン。最新の Ubuntu LTS、スワップ 2GB（ADR-0010） |
-| URL と HTTPS | `hirudoki.<取得済みのドメイン>`。Cloudflare は DNS のみで、kamal-proxy が Let's Encrypt の証明書で終端する（ADR-0011） |
+| サーバー | 東京リージョンの 2GB プラン。静的 IP `52.198.251.248`、Ubuntu 24.04 LTS、Docker は Ubuntu の `docker.io`、スワップ 2GB（ADR-0010） |
+| URL と HTTPS | `hirudoki.kurahashi-app.com`。Cloudflare は DNS のみで、kamal-proxy が Let's Encrypt の証明書で終端する（ADR-0011） |
 | イメージ | Rails が生成した `Dockerfile` から作る |
 | DB のマイグレーション | コンテナの起動時に `bin/docker-entrypoint` が `db:prepare` を実行する |
 | キャッシュ・ジョブ・WebSocket | Solid Cache・Solid Queue・Solid Cable（Rails 8 の標準）。それぞれ別の DB を使う |
@@ -31,6 +31,18 @@ flowchart LR
 | 秘密情報 | `.kamal/secrets` で取り出し方を決め、環境変数で渡す。今は `RAILS_MASTER_KEY` だけ。DB のパスワードは Rails credentials から取り出す（ADR-0012） |
 | デプロイの接続 | `ubuntu` ユーザーに SSH 鍵 `~/.ssh/hirudoki_lightsail` で接続する |
 | バックアップ | Lightsail の自動スナップショット（1日1回、直近7回分）で、インスタンスごと取る |
+
+### デプロイのしかた
+
+SSH 鍵にパスフレーズがあるので、先に `ssh-agent` に登録してから実行する。コミット済みの内容がデプロイされる。
+
+```bash
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/hirudoki_lightsail
+bin/kamal deploy
+```
+
+初回デプロイ時の実測（2GB のサーバー）：全体の使用は約 920MB（アプリ約 305MiB、PostgreSQL 約 97MiB、kamal-proxy 約 9MiB）で、ADR-0010 の見積もりの範囲。
 
 ### 開発環境との違い
 
@@ -67,5 +79,6 @@ Rails 標準と違うところだけを書く。
 
 ## 未決事項
 
+- 画像を縮小して表示するには `ruby-vips` の gem が要る（今は `Gemfile` に無く、`bin/rails runner` で警告が出る）。画像の機能を作るときに足す
 - 提出時のリポジトリの見せ方（公開するか、評価担当者を招待するか）。今は private
 - シードの献立の日付の決め方。注文できるのは当日〜14日先なので、評価が提出の何日もあとでも試せるようにする
