@@ -21,3 +21,5 @@
 | [0010](0010-lightsail-2gb-instance.md) | インスタンスは東京リージョンの 2GB プランにする | 承認済み |
 | [0011](0011-https-with-kamal-proxy.md) | サブドメインで公開し、HTTPS は kamal-proxy の Let's Encrypt で終端する | 承認済み |
 | [0012](0012-db-password-in-rails-credentials.md) | 本番の DB パスワードは Rails credentials に保存する | 承認済み |
+| [0013](0013-deploy-manually-from-local.md) | デプロイは手元の PC から手動で実行する | 承認済み |
+| [0014](0014-time-zone-asia-tokyo.md) | 日時は timestamptz で保存し、タイムゾーンは日本時間にする | 承認済み |

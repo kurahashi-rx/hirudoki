@@ -8,7 +8,7 @@
 
 ## 本番の構成
 
-https://hirudoki.kurahashi-app.com で公開している（2026-12-20 に初回デプロイ）。ADR-0008〜0012 で決めた形で、設定は `config/deploy.yml` にある。
+https://hirudoki.kurahashi-app.com で公開している（2026-12-20 に初回デプロイ）。ADR-0008〜0013 で決めた形で、設定は `config/deploy.yml` にある。
 
 ```mermaid
 flowchart LR
@@ -75,6 +75,7 @@ Rails 標準と違うところだけを書く。
 
 決めたが、まだ入っていないもの：
 
+- 日時の列の `timestamptz` 化と、DB・接続のタイムゾーンの設定（ADR-0014）。業務のテーブルを作る前に入れる
 - 認証の bcrypt（ADR-0003）。`Gemfile` ではコメントアウトのまま
 - Active Storage のテーブル（ADR-0009）
 
