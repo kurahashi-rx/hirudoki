@@ -22,14 +22,14 @@ flowchart LR
 
 | 項目 | 内容 |
 |---|---|
-| サーバー | 東京リージョンの 2GB プラン。静的 IP `52.198.251.248`、Ubuntu 24.04 LTS、Docker は Ubuntu の `docker.io`、スワップ 2GB（ADR-0010） |
+| サーバー | 東京リージョンの 2GB プラン。静的 IP、Ubuntu 24.04 LTS、Docker は Ubuntu の `docker.io`、スワップ 2GB（ADR-0010） |
 | URL と HTTPS | `hirudoki.kurahashi-app.com`。Cloudflare は DNS のみで、kamal-proxy が Let's Encrypt の証明書で終端する（ADR-0011） |
 | イメージ | Rails が生成した `Dockerfile` から作る |
 | DB のマイグレーション | コンテナの起動時に `bin/docker-entrypoint` が `db:prepare` を実行する |
 | キャッシュ・ジョブ・WebSocket | Solid Cache・Solid Queue・Solid Cable（Rails 8 の標準）。それぞれ別の DB を使う |
 | 画像 | Active Storage のディスク保存（`/rails/storage`） |
 | 秘密情報 | `.kamal/secrets` で取り出し方を決め、環境変数で渡す。今は `RAILS_MASTER_KEY` だけ。DB のパスワードは Rails credentials から取り出す（ADR-0012） |
-| デプロイの接続 | `ubuntu` ユーザーに SSH 鍵 `~/.ssh/hirudoki_lightsail` で接続する |
+| デプロイの接続 | SSH の鍵認証で接続する |
 | バックアップ | Lightsail の自動スナップショット（1日1回、直近7回分）で、インスタンスごと取る |
 
 ### デプロイのしかた
@@ -38,7 +38,7 @@ SSH 鍵にパスフレーズがあるので、先に `ssh-agent` に登録して
 
 ```bash
 eval "$(ssh-agent -s)"
-ssh-add ~/.ssh/hirudoki_lightsail
+ssh-add <デプロイ用の秘密鍵のパス>
 bin/kamal deploy
 ```
 
@@ -66,6 +66,7 @@ Rails 標準と違うところだけを書く。
 | `spec/support/capybara_chrome_reset.rb` | Chrome 158 以降の問題の回避策（ADR-0006）。Capybara を上げたら最初に確認する |
 | `docs/requirements/` | 課題の仕様とレギュレーション。絶対条件で、ADR や仕様書より優先する。書き換えない。課題文は git の管理外で、手元にだけ置く（リポジトリにはフォルダだけがある） |
 | `docs/adr/` | 設計判断の記録 |
+| `docs/plan/` | マイルストーンの計画（`マイルストーン.md`）と、進め方（`進め方.md`） |
 | `docs/specs/` | マイルストーンごとの仕様・設計・テスト観点と、全体のユースケース一覧（`usecases.md`） |
 | `docs/worklog.md` | 作業ログ。提出物の1つ |
 | `config/ci.rb` | `bin/ci` の手順。RSpec と Tailwind のビルドに差し替えてある |
