@@ -23,7 +23,7 @@
 | `config/deploy.yml` の `env` | `DB_HOST: hirudoki-db` と、秘密情報の `HIRUDOKI_DATABASE_PASSWORD` を足す | アプリから DB のコンテナに接続する |
 | `.kamal/secrets` | DB のパスワードの取り出し方を足す（値そのものは書かない） | このファイルは git で管理される |
 | `config/database.yml` | `production` の `primary` に `host: <%= ENV["DB_HOST"] %>` を足す。cache・queue・cable は `primary` の設定を引き継ぐ | 生成されたままでは、同じコンテナの中の DB につなごうとする |
-| `config/environments/production.rb` と `config/deploy.yml` の `proxy` | HTTPS にするなら `assume_ssl`・`force_ssl` と、`proxy` のドメインを設定する | ドメインを決めてから |
+| `config/environments/production.rb` と `config/deploy.yml` の `proxy` | HTTPS にするなら `assume_ssl`・`force_ssl` と、`proxy` のドメインを設定する | 0011 |
 | `config/application.rb` | `config.time_zone = "Asia/Tokyo"` にする | 締切は提供日当日の 10:00（課題 3-1）。Rails の既定は UTC で、手元の WSL は日本時間、本番のコンテナは UTC なので、指定しないと手元と本番でずれる |
 | `PagesController#home`（新規） | 空のアクション。`config/routes.rb` に `root "pages#home"` | 仮のトップページ |
 | `app/views/pages/home.html.erb`（新規） | 見出し「ひるどき」と一言の説明 | 表示の確認用 |

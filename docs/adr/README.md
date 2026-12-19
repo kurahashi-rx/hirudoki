@@ -18,3 +18,6 @@
 | [0007](0007-no-solid-adapters-on-heroku.md) | 本番のキャッシュ・ジョブ・WebSocket は Solid 系を使わず、プロセス内で済ませる | 置き換え済み（→ 0008） |
 | [0008](0008-deploy-to-lightsail-with-kamal.md) | Kamal で Amazon Lightsail にデプロイする | 承認済み |
 | [0009](0009-store-images-on-disk.md) | 弁当の画像は Active Storage でサーバーのディスクに保存する | 承認済み |
+| [0010](0010-lightsail-2gb-instance.md) | インスタンスは東京リージョンの 2GB プランにする | 承認済み |
+| [0011](0011-https-with-kamal-proxy.md) | サブドメインで公開し、HTTPS は kamal-proxy の Let's Encrypt で終端する | 承認済み |
+| [0012](0012-db-password-in-rails-credentials.md) | 本番の DB パスワードは Rails credentials に保存する | 承認済み |

@@ -8,7 +8,7 @@
 
 ## 本番の構成
 
-**まだデプロイしていない。** 以下は ADR-0008・0009 で決めた形で、`config/deploy.yml` はまだ生成されたまま。
+**まだデプロイしていない。** 以下は ADR-0008〜0012 で決めた形で、`config/deploy.yml` はまだ生成されたまま。
 
 ```mermaid
 flowchart LR
@@ -22,11 +22,13 @@ flowchart LR
 
 | 項目 | 内容 |
 |---|---|
+| サーバー | 東京リージョンの 2GB プラン。最新の Ubuntu LTS、スワップ 2GB（ADR-0010） |
+| URL と HTTPS | `hirudoki.<取得済みのドメイン>`。Cloudflare は DNS のみで、kamal-proxy が Let's Encrypt の証明書で終端する（ADR-0011） |
 | イメージ | Rails が生成した `Dockerfile` から作る |
 | DB のマイグレーション | コンテナの起動時に `bin/docker-entrypoint` が `db:prepare` を実行する |
 | キャッシュ・ジョブ・WebSocket | Solid Cache・Solid Queue・Solid Cable（Rails 8 の標準）。それぞれ別の DB を使う |
 | 画像 | Active Storage のディスク保存（`/rails/storage`） |
-| 秘密情報 | `.kamal/secrets` で取り出し方を決め、環境変数で渡す。今は `RAILS_MASTER_KEY` だけ |
+| 秘密情報 | `.kamal/secrets` で取り出し方を決め、環境変数で渡す。今は `RAILS_MASTER_KEY` だけ。DB のパスワードは Rails credentials に置く（ADR-0012、未設定） |
 | バックアップ | Lightsail の自動スナップショット（1日1回、直近7回分）で、インスタンスごと取る |
 
 ### 開発環境との違い
@@ -64,8 +66,5 @@ Rails 標準と違うところだけを書く。
 
 ## 未決事項
 
-- Lightsail のインスタンスのプラン（アプリと PostgreSQL が同居できるメモリが要る）
-- ドメインと HTTPS の終端（kamal-proxy の Let's Encrypt か、Cloudflare を前に置くか）
-- DB のパスワードの保管場所（`.kamal/secrets` がどこから読むか）
 - 提出時のリポジトリの見せ方（公開するか、評価担当者を招待するか）。今は private
 - シードの献立の日付の決め方。注文できるのは当日〜14日先なので、評価が提出の何日もあとでも試せるようにする
