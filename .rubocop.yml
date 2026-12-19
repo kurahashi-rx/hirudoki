@@ -1,0 +1,11 @@
+# Omakase Ruby styling for Rails
+inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+
+# pending（保留中）のルールも有効にする。gem 更新で新ルールが入ったら Dependabot の PR の CI で気づける
+AllCops:
+  NewCops: enable
+
+# RSpec と FactoryBot の書き方もチェックする
+plugins:
+  - rubocop-rspec
+  - rubocop-factory_bot
