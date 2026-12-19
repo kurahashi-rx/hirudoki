@@ -76,7 +76,6 @@ Rails 標準と違うところだけを書く。
 
 決めたが、まだ入っていないもの：
 
-- 本番の PostgreSQL のタイムゾーンの反映（ADR-0014）。`config/deploy.yml` には書いてあり、`bin/kamal accessory reboot db` で反映する
 - 認証の bcrypt（ADR-0003）。`Gemfile` ではコメントアウトのまま
 - Active Storage のテーブル（ADR-0009）
 
