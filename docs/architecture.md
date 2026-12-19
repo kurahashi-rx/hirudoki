@@ -25,6 +25,7 @@ flowchart LR
 | サーバー | 東京リージョンの 2GB プラン。静的 IP、Ubuntu 24.04 LTS、Docker は Ubuntu の `docker.io`、スワップ 2GB（ADR-0010） |
 | URL と HTTPS | `hirudoki.kurahashi-app.com`。Cloudflare は DNS のみで、kamal-proxy が Let's Encrypt の証明書で終端する（ADR-0011） |
 | イメージ | Rails が生成した `Dockerfile` から作る |
+| 日時 | Rails が作る列は `timestamptz`。PostgreSQL のタイムゾーンは `Asia/Tokyo`。Rails の接続は UTC（ADR-0014） |
 | DB のマイグレーション | コンテナの起動時に `bin/docker-entrypoint` が `db:prepare` を実行する |
 | キャッシュ・ジョブ・WebSocket | Solid Cache・Solid Queue・Solid Cable（Rails 8 の標準）。それぞれ別の DB を使う |
 | 画像 | Active Storage のディスク保存（`/rails/storage`） |
@@ -75,7 +76,7 @@ Rails 標準と違うところだけを書く。
 
 決めたが、まだ入っていないもの：
 
-- 日時の列の `timestamptz` 化と、DB・接続のタイムゾーンの設定（ADR-0014）。業務のテーブルを作る前に入れる
+- 本番の PostgreSQL のタイムゾーンの反映（ADR-0014）。`config/deploy.yml` には書いてあり、`bin/kamal accessory reboot db` で反映する
 - 認証の bcrypt（ADR-0003）。`Gemfile` ではコメントアウトのまま
 - Active Storage のテーブル（ADR-0009）
 

@@ -106,6 +106,8 @@ accessories:
   db:
     image: postgres:18
     host: 52.198.251.248
+    # psql やバッチの接続を日本時間にする（ADR-0014）。Rails は自分の接続を UTC にする
+    cmd: postgres -c timezone=Asia/Tokyo
     env:
       clear:
         POSTGRES_USER: hirudoki

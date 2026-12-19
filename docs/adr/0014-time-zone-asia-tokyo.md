@@ -20,7 +20,7 @@ DB を直接見る調査や、バッチ処理・PostgreSQL の関数で日時を
 
 | 案 | 良い点 | 採用しない理由 |
 |---|---|---|
-| `timestamptz` で保存し、接続のタイムゾーンを日本時間にする | DB を直接見ても日本時間で読める。保存するのは時点そのものなので、接続の設定が違っても指す時刻は変わらない | ―（採用） |
+| `timestamptz` で保存し、PostgreSQL サーバーのタイムゾーンを日本時間にする | DB を直接見ても日本時間で読める。保存するのは時点そのものなので、接続の設定が違っても指す時刻は変わらない | ―（採用） |
 | `timestamp` に UTC で保存（Rails の既定） | 設定が要らない | 直接見ると9時間前に見える。SQL で日付や時刻を扱うたびに変換が要る |
 | `timestamp` に日本時間で保存（`default_timezone = :local`） | DB を直接見ても日本時間で読める | 使われるのは OS の時刻なので、コンテナの `TZ` の指定も要る。指定や接続の設定が漏れると9時間ずれた値が入り、後から見分けにくい |
 
@@ -32,13 +32,15 @@ DB を直接見る調査や、バッチ処理・PostgreSQL の関数で日時を
 
 - `config.time_zone = "Asia/Tokyo"` にする
 - Rails が作る日時の列を `timestamptz` にする（PostgreSQL アダプタの `datetime_type`）
-- Rails の接続と PostgreSQL サーバーのタイムゾーンを `Asia/Tokyo` にする
+- PostgreSQL サーバーのタイムゾーンを `Asia/Tokyo` にする
+- Rails の接続のタイムゾーンは、既定の UTC のままにする。Rails は時刻を UTC の値で、オフセットを付けずに送るので、接続を日本時間にすると日本時間と解釈される。手元で試すと、9:30 の保存が 0:30（9時間前）になった（2026-12-20）
 - 現在の日時は `Time.current`・`Date.current` で取り、`Time.now`・`Date.today` は使わない
 - 業務のテーブルを作る前に設定する
 
 ## 結果
 
-- psql、バッチ、SQL の `now()`・`CURRENT_DATE` が日本時間になる
+- psql やバッチなど、Rails 以外の接続では、表示と `CURRENT_DATE` が日本時間になる
+- Rails から実行する生の SQL では、`CURRENT_DATE` が UTC の日付になる（日本時間の0〜9時は前日）。今日の日付は `Date.current` を渡す
 - タイムゾーンを指定し直した接続では、その指定に合わせて表示される
 - 作成済みの Solid Queue・Solid Cache・Solid Cable のテーブルは `timestamp`（UTC）のまま。Rails の内部でだけ使うので変えない
 - 提供日は `date` 型なので、タイムゾーンによる変換は起きない
