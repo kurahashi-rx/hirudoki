@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+  <%= render "shared/head" %>
+
+  <body>
+    <div class="mx-auto max-w-md">
+      <header class="border-b-2 border-gray-900 px-4 py-3">
+        <%# 左右の列を同じ幅にして、見出しを中央に置く %>
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <h1 class="col-start-2 text-center text-lg font-bold"><%= content_for(:title) %></h1>
+          <div class="flex items-center justify-end gap-2">
+            <span class="rounded-md border border-gray-900 px-2 py-0.5 text-xs whitespace-nowrap"><%= t(".admin_tag") %></span>
+            <%= button_to t(".logout"), admin_logout_path, method: :delete,
+                  class: "min-h-11 cursor-pointer text-sm whitespace-nowrap underline" %>
+          </div>
+        </div>
+      </header>
+
+      <main class="px-4 py-6">
+        <%= render "shared/flash" %>
+        <%= yield %>
+      </main>
+    </div>
+  </body>
+</html>

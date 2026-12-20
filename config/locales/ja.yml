@@ -23,3 +23,25 @@ ja:
         western: 洋食
         chinese: 中華
         healthy: ヘルシー
+
+  layouts:
+    admin:
+      admin_tag: 管理者
+      logout: ログアウト
+
+  admin:
+    base:
+      require_admin: ログインしてください
+    sessions:
+      new:
+        title: 管理者ログイン
+        submit: ログインする
+      create:
+        success: ログインしました
+        failure: メールアドレスまたはパスワードが違います
+        too_many_attempts: しばらくしてからもう一度お試しください
+      destroy:
+        success: ログアウトしました
+    bentos:
+      index:
+        title: 弁当一覧
