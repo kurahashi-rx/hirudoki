@@ -7,3 +7,27 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+# 管理者。画面からは作らないので、ここで用意する（提出時に README で渡すテスト用の値）
+Admin.find_or_create_by!(email: "admin@example.com") do |admin|
+  admin.name = "管理者"
+  admin.password = "pSUx1@mGpxI44F"
+end
+
+# 弁当（ワイヤフレームの5件）。名前で探すので、何度流しても増えない
+[
+  { name: "鮭の塩焼き弁当", price: 680, bento_type: "japanese", position: 1, on_sale: true,
+    description: "焼き鮭、だし巻き卵、ひじき煮。" },
+  { name: "ハンバーグ弁当", price: 750, bento_type: "western", position: 2, on_sale: true,
+    description: "デミグラスソースのハンバーグとポテトサラダ。" },
+  { name: "油淋鶏弁当", price: 720, bento_type: "chinese", position: 3, on_sale: true,
+    description: "香味だれの油淋鶏と青菜炒め。" },
+  { name: "蒸し鶏と雑穀米弁当", price: 690, bento_type: "healthy", position: 4, on_sale: true,
+    description: "蒸し鶏、温野菜、雑穀米。" },
+  { name: "酢豚弁当", price: 700, bento_type: "chinese", position: 5, on_sale: false,
+    description: "黒酢の酢豚。" }
+].each do |attributes|
+  Bento.find_or_create_by!(name: attributes[:name]) do |bento|
+    bento.assign_attributes(attributes)
+  end
+end
