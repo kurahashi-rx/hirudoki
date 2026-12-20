@@ -37,4 +37,98 @@ RSpec.describe "管理者の弁当一覧", :aggregate_failures, type: :system do
 
     expect(all("li h2").map(&:text)).to eq(%w[さきの弁当 あとの弁当])
   end
+
+  describe "登録" do
+    def fill_in_bento(name: "唐揚げ弁当", price: "700")
+      fill_in "弁当名", with: name
+      choose "洋食"
+      fill_in "価格（税抜・1個あたり）", with: price
+    end
+
+    def fill_in_and_submit(**attributes)
+      fill_in_bento(**attributes)
+      click_button "登録する"
+    end
+
+    def submit_bento(**attributes)
+      visit new_admin_bento_path
+      fill_in_and_submit(**attributes)
+    end
+
+    def submit_without_required_fields
+      visit new_admin_bento_path
+      fill_in "説明", with: "残る説明"
+      fill_in "表示順", with: ""
+      uncheck "販売する（オフにすると利用者に表示されない）"
+      click_button "登録する"
+    end
+
+    it "一覧から登録フォームを開いて登録すると、一覧に出る" do
+      visit admin_bentos_path
+      click_link "＋ 弁当を登録する"
+      fill_in_and_submit
+
+      expect(page).to have_css("[role=status]", text: "弁当を登録しました")
+      expect(find("li", text: "唐揚げ弁当")).to have_text("洋食").and have_text("700円").and have_text("販売中")
+    end
+
+    it "未登録の項目があると、件数と各項目のメッセージを出し、入力した値を残す" do
+      submit_without_required_fields
+
+      expect(page).to have_text("4件の入力に誤りがあります")
+      { name: "弁当名", bento_type: "弁当タイプ", price: "価格", position: "表示順" }.each do |attribute, label|
+        expect(page).to have_css("#bento_#{attribute}_errors", text: "#{label}を入力してください")
+      end
+    end
+
+    it "エラーで戻ったフォームに、説明とチェックの状態を残す" do
+      submit_without_required_fields
+
+      expect(page).to have_field("説明", with: "残る説明")
+      expect(page).to have_unchecked_field("販売する（オフにすると利用者に表示されない）")
+    end
+
+    it "数値でない価格も、入力したまま残す" do
+      submit_bento(price: "abc")
+
+      expect(page).to have_css("#bento_price_errors")
+      expect(page).to have_field("弁当名", with: "唐揚げ弁当")
+      expect(page).to have_checked_field("洋食")
+      expect(page).to have_field("価格（税抜・1個あたり）", with: "abc")
+    end
+
+    it "表示順の初期値は件数＋1で、タイプは未選択、販売するはオン" do
+      create_list(:bento, 2)
+
+      visit new_admin_bento_path
+
+      expect(page).to have_field("表示順", with: "3")
+      expect(page).to have_no_checked_field("bento[bento_type]")
+      expect(page).to have_checked_field("販売する（オフにすると利用者に表示されない）")
+    end
+
+    it "キャンセルで一覧へ戻る" do
+      visit new_admin_bento_path
+      click_link "キャンセル"
+
+      expect(page).to have_current_path(admin_bentos_path)
+    end
+
+    %w[0 100000].each do |price|
+      it "価格 #{price} は登録できる" do
+        submit_bento(price: price)
+
+        expect(page).to have_css("[role=status]", text: "弁当を登録しました")
+      end
+    end
+
+    %w[-1 100001].each do |price|
+      it "価格 #{price} は弾かれる" do
+        submit_bento(price: price)
+
+        expect(page).to have_text("1件の入力に誤りがあります")
+        expect(page).to have_css("#bento_price_errors")
+      end
+    end
+  end
 end

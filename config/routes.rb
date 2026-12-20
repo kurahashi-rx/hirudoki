@@ -13,7 +13,7 @@ Rails.application.routes.draw do
     get "login" => "sessions#new"
     post "login" => "sessions#create"
     delete "logout" => "sessions#destroy"
-    resources :bentos, only: %i[index]
+    resources :bentos, only: %i[index new create]
   end
 
   # Defines the root path route ("/")

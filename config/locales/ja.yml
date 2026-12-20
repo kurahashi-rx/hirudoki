@@ -24,6 +24,14 @@ ja:
         chinese: 中華
         healthy: ヘルシー
 
+  shared:
+    form_errors:
+      summary: "%{count}件の入力に誤りがあります"
+    form_actions:
+      cancel: キャンセル
+    required_tag:
+      required: 必須
+
   layouts:
     admin:
       admin_tag: 管理者
@@ -46,6 +54,17 @@ ja:
       index:
         title: 弁当一覧
         empty: まだ弁当が登録されていません
+        new: ＋ 弁当を登録する
+      new:
+        title: 弁当の登録
+      create:
+        success: 弁当を登録しました
+      form:
+        image: 画像（1枚）
+        image_placeholder: 未選択
+        price: 価格（税抜・1個あたり）
+        price_hint: 0以上の整数
+        on_sale: 販売する（オフにすると利用者に表示されない）
       bento:
         image: 画像
         on_sale: 販売中

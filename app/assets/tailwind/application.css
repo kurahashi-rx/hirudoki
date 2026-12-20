@@ -1,1 +1,6 @@
 @import "tailwindcss";
+
+/* エラーのある項目を Rails が包む div で、ラベルと「必須」タグの並びが崩れないようにする */
+.field_with_errors {
+  display: contents;
+}

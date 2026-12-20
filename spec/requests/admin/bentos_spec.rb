@@ -34,4 +34,60 @@ RSpec.describe "管理者の弁当", :aggregate_failures, type: :request do
       end
     end
   end
+
+  describe "GET /admin/bentos/new" do
+    it "未ログインならログイン画面へ移る" do
+      get new_admin_bento_path
+
+      expect(response).to redirect_to(admin_login_path)
+    end
+  end
+
+  describe "POST /admin/bentos" do
+    let(:valid_params) { { name: "唐揚げ弁当", bento_type: "japanese", price: "700", position: "1", on_sale: "1" } }
+
+    def post_bento(overrides = {})
+      post admin_bentos_path, params: { bento: valid_params.merge(overrides) }
+    end
+
+    describe "未ログイン" do
+      it "弁当を増やさず、ログイン画面へ移る" do
+        expect { post_bento }.not_to change(Bento, :count)
+        expect(response).to redirect_to(admin_login_path)
+      end
+    end
+
+    describe "ログイン済み" do
+      before { sign_in_as_admin(admin) }
+
+      it "正しい値なら1件増えて一覧へ移る" do
+        expect { post_bento(description: "鶏の唐揚げ", on_sale: "0") }.to change(Bento, :count).by(1)
+
+        expect(response).to redirect_to(admin_bentos_path)
+        expect(Bento.last).to have_attributes(name: "唐揚げ弁当", description: "鶏の唐揚げ", bento_type: "japanese",
+                                              price: 700, position: 1, on_sale: false)
+      end
+
+      it "誤った値なら増えず 422" do
+        expect { post_bento(name: "", price: "-1") }.not_to change(Bento, :count)
+
+        expect(response).to have_http_status(422)
+      end
+
+      it "4つ以外のタイプは 500 にならず 422" do
+        expect { post_bento(bento_type: "french") }.not_to change(Bento, :count)
+
+        expect(response).to have_http_status(422)
+        expect(response.body).to include("一覧にありません")
+      end
+
+      it "タイプが未選択のときのエラーは「入力してください」の1件だけ" do
+        post admin_bentos_path, params: { bento: valid_params.except(:bento_type) }
+
+        expect(response).to have_http_status(422)
+        expect(response.body).to include("1件の入力に誤りがあります", "入力してください")
+        expect(response.body).not_to include("一覧にありません")
+      end
+    end
+  end
 end

@@ -1,0 +1,69 @@
+<%# 登録と、M3 の編集で使う。送信先と送信ボタンの文言は bento が保存済みかで決まる %>
+<%# locals: (bento:) %>
+<% input_class = "min-h-11 w-full rounded-lg border-2 border-gray-900 px-3" %>
+
+<%# ブラウザの標準の検証は使わず、サーバー側の検証の結果を出す（ADR-0005） %>
+<%= form_with model: [ :admin, bento ], class: "space-y-5", html: { novalidate: true } do |f| %>
+  <%= render "shared/form_errors", record: bento %>
+
+  <%# 画像は M3。M1 は枠だけ %>
+  <div>
+    <p class="mb-1 font-bold"><%= t(".image") %></p>
+    <div class="flex aspect-4/3 w-full items-center justify-center rounded-lg border border-gray-300 bg-gray-200 text-sm text-gray-600">
+      <%= t(".image_placeholder") %>
+    </div>
+  </div>
+
+  <div>
+    <div class="mb-1">
+      <%= f.label :name, class: "font-bold" %><%= render "shared/required_tag" %>
+    </div>
+    <%= f.text_field :name, class: input_class %>
+    <%= render "shared/field_errors", record: bento, attribute: :name %>
+  </div>
+
+  <fieldset>
+    <legend class="mb-1">
+      <span class="font-bold"><%= Bento.human_attribute_name(:bento_type) %></span><%= render "shared/required_tag" %>
+    </legend>
+    <div class="grid grid-cols-2 gap-2">
+      <% Bento.bento_types.each_key do |type| %>
+        <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 border-gray-300 px-3">
+          <%= f.radio_button :bento_type, type %>
+          <%= Bento.human_attribute_name("bento_types.#{type}") %>
+        </label>
+      <% end %>
+    </div>
+    <%= render "shared/field_errors", record: bento, attribute: :bento_type %>
+  </fieldset>
+
+  <div>
+    <div class="mb-1">
+      <%= f.label :price, t(".price"), class: "font-bold" %><%= render "shared/required_tag" %>
+    </div>
+    <%= f.text_field :price, inputmode: "numeric", class: input_class, aria: { describedby: "bento_price_hint" } %>
+    <p id="bento_price_hint" class="mt-1 text-sm text-gray-600"><%= t(".price_hint") %></p>
+    <%= render "shared/field_errors", record: bento, attribute: :price %>
+  </div>
+
+  <div>
+    <%= f.label :description, class: "mb-1 block font-bold" %>
+    <%= f.text_area :description, rows: 4, class: "w-full rounded-lg border-2 border-gray-900 px-3 py-2" %>
+    <%= render "shared/field_errors", record: bento, attribute: :description %>
+  </div>
+
+  <div>
+    <div class="mb-1">
+      <%= f.label :position, class: "font-bold" %><%= render "shared/required_tag" %>
+    </div>
+    <%= f.text_field :position, class: input_class %>
+    <%= render "shared/field_errors", record: bento, attribute: :position %>
+  </div>
+
+  <label class="flex min-h-11 cursor-pointer items-center gap-3">
+    <%= f.checkbox :on_sale, class: "size-5 shrink-0" %>
+    <%= t(".on_sale") %>
+  </label>
+
+  <%= render "shared/form_actions", form: f, cancel_path: admin_bentos_path %>
+<% end %>

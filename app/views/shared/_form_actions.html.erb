@@ -1,0 +1,7 @@
+<%# キャンセルと送信を横に並べる。送信の文言は Rails 標準（登録する／更新する） %>
+<%# locals: (form:, cancel_path:) %>
+<div class="grid grid-cols-2 gap-4">
+  <%= link_to t(".cancel"), cancel_path,
+        class: "flex min-h-11 items-center justify-center rounded-lg border-2 border-gray-900 font-bold" %>
+  <%= form.submit class: "min-h-11 cursor-pointer rounded-lg bg-gray-900 font-bold text-white" %>
+</div>
