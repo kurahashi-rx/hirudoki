@@ -1,8 +1,8 @@
 # hirudoki の構成
 
-最終更新：2026-12-20（M1 の段階3「弁当のテーブルとモデル」）
+最終更新：2026-12-20（M1 の段階4「ログインと弁当一覧」）
 
-「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ1枚だけで、テーブルは管理者の `admins` と弁当の `bentos` だけ。
+「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）で、テーブルは管理者の `admins` と弁当の `bentos` だけ。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、マイルストーンごとの仕様は `docs/specs/` に書く。
 構成を変えたら、この資料も同じコミットで直す。
 
@@ -56,6 +56,10 @@ bin/kamal deploy
 | ジョブ・WebSocket | プロセス内（async） | Solid Queue・Solid Cable |
 
 開発環境は [app-factory](https://github.com/kurahashi-rx/app-factory) の `lines/bootstrap/setup.sh` と `template.rb` で作った。
+
+## 管理画面の入口
+
+`/admin` 配下はログインが必要（ログイン画面を除く）。`Admin::BaseController` の `before_action` で確かめるので、管理画面のコントローラーはこれを継承する。
 
 ## ディレクトリの役割
 
