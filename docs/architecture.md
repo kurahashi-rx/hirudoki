@@ -69,6 +69,7 @@ Rails 標準と違うところだけを書く。
 | `docs/adr/` | 設計判断の記録 |
 | `docs/plan/` | マイルストーンの計画（`マイルストーン.md`）と、進め方（`進め方.md`） |
 | `docs/specs/` | マイルストーンごとの仕様・設計・テスト観点と、全体のユースケース一覧（`usecases.md`） |
+| `docs/wireframes/` | 機能ごとの画面のワイヤフレーム（`index.html` と画面ごとの PNG）。仕様書から参照する |
 | `docs/worklog.md` | 作業ログ。提出物の1つ |
 | `config/ci.rb` | `bin/ci` の手順。RSpec と Tailwind のビルドに差し替えてある |
 | `.github/workflows/ci.yml` | CI。本番用イメージが作れるかを確かめる `docker-build` ジョブを足してある |

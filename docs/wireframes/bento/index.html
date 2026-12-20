@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ひるどき 弁当画面ワイヤフレーム</title>
+<meta name="claude:search" content="日替わり弁当宅配サイトの弁当まわりの画面を、白黒の線画でクリックして行き来できるワイヤフレームです。管理者の弁当一覧・詳細・登録編集フォームと、利用者の献立一覧・弁当詳細・注文フォームをスマホ幅で切り替えて確認できます。各画面の横に、課題の業務ルールとの対応メモがあります。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f2,#161616);--pa:light-dark(#fff,#222);--ink:light-dark(#1a1a1a,#eee);--mu:light-dark(#666,#aaa);--ln:light-dark(#1a1a1a,#ddd);--lt:light-dark(#cfcfcf,#444);--fill:light-dark(#ececec,#2e2e2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:22px;margin:0 0 4px}
+.top{max-width:1100px;margin:0 auto;padding:20px 16px 8px}
+.top p{margin:0;color:var(--mu);font-size:14px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;align-items:center}
+.nav b{font-size:13px;color:var(--mu);font-weight:600}
+.nav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--lt);border-radius:999px;padding:6px 12px;min-height:36px;display:inline-flex;align-items:center}
+.nav a[aria-current]{border-color:var(--ln);background:var(--ink);color:var(--pa)}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 16px 40px;display:grid;grid-template-columns:minmax(0,448px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.phone{background:var(--pa);border:2px solid var(--ln);border-radius:28px;overflow:hidden;min-height:720px;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:2px solid var(--ln)}
+.bar .t{flex:1;font-weight:700;text-align:center}
+.bar .who{font-size:11px;border:1px solid var(--ln);padding:1px 6px;border-radius:4px}
+.scr{padding:14px;display:flex;flex-direction:column;gap:12px;flex:1}
+.notes{background:var(--pa);border:1px dashed var(--lt);border-radius:12px;padding:16px 18px}
+.notes h2{font-size:17px;margin:0 0 8px}
+.notes ul{margin:0;padding-left:1.2em}.notes li{margin:4px 0}
+.notes .uc{font-size:12px;color:var(--mu);margin-bottom:8px}
+button,.btn{font:inherit;font-size:14px;color:var(--ink);background:var(--pa);border:2px solid var(--ln);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button.pri{background:var(--ink);color:var(--pa)}
+button.ghost{border:none;background:none;text-decoration:underline;padding:0 6px}
+button:disabled{border-color:var(--lt);color:var(--mu);background:var(--fill);cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--mu);outline-offset:2px}
+.icon{width:44px;padding:0;border:none;background:none;font-size:20px}
+.card{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;border:2px solid var(--ln);border-radius:10px;padding:10px;text-align:left;background:var(--pa);width:100%;cursor:pointer;font:inherit;color:inherit}
+.card.off{border-style:dashed;color:var(--mu)}
+.img{position:relative;background:var(--fill);border:1px solid var(--lt);aspect-ratio:1;border-radius:6px;overflow:hidden}
+.img svg{position:absolute;inset:0;width:100%;height:100%}
+.img.big{aspect-ratio:4/3}
+.img span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;color:var(--mu);background:var(--fill);padding:0 4px}
+.nm{font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-size:12px;border:1px solid var(--ln);border-radius:4px;padding:0 6px}
+.tag.dash{border-style:dashed;color:var(--mu)}
+.sm{font-size:13px;color:var(--mu)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chips button{flex:none;min-height:36px;border-radius:999px;border-width:1px;font-size:13px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--pa)}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.req{font-weight:400;font-size:11px;border:1px solid var(--ln);padding:0 4px;margin-left:4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;border:2px solid var(--ln);border-radius:6px;padding:8px 10px;background:var(--pa);color:var(--ink);min-height:44px}
+textarea{min-height:84px}
+.err{border-color:var(--ln);border-style:dashed}
+.errbox{border:2px dashed var(--ln);border-radius:8px;padding:8px 10px;font-size:13px}
+.hint{font-size:12px;color:var(--mu);margin-top:2px}
+.sw{display:flex;align-items:center;gap:10px}
+.sw input{width:22px;height:22px;min-height:0}
+.dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 10px;margin:0;font-size:14px}
+.dl dt{color:var(--mu)}.dl dd{margin:0}
+.foot{display:flex;gap:8px;flex-wrap:wrap}
+.foot>*{flex:1}
+.fab{align-self:stretch}
+.sum{border-top:2px solid var(--ln);padding-top:10px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px}
+.sum b{font-size:16px}
+.rev{border-top:1px solid var(--lt);padding-top:8px;font-size:14px}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.35);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.modal div{background:var(--pa);border:2px solid var(--ln);border-radius:12px;padding:16px;max-width:340px;display:flex;flex-direction:column;gap:12px}
+.toast{border:2px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:13px}
+.stars{letter-spacing:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>ひるどき 弁当画面のワイヤフレーム</h1>
+<p>線画のたたき台です。カードやボタンを押すと画面を行き来できます（入力は保存されず、再読み込みで元に戻ります）。弁当名・価格などは見本です。</p>
+<nav class="nav" id="nav" aria-label="画面"></nav>
+</header>
+<main class="wrap">
+<section class="phone" aria-label="スマホ画面">
+<div class="bar"><span id="back"></span><span class="t" id="ttl"></span><span class="who" id="who"></span></div>
+<div class="scr" id="scr"></div>
+</section>
+<aside class="notes" id="notes"></aside>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div><p id="mtx" style="margin:0"></p><button class="pri" id="mok">閉じる</button></div></div>
+<script>
+{
+const TYPES=['和食','洋食','中華','ヘルシー'];
+const bentos=[
+ {id:1,name:'鮭の塩焼き弁当',type:'和食',price:680,desc:'焼き鮭、だし巻き卵、ひじき煮。',on:true,pos:1,used:true},
+ {id:2,name:'ハンバーグ弁当',type:'洋食',price:750,desc:'デミグラスソースのハンバーグとポテトサラダ。',on:true,pos:2,used:true},
+ {id:3,name:'油淋鶏弁当',type:'中華',price:720,desc:'香味だれの油淋鶏と青菜炒め。',on:true,pos:3,used:false},
+ {id:4,name:'蒸し鶏と雑穀米弁当',type:'ヘルシー',price:690,desc:'蒸し鶏、温野菜、雑穀米。',on:true,pos:4,used:false},
+ {id:5,name:'酢豚弁当',type:'中華',price:700,desc:'黒酢の酢豚。',on:false,pos:5,used:true}
+];
+const areas=['渋谷区神南一丁目','渋谷区宇田川町','港区南青山二丁目'];
+const reviews=[{s:5,c:'鮭が大きくて満足でした。'},{s:4,c:'卵焼きが少し甘め。'},{s:4,c:''}];
+const TAX=0.08;
+const S={sel:1,form:null,tf:'すべて',day:0,uf:'すべて',qty:1,msg:''};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=n=>n.toLocaleString('ja-JP')+'円';
+const img=(big,l='画像')=>`<div class="img${big?' big':''}" aria-hidden="true"><svg preserveAspectRatio="none" viewBox="0 0 100 100"><line x1="0" y1="0" x2="100" y2="100" stroke="currentColor" stroke-opacity=".25" vector-effect="non-scaling-stroke"/><line x1="100" y1="0" x2="0" y2="100" stroke="currentColor" stroke-opacity=".25" vector-effect="non-scaling-stroke"/></svg><span>${l}</span></div>`;
+const get=id=>bentos.find(b=>b.id===id);
+const days=[...Array(15)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d});
+const dlabel=d=>`${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）`;
+const remain=b=>({1:6,2:0,3:12,4:3}[b.id]??5);
+
+const SCREENS={
+'admin-list':{who:'管理者',title:'弁当一覧',uc:'A2 弁当を管理する',notes:[
+ '一覧は表ではなくカードの縦積み（ADR-0005）。並びは「表示順」の昇順',
+ '弁当タイプで絞り込むチップを上に置く（4タイプ＋すべて）',
+ '非販売の弁当は点線のカードにして「非販売」タグを付け、一覧には残す（利用者側には出さない）',
+ 'カードを押すと詳細へ。登録は一番上の大きいボタンから'],
+ render(){
+  const list=bentos.filter(b=>S.tf==='すべて'||b.type===S.tf).sort((a,b)=>a.pos-b.pos);
+  return `${S.msg?`<div class="toast" role="status">${esc(S.msg)}</div>`:''}
+  <button class="pri fab" data-go="admin-form" data-new="1">＋ 弁当を登録する</button>
+  <div class="chips" role="group" aria-label="弁当タイプ">${['すべて',...TYPES].map(t=>`<button data-tf="${t}" aria-pressed="${S.tf===t}">${t}</button>`).join('')}</div>
+  ${list.map(b=>`<button class="card${b.on?'':' off'}" data-show="${b.id}">${img()}<span style="display:flex;flex-direction:column;gap:4px"><span class="nm">${esc(b.name)}</span><span class="row"><span class="tag">${b.type}</span>${b.on?'<span class="tag">販売中</span>':'<span class="tag dash">非販売</span>'}</span><span>${yen(b.price)}<span class="sm">（税抜）</span></span><span class="sm">表示順 ${b.pos}</span></span></button>`).join('')||'<p class="sm">該当する弁当はありません</p>'}`;
+ }},
+'admin-show':{who:'管理者',title:'弁当の詳細',back:'admin-list',uc:'A2 弁当を管理する',notes:[
+ '項目は課題のDB設計どおり：弁当名・説明・弁当タイプ・価格（税抜）・販売フラグ・表示順・画像1枚',
+ '販売／非販売はこの画面のボタン1つで切り替える（編集フォームを開かずに済む）',
+ '削除は、注文（キャンセル済も数える）か日別献立から参照されていたら不可（3-7）。押したら理由を出し「非販売にしてください」と案内する',
+ '「鮭の塩焼き弁当」は注文あり、「油淋鶏弁当」は参照なしの想定。削除を押して違いを確かめられます'],
+ render(){
+  const b=get(S.sel);if(!b)return '<p>弁当が見つかりません</p>';
+  return `${S.msg?`<div class="toast" role="status">${esc(S.msg)}</div>`:''}${img(true)}
+  <div class="nm" style="font-size:18px">${esc(b.name)}</div>
+  <dl class="dl"><dt>弁当タイプ</dt><dd>${b.type}</dd><dt>価格</dt><dd>${yen(b.price)}（税抜）</dd><dt>販売状態</dt><dd>${b.on?'販売中':'非販売'}</dd><dt>表示順</dt><dd>${b.pos}</dd><dt>説明</dt><dd>${esc(b.desc)||'<span class="sm">なし</span>'}</dd></dl>
+  <button id="toggle">${b.on?'非販売にする':'販売を再開する'}</button>
+  <div class="foot"><button class="pri" data-go="admin-form">編集する</button><button id="del">削除する</button></div>`;
+ }},
+'admin-form':{who:'管理者',title:'弁当の登録・編集',uc:'A2 弁当を管理する',notes:[
+ '登録と編集は同じフォーム（Rails のパーシャル _form を共有するイメージ）',
+ '必須：弁当名・弁当タイプ・価格・表示順。価格は0以上の整数（DB の制約と合わせる）',
+ '弁当タイプは4択なのでセレクトではなくラジオで全部見せる',
+ '「販売する」は既定でオン（販売フラグの既定 true）',
+ '空のまま保存を押すと、上にエラーのまとめ、各項目の下にメッセージが出る見本になります',
+ '画像は M3 の想定（ユースケース一覧で「画像は後」）。枠だけ先に置く'],
+ render(){
+  const f=S.form;const e=f.errors||{};
+  const fe=k=>e[k]?`<div class="hint">※ ${e[k]}</div>`:'';
+  return `${Object.keys(e).length?`<div class="errbox" role="alert">${Object.keys(e).length}件の入力に誤りがあります</div>`:''}
+  <form id="bf" novalidate style="display:flex;flex-direction:column;gap:14px">
+  <div><label for="f-img">画像（1枚）</label>${img(true,'未選択')}<input id="f-img" type="file" accept="image/*" style="margin-top:6px"></div>
+  <div><label for="f-name">弁当名<span class="req">必須</span></label><input id="f-name" value="${esc(f.name)}" class="${e.name?'err':''}">${fe('name')}</div>
+  <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:700;margin-bottom:4px">弁当タイプ<span class="req">必須</span></legend><div class="row">${TYPES.map(t=>`<label class="sw" style="font-weight:400;border:1px solid var(--lt);border-radius:6px;padding:4px 10px;margin:0"><input type="radio" name="f-type" id="f-type-${t}" value="${t}" ${f.type===t?'checked':''}>${t}</label>`).join('')}</div>${fe('type')}</fieldset>
+  <div><label for="f-price">価格（税抜・1個あたり）<span class="req">必須</span></label><input id="f-price" inputmode="numeric" value="${esc(f.price)}" class="${e.price?'err':''}">${fe('price')}<div class="hint">0以上の整数</div></div>
+  <div><label for="f-desc">説明</label><textarea id="f-desc">${esc(f.desc)}</textarea></div>
+  <div><label for="f-pos">表示順<span class="req">必須</span></label><input id="f-pos" inputmode="numeric" value="${esc(f.pos)}" class="${e.pos?'err':''}">${fe('pos')}</div>
+  <label class="sw" style="font-weight:400"><input type="checkbox" id="f-on" ${f.on?'checked':''}>販売する（オフにすると利用者に表示されない）</label>
+  <div class="foot"><button type="button" data-go="${f.id?'admin-show':'admin-list'}">キャンセル</button><button class="pri" type="submit">${f.id?'更新する':'登録する'}</button></div>
+  </form>`;
+ }},
+'user-menu':{who:'利用者',title:'献立',uc:'U3 献立を絞り込んで見る',notes:[
+ '利用者が見るのは「弁当」ではなく「日別献立」の一覧。提供日と弁当タイプで絞り込む（1-1）',
+ '提供日は当日〜14日先のチップを横スクロール（3-5）。1日4タイプ1品ずつなので、絞り込まなければ4枚並ぶ',
+ 'カードに出すのは課題の指定どおり：弁当名・タイプ・価格・画像・残数',
+ '残数0や締切（当日10:00）を過ぎたものはボタンを押せなくして理由を表示',
+ '課題の注文は1注文＝1献立（1〜3個）で、カートはない。そのため「注文に追加」ではなく「注文する」で注文フォームへ進む形にした',
+ '非販売の弁当は出さない（酢豚弁当は管理側にだけある）'],
+ render(){
+  const d=days[S.day];const past=S.day===0&&new Date().getHours()>=10;
+  const list=bentos.filter(b=>b.on&&(S.uf==='すべて'||b.type===S.uf)).sort((a,b)=>a.pos-b.pos);
+  return `<div class="chips" role="group" aria-label="提供日">${days.map((x,i)=>`<button data-day="${i}" aria-pressed="${S.day===i}">${i===0?'今日 ':''}${dlabel(x)}</button>`).join('')}</div>
+  <div class="chips" role="group" aria-label="弁当タイプ">${['すべて',...TYPES].map(t=>`<button data-uf="${t}" aria-pressed="${S.uf===t}">${t}</button>`).join('')}</div>
+  <div class="sm">${dlabel(d)} の献立　締切 ${S.day===0?'今日':dlabel(d)} 10:00</div>
+  ${list.map(b=>{const r=remain(b);const ng=past?'締切を過ぎました':r===0?'売り切れ':'';return `<div class="card" style="cursor:default">${img()}<div style="display:flex;flex-direction:column;gap:4px"><button class="ghost" style="text-align:left;padding:0;min-height:0;font-weight:700" data-ushow="${b.id}">${esc(b.name)}</button><span class="row"><span class="tag">${b.type}</span><span class="sm">残り ${r} 個</span></span><span>${yen(b.price)}<span class="sm">（税抜）</span></span><button class="pri" data-order="${b.id}" ${ng?'disabled':''}>${ng||'注文する'}</button></div></div>`}).join('')}`;
+ }},
+'user-show':{who:'利用者',title:'弁当の詳細',back:'user-menu',uc:'U4 弁当の詳細を見る',notes:[
+ '課題の指定項目：弁当名・説明・弁当タイプ・価格（税抜）・画像・平均評価と評価の一覧',
+ '平均評価は小数1桁＋件数。評価は受取済の注文に1回だけ付く（U9）',
+ '下に「この日の献立を注文する」ボタンを置き、一覧に戻らず注文へ進める'],
+ render(){
+  const b=get(S.sel);const avg=(reviews.reduce((a,r)=>a+r.s,0)/reviews.length).toFixed(1);
+  return `${img(true)}<div class="nm" style="font-size:18px">${esc(b.name)}</div>
+  <div class="row"><span class="tag">${b.type}</span><span>${yen(b.price)}<span class="sm">（税抜）</span></span></div>
+  <p style="margin:0">${esc(b.desc)}</p>
+  <div><span class="stars" aria-hidden="true">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))}</span> <b>${avg}</b> <span class="sm">（${reviews.length}件）</span></div>
+  ${reviews.map(r=>`<div class="rev"><span class="stars" aria-label="${r.s}点">${'★'.repeat(r.s)}${'☆'.repeat(5-r.s)}</span><br>${esc(r.c)||'<span class="sm">コメントなし</span>'}</div>`).join('')}
+  <button class="pri" data-order="${b.id}">${dlabel(days[S.day])} の献立を注文する</button>`;
+ }},
+'user-order':{who:'利用者',title:'注文',back:'user-menu',uc:'U5 注文する',notes:[
+ '「注文する」の行き先として、参考に置いた画面（今回の依頼の範囲外）',
+ '個数は1〜3のボタンで選ぶ。自由入力にしないので範囲外の値が入らない（3-5）',
+ '配達エリアは有効なエリアだけのセレクト。初期値は直近の注文の値（1-2）',
+ '合計はその場で計算：小計＝単価×個数、消費税8%は1円未満切り捨て（3-4）。税率は定数1か所で持つ',
+ '支払いは月末締めの請求書払いなので、決済の入力欄はない'],
+ render(){
+  const b=get(S.sel);const sub=b.price*S.qty;const tax=Math.floor(sub*TAX);
+  return `<div class="card" style="cursor:default">${img()}<div><span class="nm">${esc(b.name)}</span><br><span class="sm">${dlabel(days[S.day])} 提供</span><br>${yen(b.price)}<span class="sm">（税抜）</span></div></div>
+  <div><span style="font-size:13px;font-weight:700">個数</span><div class="row" role="group" aria-label="個数" style="margin-top:4px">${[1,2,3].map(n=>`<button data-qty="${n}" aria-pressed="${S.qty===n}" class="${S.qty===n?'pri':''}" style="flex:1">${n}個</button>`).join('')}</div><div class="hint">同じ提供日の合計は3個まで</div></div>
+  <div><label for="o-area">配達エリア</label><select id="o-area">${areas.map(a=>`<option>${a}</option>`).join('')}</select><div class="hint">前回の注文の値を表示しています</div></div>
+  <div><label for="o-addr">配達先住所</label><input id="o-addr" value="神南1-2-3 ○○ビル5F"></div>
+  <div class="sum"><span>小計</span><span>${yen(sub)}</span><span>消費税（8%）</span><span>${yen(tax)}</span><b>合計</b><b>${yen(sub+tax)}</b></div>
+  <p class="sm" style="margin:0">お支払いは月末締めの請求書払いです。</p>
+  <button class="pri" id="done">注文を確定する</button>`;
+ }}
+};
+const ORDER=['admin-list','admin-show','admin-form','user-menu','user-show','user-order'];
+const blank=()=>({id:null,name:'',type:'',price:'',desc:'',pos:String(bentos.length+1),on:true,errors:{}});
+const fromB=b=>({id:b.id,name:b.name,type:b.type,price:String(b.price),desc:b.desc,pos:String(b.pos),on:b.on,errors:{}});
+
+function render(){
+ let k=location.hash.slice(1);if(!SCREENS[k])k='admin-list';
+ if(k==='admin-form'&&!S.form)S.form=blank();
+ const sc=SCREENS[k];
+ $('nav').innerHTML='<b>管理者</b>'+ORDER.slice(0,3).map(l).join('')+'<b>利用者</b>'+ORDER.slice(3).map(l).join('');
+ function l(x){return `<a href="#${x}" ${x===k?'aria-current="page"':''}>${SCREENS[x].title}</a>`}
+ const back=sc.back||(k==='admin-form'?(S.form.id?'admin-show':'admin-list'):'');
+ $('back').innerHTML=back?`<button class="icon" aria-label="戻る" data-go="${back}">‹</button>`:'<span style="width:44px;display:inline-block"></span>';
+ $('ttl').textContent=k==='admin-form'?(S.form.id?'弁当の編集':'弁当の登録'):sc.title;
+ $('who').textContent=sc.who;
+ $('scr').innerHTML=sc.render();
+ $('notes').innerHTML=`<div class="uc">${esc(sc.uc)}</div><h2>${esc(sc.title)}：ねらいとルール</h2><ul>${sc.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
+ S.msg='';
+}
+const go=k=>{if(location.hash==='#'+k)render();else location.hash=k};
+const modal=t=>{$('mtx').textContent=t;$('modal').classList.add('on');$('mok').focus()};
+$('mok').addEventListener('click',()=>$('modal').classList.remove('on'));
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ const d=t.dataset;
+ if(d.tf){S.tf=d.tf;render()}
+ else if(d.uf){S.uf=d.uf;render()}
+ else if(d.day){S.day=+d.day;render()}
+ else if(d.qty){S.qty=+d.qty;render()}
+ else if(d.show){S.sel=+d.show;go('admin-show')}
+ else if(d.ushow){S.sel=+d.ushow;go('user-show')}
+ else if(d.order){S.sel=+d.order;S.qty=1;go('user-order')}
+ else if(d.go){if(d.go==='admin-form')S.form=d.new?blank():fromB(get(S.sel));go(d.go)}
+ else if(t.id==='toggle'){const b=get(S.sel);b.on=!b.on;S.msg=b.on?'販売を再開しました':'非販売にしました';render()}
+ else if(t.id==='del'){const b=get(S.sel);if(b.used)modal(`「${b.name}」は注文または献立で使われているため削除できません。販売をやめる場合は「非販売にする」を押してください。`);else{bentos.splice(bentos.indexOf(b),1);S.msg=`「${b.name}」を削除しました`;go('admin-list')}}
+ else if(t.id==='done'){modal('注文を受け付けました（ワイヤフレームなので保存はされません）。実際はマイページの注文履歴へ移動します。')}
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=S.form;
+ f.name=$('f-name').value.trim();f.price=$('f-price').value.trim();f.desc=$('f-desc').value;f.pos=$('f-pos').value.trim();f.on=$('f-on').checked;
+ f.type=(document.querySelector('input[name="f-type"]:checked')||{}).value||'';
+ const er={};
+ if(!f.name)er.name='弁当名を入力してください';
+ if(!f.type)er.type='弁当タイプを選んでください';
+ if(!/^\d+$/.test(f.price))er.price='価格は0以上の整数で入力してください';
+ if(!/^\d+$/.test(f.pos))er.pos='表示順は整数で入力してください';
+ f.errors=er;if(Object.keys(er).length){render();return}
+ const v={name:f.name,type:f.type,price:+f.price,desc:f.desc,pos:+f.pos,on:f.on};
+ if(f.id){Object.assign(get(f.id),v);S.sel=f.id;S.msg='更新しました';go('admin-show')}
+ else{const id=Math.max(0,...bentos.map(b=>b.id))+1;bentos.push({id,used:false,...v});S.sel=id;S.msg='登録しました';go('admin-show')}
+ S.form=null;
+});
+addEventListener('hashchange',render);
+render();
+}
+</script>
+</body>
+</html>
