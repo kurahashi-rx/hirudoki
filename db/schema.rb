@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_081628) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_084107) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -21,5 +21,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_081628) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_admins_on_email", unique: true
+  end
+
+  create_table "bentos", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "description"
+    t.string "bento_type", null: false
+    t.integer "price", null: false
+    t.boolean "on_sale", default: true, null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.check_constraint "bento_type::text = ANY (ARRAY['japanese'::character varying, 'western'::character varying, 'chinese'::character varying, 'healthy'::character varying]::text[])", name: "bentos_bento_type_valid"
+    t.check_constraint "price >= 0", name: "bentos_price_non_negative"
   end
 end

@@ -1,0 +1,17 @@
+class Bento < ApplicationRecord
+  # 未選択は presence の「入力してください」だけを出すので、enum の検証は空を通す
+  enum :bento_type, { japanese: "japanese", western: "western", chinese: "chinese", healthy: "healthy" },
+       validate: { allow_blank: true }
+
+  validates :name, presence: true, length: { maximum: 50 }
+  validates :description, length: { maximum: 500 }
+  validates :bento_type, presence: true
+  validates :price, presence: true,
+                    numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 100_000,
+                                    allow_blank: true }
+  validates :position, presence: true,
+                       numericality: { only_integer: true, greater_than_or_equal_to: 1, allow_blank: true }
+
+  scope :ordered, -> { order(:position, :id) }
+  scope :on_sale, -> { where(on_sale: true) }
+end

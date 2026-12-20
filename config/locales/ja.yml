@@ -3,9 +3,23 @@ ja:
   activerecord:
     models:
       admin: 管理者
+      bento: 弁当
     attributes:
       admin:
         name: 氏名
         email: メールアドレス
         password: パスワード
         password_confirmation: パスワード（確認）
+      bento:
+        name: 弁当名
+        description: 説明
+        bento_type: 弁当タイプ
+        price: 価格
+        on_sale: 販売フラグ
+        position: 表示順
+      # human_attribute_name("bento_types.japanese") は、このスラッシュ区切りのキーを引く
+      bento/bento_types:
+        japanese: 和食
+        western: 洋食
+        chinese: 中華
+        healthy: ヘルシー

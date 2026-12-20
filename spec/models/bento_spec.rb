@@ -1,0 +1,148 @@
+require "rails_helper"
+
+RSpec.describe Bento do
+  it "ファクトリーの内容で保存できる" do
+    expect(build(:bento)).to be_valid
+  end
+
+  describe "必須項目" do
+    %i[name bento_type price position].each do |attribute|
+      it "#{attribute} が空だと無効" do
+        bento = build(:bento, attribute => nil)
+
+        bento.validate
+        expect(bento.errors).to be_of_kind(attribute, :blank)
+      end
+    end
+
+    it "弁当名が空白だけだと無効" do
+      bento = build(:bento, name: " 　")
+
+      bento.validate
+      expect(bento.errors).to be_of_kind(:name, :blank)
+    end
+  end
+
+  describe "文字数" do
+    it "弁当名は50文字まで有効" do
+      expect(build(:bento, name: "あ" * 50)).to be_valid
+    end
+
+    it "弁当名は51文字だと無効" do
+      bento = build(:bento, name: "あ" * 51)
+
+      bento.validate
+      expect(bento.errors).to be_of_kind(:name, :too_long)
+    end
+
+    it "説明は500文字まで有効" do
+      expect(build(:bento, description: "あ" * 500)).to be_valid
+    end
+
+    it "説明は501文字だと無効" do
+      bento = build(:bento, description: "あ" * 501)
+
+      bento.validate
+      expect(bento.errors).to be_of_kind(:description, :too_long)
+    end
+  end
+
+  describe "価格" do
+    [ 0, 100_000 ].each do |price|
+      it "#{price} は有効" do
+        expect(build(:bento, price: price)).to be_valid
+      end
+    end
+
+    [ -1, 100_001, 680.5, "abc", "６８０" ].each do |price|
+      it "#{price.inspect} は無効" do
+        bento = build(:bento, price: price)
+
+        bento.validate
+        expect(bento.errors).to include(:price)
+      end
+    end
+  end
+
+  describe "表示順" do
+    it "1 は有効" do
+      expect(build(:bento, position: 1)).to be_valid
+    end
+
+    [ 0, -1, 1.5 ].each do |position|
+      it "#{position} は無効" do
+        bento = build(:bento, position: position)
+
+        bento.validate
+        expect(bento.errors).to include(:position)
+      end
+    end
+  end
+
+  it "タイプが未選択のときのエラーは「入力してください」の1件だけ" do
+    bento = build(:bento, bento_type: "")
+
+    bento.validate
+    expect(bento.errors.where(:bento_type).map(&:type)).to eq([ :blank ])
+  end
+
+  it "4つ以外のタイプは、例外ではなく無効になる" do
+    bento = build(:bento, bento_type: "french")
+
+    bento.validate
+    expect(bento.errors).to be_of_kind(:bento_type, :inclusion)
+  end
+
+  it "販売フラグの既定は true" do
+    expect(described_class.new.on_sale).to be(true)
+  end
+
+  it "タイプの表示名を日本語で引ける" do
+    names = described_class.bento_types.keys.map { |type| described_class.human_attribute_name("bento_types.#{type}") }
+
+    expect(names).to eq(%w[和食 洋食 中華 ヘルシー])
+  end
+
+  describe ".ordered" do
+    it "表示順の昇順で、同じ表示順なら id の昇順に並べる" do
+      second = create(:bento, position: 2)
+      third = create(:bento, position: 2)
+      first = create(:bento, position: 1)
+      second.touch # 更新すると、指定のない並びは登録順と変わりうる
+
+      expect(described_class.ordered).to eq([ first, second, third ])
+    end
+  end
+
+  describe ".on_sale" do
+    it "販売中の弁当だけを返す" do
+      on_sale = create(:bento)
+      create(:bento, :off_sale)
+
+      expect(described_class.on_sale).to contain_exactly(on_sale)
+    end
+  end
+
+  describe "DB の CHECK 制約" do
+    it "insert でも、負の価格は入らない" do
+      attributes = attributes_for(:bento, price: -1)
+
+      expect { described_class.insert(attributes) }
+        .to raise_error(ActiveRecord::StatementInvalid, /bentos_price_non_negative/)
+    end
+
+    it "価格が負の値は、検証を飛ばしても保存できない" do
+      bento = create(:bento)
+
+      expect { bento.update_column(:price, -1) }
+        .to raise_error(ActiveRecord::StatementInvalid, /bentos_price_non_negative/)
+    end
+
+    it "4つ以外のタイプは、検証を飛ばしても保存できない" do
+      bento = create(:bento)
+
+      expect { bento.update_column(:bento_type, "french") }
+        .to raise_error(ActiveRecord::StatementInvalid, /bentos_bento_type_valid/)
+    end
+  end
+end
