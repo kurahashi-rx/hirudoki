@@ -60,10 +60,13 @@
     <%= render "shared/field_errors", record: bento, attribute: :position %>
   </div>
 
-  <label class="flex min-h-11 cursor-pointer items-center gap-3">
-    <%= f.checkbox :on_sale, class: "size-5 shrink-0" %>
-    <%= t(".on_sale") %>
-  </label>
+  <div>
+    <label class="flex min-h-11 cursor-pointer items-center gap-3">
+      <%= f.checkbox :on_sale, class: "size-5 shrink-0" %>
+      <%= t(".on_sale") %>
+    </label>
+    <%= render "shared/field_errors", record: bento, attribute: :on_sale %>
+  </div>
 
   <%= render "shared/form_actions", form: f, cancel_path: admin_bentos_path %>
 <% end %>

@@ -74,6 +74,15 @@ RSpec.describe "管理者の弁当", :aggregate_failures, type: :request do
         expect(response).to have_http_status(422)
       end
 
+      { position: "3000000000", on_sale: "" }.each do |attribute, value|
+        it "#{attribute} に #{value.inspect} を送っても 500 にならず 422" do
+          expect { post_bento(attribute => value) }.not_to change(Bento, :count)
+
+          expect(response).to have_http_status(422)
+          expect(response.body).to include("bento_#{attribute}_errors")
+        end
+      end
+
       it "4つ以外のタイプは 500 にならず 422" do
         expect { post_bento(bento_type: "french") }.not_to change(Bento, :count)
 

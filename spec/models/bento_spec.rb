@@ -69,7 +69,11 @@ RSpec.describe Bento do
       expect(build(:bento, position: 1)).to be_valid
     end
 
-    [ 0, -1, 1.5 ].each do |position|
+    it "100000 は有効" do
+      expect(build(:bento, position: 100_000)).to be_valid
+    end
+
+    [ 0, -1, 1.5, 100_001, 3_000_000_000 ].each do |position|
       it "#{position} は無効" do
         bento = build(:bento, position: position)
 
@@ -77,6 +81,13 @@ RSpec.describe Bento do
         expect(bento.errors).to include(:position)
       end
     end
+  end
+
+  it "販売フラグが空だと、例外ではなく無効になる" do
+    bento = build(:bento, on_sale: "")
+
+    bento.validate
+    expect(bento.errors).to be_of_kind(:on_sale, :inclusion)
   end
 
   it "タイプが未選択のときのエラーは「入力してください」の1件だけ" do

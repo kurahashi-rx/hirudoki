@@ -10,7 +10,10 @@ class Bento < ApplicationRecord
                     numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 100_000,
                                     allow_blank: true }
   validates :position, presence: true,
-                       numericality: { only_integer: true, greater_than_or_equal_to: 1, allow_blank: true }
+                       numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 100_000,
+                                       allow_blank: true }
+  # 空文字は nil になり、DB の NOT NULL 違反で 500 になるので、検証で弾く
+  validates :on_sale, inclusion: { in: [ true, false ] }
 
   scope :ordered, -> { order(:position, :id) }
   scope :on_sale, -> { where(on_sale: true) }
