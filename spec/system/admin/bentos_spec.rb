@@ -3,13 +3,7 @@ require "rails_helper"
 RSpec.describe "管理者の弁当一覧", :aggregate_failures, type: :system do
   let(:admin) { create(:admin) }
 
-  before do
-    visit admin_login_path
-    fill_in "メールアドレス", with: admin.email
-    fill_in "パスワード", with: admin.password
-    click_button "ログインする"
-    find("[role=status]", text: "ログインしました") # ログインが終わるのを待つ
-  end
+  before { sign_in_as_admin(admin) }
 
   it "弁当が0件のときは文言を出す" do
     visit admin_bentos_path

@@ -13,7 +13,7 @@ RSpec.describe "管理者の弁当", :aggregate_failures, type: :request do
     end
 
     describe "ログイン済み" do
-      before { post admin_login_path, params: { email: admin.email, password: admin.password } }
+      before { sign_in_as_admin(admin) }
 
       it "表示順に並べ、同じ表示順なら登録の古い順にする" do
         [ [ "三番目の弁当", 2 ], [ "一番目の弁当", 1 ], [ "二番目の弁当", 1 ] ].each do |name, position|

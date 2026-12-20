@@ -64,7 +64,7 @@ RSpec.describe "管理者のログイン・ログアウト", :aggregate_failures
 
   describe "GET /admin/login" do
     it "ログイン済みなら弁当一覧へ移る" do
-      log_in
+      sign_in_as_admin(admin)
 
       get admin_login_path
 
@@ -74,7 +74,7 @@ RSpec.describe "管理者のログイン・ログアウト", :aggregate_failures
 
   describe "DELETE /admin/logout" do
     before do
-      log_in
+      sign_in_as_admin(admin)
       delete admin_logout_path
     end
 
@@ -93,7 +93,7 @@ RSpec.describe "管理者のログイン・ログアウト", :aggregate_failures
 
   describe "ログイン中に管理者のレコードが消えたとき" do
     before do
-      log_in
+      sign_in_as_admin(admin)
       admin.destroy!
     end
 

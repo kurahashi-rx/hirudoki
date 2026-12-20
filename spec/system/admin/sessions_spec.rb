@@ -27,7 +27,7 @@ RSpec.describe "管理者のログイン・ログアウト", :aggregate_failures
   end
 
   it "ログアウトするとログイン画面に移る" do
-    log_in
+    sign_in_as_admin(admin)
 
     click_button "ログアウト"
 
