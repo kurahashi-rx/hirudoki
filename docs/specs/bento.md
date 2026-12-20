@@ -23,7 +23,7 @@
 | 弁当タイプ | `bento_type` | string | NOT NULL、CHECK（4つの値のどれか） | DB の値は英語のキー（下の表）。画面には日本語で出す |
 | 価格 | `price` | integer | NOT NULL、CHECK（0以上） | 税抜・1個あたり。0以上100,000以下の整数 |
 | 販売フラグ | `on_sale` | boolean | NOT NULL、既定 true | false の弁当は利用者側に出さない |
-| 表示順 | `position` | integer | NOT NULL | 1以上の整数。重複してもよい |
+| 表示順 | `position` | integer | NOT NULL | 1以上100,000以下の整数。重複してもよい |
 | 画像 | Active Storage | | | M3（ADR-0009） |
 | 作成日時・更新日時 | `created_at`・`updated_at` | timestamptz | NOT NULL | 課題 4章。`t.timestamps` |
 
@@ -45,7 +45,7 @@
 | R1 | 弁当名・弁当タイプ・価格・表示順は必須 | 課題 4章 | 【M1】 |
 | R2 | 弁当タイプは和食／洋食／中華／ヘルシーのどれか | 課題 4章 | 【M1】 |
 | R3 | 価格は0以上の整数。上限は100,000 | 課題 4章（0以上）。上限は受験者の判断（J3） | 【M1】 |
-| R4 | 表示順は1以上の整数。一覧は表示順の昇順で、同じ表示順なら登録の古い順 | 課題 4章（NOT NULL）。1以上と並びは受験者の判断（J3） | 【M1】 |
+| R4 | 表示順は1以上100,000以下の整数。一覧は表示順の昇順で、同じ表示順なら登録の古い順 | 課題 4章（NOT NULL）。範囲と並びは受験者の判断（J3） | 【M1】 |
 | R5 | 販売フラグの既定は「販売する」 | 課題 4章 | 【M1】 |
 | R6 | 弁当名は50文字まで、説明は500文字まで | 受験者の判断（J3） | 【M1】 |
 | R7 | 非販売の弁当も管理者の一覧には残し、非販売と分かるように出す | ワイヤフレーム | 【M1】 |
@@ -58,10 +58,11 @@
 | 項目 | 通る | 弾かれる |
 |---|---|---|
 | 価格 | 0、100000 | -1、100001、680.5、空、`abc`、全角の `６８０` |
-| 表示順 | 1 | 0、-1、1.5、空 |
+| 表示順 | 1、100000 | 0、-1、1.5、100001、3000000000、空 |
 | 弁当名 | 1文字、50文字 | 空、空白だけ、51文字 |
 | 説明 | 空、500文字 | 501文字 |
 | 弁当タイプ | 4つのどれか | 未選択、4つ以外の値（画面を改ざんして送られたとき） |
+| 販売フラグ | true、false | 空文字（画面を改ざんして送られたとき） |
 
 ### 画面
 
@@ -107,7 +108,7 @@ M3 で、昨日の下書き（project files の `hirudoki-docs/bento-handoff/ben
 |---|---|---|---|
 | J1 | 弁当タイプの DB の値 | 英語のキー（`japanese` など）を string で保存し、`enum` で扱う。表示名は `config/locales/ja.yml` | 日本語のまま保存（コードで日本語のメソッド名になる）。`01` などのコード値（DB を見たとき対応表が要る。値が4種類の列は、インデックスの効き目も変わらない）。integer の enum（並べ替えると意味が変わる） |
 | J2 | 弁当タイプを DB でも守るか | CHECK 制約を付ける | アプリの検証だけ（コンソールや SQL からは4つ以外が入る） |
-| J3 | 入力の上限 | 価格 100,000、表示順 1以上、弁当名 50文字、説明 500文字 | 上限なし（極端な値でレイアウトが崩れる。integer のあふれで 500 エラーになる） |
+| J3 | 入力の上限 | 価格 100,000、表示順 1〜100,000、弁当名 50文字、説明 500文字 | 上限なし（極端な値でレイアウトが崩れる。integer のあふれで 500 エラーになる） |
 | J4 | M1 の範囲 | 一覧と登録だけ。残りは M3 | 管理機能を全部作る（M1 の 3h を超え、本番で初めて DB を使う回の切り分けが難しくなる） |
 
 ## 設計【M1】
@@ -115,7 +116,7 @@ M3 で、昨日の下書き（project files の `hirudoki-docs/bento-handoff/ben
 | 対象 | 内容 | 理由 |
 |---|---|---|
 | `bentos` テーブル（新規） | 上の表のとおり。CHECK 制約を2つ：`price >= 0`、`bento_type IN ('japanese', 'western', 'chinese', 'healthy')`。`on_sale` は `default: true, null: false` | DB でも課題 4章の制約を守る |
-| `Bento` モデル | `enum :bento_type, { japanese: "japanese", western: "western", chinese: "chinese", healthy: "healthy" }, validate: { allow_blank: true }`。R1〜R6 の検証（`numericality: { only_integer: true, ... }`、`length`）。`scope :ordered, -> { order(:position, :id) }`、`scope :on_sale, -> { where(on_sale: true) }`（利用者側で使う。M1 ではテストだけ） | `validate:` を付けると、4つ以外の値が送られたときに例外ではなく検証エラーになる（Rails 7.1 から）。`allow_blank: true` は、未選択のエラーを必須の検証の「入力してください」1件だけにするため。並びと「販売中だけ」をモデルの1か所で決める |
+| `Bento` モデル | `enum :bento_type, { japanese: "japanese", western: "western", chinese: "chinese", healthy: "healthy" }, validate: { allow_blank: true }`。R1〜R6 の検証（`numericality: { only_integer: true, ... }`、`length`）。`on_sale` は `inclusion: { in: [true, false] }`。`scope :ordered, -> { order(:position, :id) }`、`scope :on_sale, -> { where(on_sale: true) }`（利用者側で使う。M1 ではテストだけ） | `validate:` を付けると、4つ以外の値が送られたときに例外ではなく検証エラーになる（Rails 7.1 から）。`allow_blank: true` は、未選択のエラーを必須の検証の「入力してください」1件だけにするため。`on_sale` の検証は、空文字が `nil` になって NOT NULL 違反（500 エラー）になるのを防ぐ。並びと「販売中だけ」をモデルの1か所で決める |
 | `config/routes.rb` | `namespace :admin` の中に `resources :bentos, only: %i[index new create]` | M3 で `only` を広げる |
 | `Admin::BentosController`（新規） | `Admin::BaseController` を継承（ログイン必須）。`index`・`new`・`create`。許可するパラメーターは `name`・`description`・`bento_type`・`price`・`position`・`on_sale`。失敗時は `render :new, status: :unprocessable_entity` | ログイン確認は継承だけで済ませる（admin-auth.md の J1） |
 | ビュー | `app/views/admin/bentos/{index,new,_form,_bento}.html.erb`。`_form` は M3 の編集でも使う前提で作る。タグ・ボタン・エラー表示（`shared/_form_errors`）は共通パーシャル | ADR-0005 |
@@ -128,8 +129,8 @@ M3 で、昨日の下書き（project files の `hirudoki-docs/bento-handoff/ben
 
 | 種類 | ファイル | ケース |
 |---|---|---|
-| モデルスペック | `spec/models/bento_spec.rb` | 必須項目（弁当名・タイプ・価格・表示順）／弁当名が空白だけで無効／弁当名 50・51文字／説明 500・501文字／価格 0・100000 で有効、-1・100001・小数で無効／表示順 1 で有効、0・小数で無効／4つ以外のタイプは例外ではなく無効／販売フラグの既定が true／`ordered` が表示順の昇順で、同じなら id の昇順／`on_sale` が販売中だけを返す／DB の CHECK 制約（`update_column` で -1 や `"french"` を入れると `ActiveRecord::StatementInvalid`） |
-| リクエストスペック | `spec/requests/admin/bentos_spec.rb` | ログイン済み：一覧が 200、表示順に並ぶ／正しい値で登録すると1件増えて一覧へ／誤った値では増えず 422／4つ以外のタイプを送っても 500 にならず 422。未ログイン：admin-auth.md のケース |
+| モデルスペック | `spec/models/bento_spec.rb` | 必須項目（弁当名・タイプ・価格・表示順）／弁当名が空白だけで無効／弁当名 50・51文字／説明 500・501文字／価格 0・100000 で有効、-1・100001・小数で無効／表示順 1・100000 で有効、0・100001・整数の範囲を超える値・小数で無効／販売フラグが空だと無効／4つ以外のタイプは例外ではなく無効／販売フラグの既定が true／`ordered` が表示順の昇順で、同じなら id の昇順／`on_sale` が販売中だけを返す／DB の CHECK 制約（`update_column` で -1 や `"french"` を入れると `ActiveRecord::StatementInvalid`） |
+| リクエストスペック | `spec/requests/admin/bentos_spec.rb` | ログイン済み：一覧が 200、表示順に並ぶ／正しい値で登録すると1件増えて一覧へ／誤った値では増えず 422／4つ以外のタイプ・整数の範囲を超える表示順・空の販売フラグを送っても 500 にならず 422。未ログイン：admin-auth.md のケース |
 | システムスペック | `spec/system/admin/bentos_spec.rb` | ログイン → 一覧 →「＋ 弁当を登録する」→ 入力して登録 → 一覧に「弁当を登録しました」と新しい弁当／未入力で登録するとエラーの件数と各項目のメッセージが出て、入力した値が残る／非販売の弁当に「非販売」のタグ／弁当が0件のときの文言／表示順の初期値が件数＋1 |
 | FactoryBot | `spec/factories/bentos.rb` | 既定は販売中・和食。`trait :off_sale`、タイプごとの trait。`position` は `sequence` |
 
