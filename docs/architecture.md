@@ -30,7 +30,7 @@ flowchart LR
 | DB のマイグレーション | コンテナの起動時に `bin/docker-entrypoint` が `db:prepare` を実行する |
 | キャッシュ・ジョブ・WebSocket | Solid Cache・Solid Queue・Solid Cable（Rails 8 の標準）。それぞれ別の DB を使う |
 | 画像 | Active Storage のディスク保存（`/rails/storage`） |
-| 秘密情報 | `.kamal/secrets` で取り出し方を決め、環境変数で渡す。今は `RAILS_MASTER_KEY` だけ。DB のパスワードは Rails credentials から取り出す（ADR-0012） |
+| 秘密情報 | `.kamal/secrets` で取り出し方を決め、環境変数で渡す。`RAILS_MASTER_KEY` と DB のパスワード（アプリには `HIRUDOKI_DATABASE_PASSWORD`、DB のコンテナには `POSTGRES_PASSWORD`）。DB のパスワードは Rails credentials の `kamal.db_password` から取り出す（ADR-0012） |
 | デプロイの接続 | SSH の鍵認証で接続する |
 | バックアップ | Lightsail の自動スナップショット（1日1回、直近7回分）で、インスタンスごと取る |
 
