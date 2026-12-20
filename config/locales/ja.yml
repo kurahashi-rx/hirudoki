@@ -45,3 +45,11 @@ ja:
     bentos:
       index:
         title: 弁当一覧
+        empty: まだ弁当が登録されていません
+      bento:
+        image: 画像
+        on_sale: 販売中
+        off_sale: 非販売
+        price: "%{price}円"
+        tax_excluded: （税抜）
+        position: 表示順 %{position}

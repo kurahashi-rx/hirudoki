@@ -1,1 +1,9 @@
 <% content_for :title, t(".title") %>
+
+<% if @bentos.empty? %>
+  <p class="py-8 text-center text-gray-600"><%= t(".empty") %></p>
+<% else %>
+  <ul class="space-y-4">
+    <%= render partial: "bento", collection: @bentos %>
+  </ul>
+<% end %>

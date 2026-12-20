@@ -1,0 +1,18 @@
+<li class="<%= class_names("flex gap-4 rounded-xl border-2 border-gray-900 p-4", "border-dashed text-gray-600": !bento.on_sale?) %>">
+  <%# 画像は M3。M1 は枠だけ %>
+  <div class="flex size-22 shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-gray-200 text-sm text-gray-600">
+    <%= t(".image") %>
+  </div>
+
+  <div class="min-w-0 space-y-1">
+    <h2 class="font-bold break-words"><%= bento.name %></h2>
+    <div class="flex flex-wrap gap-2">
+      <%= render "shared/tag", text: bento.bento_type_text %>
+      <%= render "shared/tag", text: t(bento.on_sale? ? ".on_sale" : ".off_sale"), dashed: !bento.on_sale? %>
+    </div>
+    <p>
+      <%= t(".price", price: number_with_delimiter(bento.price)) %><span class="text-sm text-gray-600"><%= t(".tax_excluded") %></span>
+    </p>
+    <p class="text-sm text-gray-600"><%= t(".position", position: bento.position) %></p>
+  </div>
+</li>

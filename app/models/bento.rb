@@ -14,4 +14,9 @@ class Bento < ApplicationRecord
 
   scope :ordered, -> { order(:position, :id) }
   scope :on_sale, -> { where(on_sale: true) }
+
+  # 画面に出す弁当タイプの表示名
+  def bento_type_text
+    self.class.human_attribute_name("bento_types.#{bento_type}")
+  end
 end
