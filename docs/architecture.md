@@ -1,8 +1,8 @@
 # hirudoki の構成
 
-最終更新：2026-12-21（M1 の段階5「弁当の登録フォーム」）
+最終更新：2026-12-21（M1 の段階6「シード」）
 
-「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）で、テーブルは管理者の `admins` と弁当の `bentos` だけ。
+「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）で、テーブルは管理者の `admins` と弁当の `bentos` だけ。`/admin` 配下はログインが必要。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、マイルストーンごとの仕様は `docs/specs/` に書く。
 構成を変えたら、この資料も同じコミットで直す。
 
@@ -30,7 +30,7 @@ flowchart LR
 | DB のマイグレーション | コンテナの起動時に `bin/docker-entrypoint` が `db:prepare` を実行する |
 | キャッシュ・ジョブ・WebSocket | Solid Cache・Solid Queue・Solid Cable（Rails 8 の標準）。それぞれ別の DB を使う |
 | 画像 | Active Storage のディスク保存（`/rails/storage`） |
-| 秘密情報 | `.kamal/secrets` で取り出し方を決め、環境変数で渡す。今は `RAILS_MASTER_KEY` だけ。DB のパスワードは Rails credentials から取り出す（ADR-0012） |
+| 秘密情報 | `.kamal/secrets` で取り出し方を決め、環境変数で渡す。`RAILS_MASTER_KEY` と DB のパスワード（アプリには `HIRUDOKI_DATABASE_PASSWORD`、DB のコンテナには `POSTGRES_PASSWORD`）。DB のパスワードは Rails credentials の `kamal.db_password` から取り出す（ADR-0012） |
 | デプロイの接続 | SSH の鍵認証で接続する |
 | バックアップ | Lightsail の自動スナップショット（1日1回、直近7回分）で、インスタンスごと取る |
 
@@ -59,7 +59,21 @@ bin/kamal deploy
 
 ## 管理画面の入口
 
-`/admin` 配下はログインが必要（ログイン画面を除く）。`Admin::BaseController` の `before_action` で確かめるので、管理画面のコントローラーはこれを継承する。
+| 項目 | 内容 |
+|---|---|
+| 入口の確認 | `/admin` 配下はログインが必要（ログイン画面を除く）。`Admin::BaseController` の `before_action` で確かめるので、管理画面のコントローラーはこれを継承する |
+| ログイン | `/admin/login`。`has_secure_password`（ADR-0003）で確かめ、`session[:admin_id]` に持つ。試行は同じ接続元から3分に10回まで |
+| レイアウト | ログイン後の画面は `layouts/admin`（見出し・「管理者」タグ・ログアウト） |
+
+## シード
+
+`db/seeds.rb` で、管理者1件と弁当5件（うち非販売1件）を作る。メール（管理者）と弁当名で探して無いときだけ作るので、何度流しても増えず、画面で直した値も上書きしない。
+
+本番では、起動時の `db:prepare` でシードが流れるのは DB を新しく作るときだけ。今の本番 DB は作成済みなので、シードを含むコミットをデプロイしたあとに手で流す（`ssh-agent` への登録は「デプロイのしかた」と同じ）。
+
+```bash
+bin/kamal app exec "bin/rails db:seed"
+```
 
 ## ディレクトリの役割
 

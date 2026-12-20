@@ -11,6 +11,8 @@ CI.run do
   step "Build: Tailwind", "bin/rails tailwindcss:build"
   step "Tests: RSpec", "bundle exec rspec"
   step "Tests: Seeds", "env RAILS_ENV=test bin/rails db:seed:replant"
+  # シードのデータがテスト DB に残ると、次の RSpec が失敗するので、空に戻す
+  step "Tests: Reset test DB after seeds", "env RAILS_ENV=test bin/rails db:test:prepare"
 
   # Optional: Run system tests
   # step "Tests: System", "bin/rails test:system"
