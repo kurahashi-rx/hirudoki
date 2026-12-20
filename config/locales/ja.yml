@@ -1,5 +1,11 @@
 # Rails 標準のメッセージの訳は rails-i18n が持つ。ここにはアプリの項目名と画面の文言を書く
 ja:
   activerecord:
-    models: {}
-    attributes: {}
+    models:
+      admin: 管理者
+    attributes:
+      admin:
+        name: 氏名
+        email: メールアドレス
+        password: パスワード
+        password_confirmation: パスワード（確認）
