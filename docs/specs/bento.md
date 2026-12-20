@@ -115,12 +115,12 @@ M3 で、昨日の下書き（project files の `hirudoki-docs/bento-handoff/ben
 | 対象 | 内容 | 理由 |
 |---|---|---|
 | `bentos` テーブル（新規） | 上の表のとおり。CHECK 制約を2つ：`price >= 0`、`bento_type IN ('japanese', 'western', 'chinese', 'healthy')`。`on_sale` は `default: true, null: false` | DB でも課題 4章の制約を守る |
-| `Bento` モデル | `enum :bento_type, { japanese: "japanese", western: "western", chinese: "chinese", healthy: "healthy" }, validate: true`。R1〜R6 の検証（`numericality: { only_integer: true, ... }`、`length`）。`scope :ordered, -> { order(:position, :id) }`、`scope :on_sale, -> { where(on_sale: true) }`（利用者側で使う。M1 ではテストだけ） | `validate: true` を付けると、4つ以外の値が送られたときに例外ではなく検証エラーになる（Rails 7.1 から）。並びと「販売中だけ」をモデルの1か所で決める |
+| `Bento` モデル | `enum :bento_type, { japanese: "japanese", western: "western", chinese: "chinese", healthy: "healthy" }, validate: { allow_blank: true }`。R1〜R6 の検証（`numericality: { only_integer: true, ... }`、`length`）。`scope :ordered, -> { order(:position, :id) }`、`scope :on_sale, -> { where(on_sale: true) }`（利用者側で使う。M1 ではテストだけ） | `validate:` を付けると、4つ以外の値が送られたときに例外ではなく検証エラーになる（Rails 7.1 から）。`allow_blank: true` は、未選択のエラーを必須の検証の「入力してください」1件だけにするため。並びと「販売中だけ」をモデルの1か所で決める |
 | `config/routes.rb` | `namespace :admin` の中に `resources :bentos, only: %i[index new create]` | M3 で `only` を広げる |
 | `Admin::BentosController`（新規） | `Admin::BaseController` を継承（ログイン必須）。`index`・`new`・`create`。許可するパラメーターは `name`・`description`・`bento_type`・`price`・`position`・`on_sale`。失敗時は `render :new, status: :unprocessable_entity` | ログイン確認は継承だけで済ませる（admin-auth.md の J1） |
 | ビュー | `app/views/admin/bentos/{index,new,_form,_bento}.html.erb`。`_form` は M3 の編集でも使う前提で作る。タグ・ボタン・エラー表示（`shared/_form_errors`）は共通パーシャル | ADR-0005 |
 | Tailwind | 白黒＋グレー。黒塗りボタン、枠線 2px、非販売は `border-dashed`。押せるところは高さ 44px 以上 | ワイヤフレームの見た目 |
-| `config/locales/ja.yml`（admin-auth で作成済み） | モデル名・属性名（`activerecord.attributes.bento.*`）、弁当タイプの表示名（`activerecord.attributes.bento.bento_types.*` など）、画面の文言 | 文言を1か所に集める |
+| `config/locales/ja.yml`（admin-auth で作成済み） | モデル名・属性名（`activerecord.attributes.bento.*`）、弁当タイプの表示名（`activerecord.attributes.bento/bento_types.*`。画面からは `Bento.human_attribute_name("bento_types.#{type}")` で引く）、画面の文言 | 文言を1か所に集める |
 | `docs/wireframes/bento/` | project files の `hirudoki-docs/bento-handoff/wireframes/`（`index.html` と PNG 6枚）を置く | Claude Code とレビューで同じ絵を見る |
 | `db/seeds.rb` | ワイヤフレームの5件（鮭の塩焼き弁当 680円・和食／ハンバーグ弁当 750円・洋食／油淋鶏弁当 720円・中華／蒸し鶏と雑穀米弁当 690円・ヘルシー／酢豚弁当 700円・中華・非販売）。`find_or_create_by!(name:)` で何度流しても増えない | 課題 5章のシードの一部。非販売の見え方も本番で確かめられる |
 
