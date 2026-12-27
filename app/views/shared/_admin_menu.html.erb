@@ -1,0 +1,22 @@
+<%# 管理画面どうしを行き来するメニュー（ADR-0022）。新しい機能は links に足す %>
+<% links = {
+     "bentos" => [ t(".bentos"), admin_bentos_path ],
+     "delivery_areas" => [ t(".delivery_areas"), admin_delivery_areas_path ]
+   } %>
+
+<%# 「戻る」で開いたままの画面が出ないように、Turbo が画面を保存する前に閉じる %>
+<details class="col-start-1 row-start-1 justify-self-start" data-controller="menu" data-action="turbo:before-cache@document->menu#close">
+  <summary aria-label="<%= t(".button") %>"
+           class="flex size-11 cursor-pointer list-none items-center justify-center rounded-lg border-2 border-gray-900 text-xl [&::-webkit-details-marker]:hidden">
+    <span aria-hidden="true">☰</span>
+  </summary>
+  <%# ヘッダー（relative）の下に、画面に重ねて開く %>
+  <nav aria-label="<%= t(".label") %>" class="absolute inset-x-0 top-full z-10 divide-y divide-gray-300 border-y-2 border-gray-900 bg-white">
+    <% links.each do |name, (text, path)| %>
+      <%# 一覧なら page、同じ機能のほかの画面なら true %>
+      <% current = current_page?(path) ? "page" : ("true" if controller_name == name) %>
+      <%= link_to text, path, aria: { current: current },
+            class: "flex min-h-12 items-center border-l-4 border-l-transparent px-4 text-gray-600 aria-[current]:border-l-gray-900 aria-[current]:font-bold aria-[current]:text-gray-900" %>
+    <% end %>
+  </nav>
+</details>

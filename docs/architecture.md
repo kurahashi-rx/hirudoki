@@ -1,6 +1,6 @@
 # hirudoki の構成
 
-最終更新：2026-12-28（M2 配達エリアの段階2「一覧と登録の画面」）
+最終更新：2026-12-28（M2 配達エリアの段階3「ヘッダーのメニュー」）
 
 「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）で、テーブルは管理者の `admins`、弁当の `bentos`、配達エリアの `delivery_areas`。`/admin` 配下はログインが必要。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、機能ごとの仕様は `docs/specs/` に書く。
@@ -63,7 +63,8 @@ bin/kamal deploy
 |---|---|
 | 入口の確認 | `/admin` 配下はログインが必要（ログイン画面を除く）。`Admin::BaseController` の `before_action` で確かめるので、管理画面のコントローラーはこれを継承する |
 | ログイン | `/admin/login`。`has_secure_password`（ADR-0003）で確かめ、`session[:admin_id]` に持つ。試行は同じ接続元から3分に10回まで |
-| レイアウト | ログイン後の画面は `layouts/admin`（見出し・「管理者」タグ・ログアウト） |
+| レイアウト | ログイン後の画面は `layouts/admin`（メニュー・見出し・「管理者」タグ・ログアウト） |
+| メニュー | 弁当と配達エリアを行き来する。`shared/_admin_menu` の `<details>` で開閉し、画面を離れるときに Stimulus の `menu_controller.js` で閉じる（ADR-0022）。新しい管理機能を作ったらリンクを足す |
 
 ## シード
 

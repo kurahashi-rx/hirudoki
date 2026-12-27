@@ -4,9 +4,10 @@
 
   <body>
     <div class="mx-auto max-w-md">
-      <header class="border-b-2 border-gray-900 px-4 py-3">
+      <header class="relative border-b-2 border-gray-900 px-4 py-3">
         <%# 左右の列を同じ幅にして、見出しを中央に置く %>
         <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <%= render "shared/admin_menu" %>
           <h1 class="col-start-2 text-center text-lg font-bold"><%= content_for(:title) %></h1>
           <div class="flex items-center justify-end gap-2">
             <%= render "shared/tag", text: t(".admin_tag") %>

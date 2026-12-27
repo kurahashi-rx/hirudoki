@@ -42,6 +42,11 @@ ja:
       cancel: キャンセル
     required_tag:
       required: 必須
+    admin_menu:
+      button: メニュー
+      label: 管理メニュー
+      bentos: 弁当
+      delivery_areas: 配達エリア
 
   layouts:
     admin:
