@@ -89,7 +89,8 @@ Rails 標準と違うところだけを書く。
 | `docs/adr/` | 設計判断の記録 |
 | `docs/plan.md` | マイルストーンの計画、進め方、AI の使い分け |
 | `docs/specs/` | 機能ごとの仕様・設計・テスト観点と、全体のユースケース一覧（`usecases.md`）。`m0-production.md` だけはマイルストーンの仕様。新しい仕様書は、`_template/` のひな形から `<機能>/` のフォルダに `spec.md`（仕様）・`design.md`（設計）・`tests.md`（テスト観点）を作る。M1 の2つは1ファイルのまま |
-| `docs/wireframes/` | 機能ごとの画面のワイヤフレーム（`index.html` と画面ごとの PNG）。仕様書から参照する |
+| `docs/screens.md` | 画面一覧。画面の名前・URL・コントローラー・ユースケースの対応 |
+| `docs/wireframes/` | M1 で作った弁当まわりの画面のワイヤフレーム（利用者の献立一覧・注文も含む）。新しいものは `docs/specs/<機能>/wireframe.html` に置く |
 | `docs/worklog.md` | 作業ログ。提出物の1つ |
 | `config/ci.rb` | `bin/ci` の手順。RSpec と Tailwind のビルドに差し替えてある |
 | `.github/workflows/ci.yml` | CI。本番用イメージが作れるかを確かめる `docker-build` ジョブを足してある |
