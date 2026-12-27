@@ -23,3 +23,9 @@
 | [0012](0012-db-password-in-rails-credentials.md) | 本番の DB パスワードは Rails credentials に保存する | 承認済み |
 | [0013](0013-deploy-manually-from-local.md) | デプロイは手元の PC から手動で実行する | 承認済み |
 | [0014](0014-time-zone-asia-tokyo.md) | 日時は timestamptz で保存し、タイムゾーンは日本時間にする | 承認済み |
+| [0015](0015-validate-in-model-and-guard-invariants-in-db.md) | 入力はモデルの検証で弾き、変わらない条件だけ DB の制約でも守る | 承認済み |
+| [0016](0016-bento-type-as-enum-with-english-keys.md) | 弁当タイプは英語のキーを string で保存し、enum と CHECK 制約で守る | 承認済み |
+| [0017](0017-normalize-email-to-lowercase.md) | メールアドレスは小文字にそろえて保存し、形式と一意を検証する | 承認済み |
+| [0018](0018-login-rate-limit.md) | ログインの回数制限は rate_limit で行い、超えたら 429 で再表示する | 承認済み |
+| [0019](0019-admin-base-controller-and-separate-login.md) | 管理画面は Admin::BaseController で守り、ログイン画面は利用者と分ける | 承認済み |
+| [0020](0020-disable-chrome-leak-detection-in-system-specs.md) | システムスペックでは Chrome の流出パスワード確認を切る | 承認済み |
