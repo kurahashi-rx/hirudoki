@@ -13,5 +13,5 @@
           class: "min-h-11 w-full rounded-lg border-2 border-gray-900 px-3" %>
   </div>
 
-  <%= f.submit t(".submit"), class: "min-h-11 w-full cursor-pointer rounded-lg bg-gray-900 font-bold text-white" %>
+  <%= render "shared/primary_submit", form: f, text: t(".submit") %>
 <% end %>
