@@ -29,3 +29,5 @@
 | [0018](0018-login-rate-limit.md) | ログインの回数制限は rate_limit で行い、超えたら 429 で再表示する | 承認済み |
 | [0019](0019-admin-base-controller-and-separate-login.md) | 管理画面は Admin::BaseController で守り、ログイン画面は利用者と分ける | 承認済み |
 | [0020](0020-disable-chrome-leak-detection-in-system-specs.md) | システムスペックでは Chrome の流出パスワード確認を切る | 承認済み |
+| [0021](0021-normalize-postal-code.md) | 郵便番号は書き方の違いを受け付け、7桁の数字にそろえて保存する | 承認済み |
+| [0022](0022-admin-header-menu.md) | 管理画面の行き来は、ヘッダーのメニューにまとめる | 承認済み |
