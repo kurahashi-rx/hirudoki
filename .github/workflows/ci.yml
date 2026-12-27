@@ -70,7 +70,8 @@ jobs:
 
     services:
       postgres:
-        image: postgres
+        # 開発・本番と同じメジャーバージョンにそろえる（ADR-0001・0008）
+        image: postgres:18
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
