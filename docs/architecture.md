@@ -1,6 +1,6 @@
 # hirudoki の構成
 
-最終更新：2026-12-28（M2 配達エリアのレビューの修正「NUL 文字を弾く」）
+最終更新：2026-12-28（入力エラーと入力欄の結び付け）
 
 「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）で、テーブルは管理者の `admins`、弁当の `bentos`、配達エリアの `delivery_areas`。`/admin` 配下はログインが必要。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、機能ごとの仕様は `docs/specs/` に書く。
@@ -60,6 +60,10 @@ bin/kamal deploy
 ## 全画面に共通する入力の確認
 
 送られた値に NUL 文字があると、`ApplicationController` が何も処理せず 422 を返す（本文は空）。PostgreSQL や bcrypt に渡ると 500 になるため。画面を足すときは `ApplicationController` を継承すれば効く。
+
+## 全画面に共通する入力エラーの出し方
+
+エラーの文は `shared/_field_errors` で項目の下に出す。入力欄には `ApplicationHelper#field_aria` の結果を `aria:` に渡し、エラーがあるときに `aria-invalid` と、エラーの文を指す `aria-describedby` を付ける。フォームに項目を足すときは両方を書く。
 
 ## 管理画面の入口
 

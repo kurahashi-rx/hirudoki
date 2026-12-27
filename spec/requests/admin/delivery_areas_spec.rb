@@ -73,6 +73,15 @@ RSpec.describe "管理者の配達エリア", :aggregate_failures, type: :reques
         expect(response).to have_http_status(422)
       end
 
+      it "エラーのある欄は、エラーの文を指す（郵便番号は説明も）" do
+        post_delivery_area(name: "", postal_code: "", active: "")
+
+        described_by = response.parsed_body.css("[aria-invalid=true]").pluck("aria-describedby")
+        expect(described_by).to eq([ "delivery_area_name_errors",
+                                     "delivery_area_postal_code_hint delivery_area_postal_code_errors",
+                                     "delivery_area_active_errors" ])
+      end
+
       it "有効フラグが空でも 500 にならず 422" do
         expect { post_delivery_area(active: "") }.not_to change(DeliveryArea, :count)
 

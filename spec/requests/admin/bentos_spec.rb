@@ -43,6 +43,38 @@ RSpec.describe "管理者の弁当", :aggregate_failures, type: :request do
     end
   end
 
+  describe "エラーと入力欄の結び付け" do
+    before { sign_in_as_admin(admin) }
+
+    def aria(selector)
+      element = response.parsed_body.at_css(selector)
+      [ element["aria-invalid"], element["aria-describedby"] ]
+    end
+
+    it "エラーのある欄は、エラーの文を指す" do
+      post admin_bentos_path, params: { bento: { name: "", description: "あ" * 501, position: "", on_sale: "" } }
+
+      %w[name description position].each do |attribute|
+        expect(aria("#bento_#{attribute}")).to eq([ "true", "bento_#{attribute}_errors" ])
+      end
+      expect(aria("input[type=checkbox]")).to eq([ "true", "bento_on_sale_errors" ])
+    end
+
+    it "価格は説明とエラーの両方を、弁当タイプは選択肢のまとまりがエラーを指す" do
+      post admin_bentos_path, params: { bento: { price: "" } }
+
+      expect(aria("#bento_price")).to eq([ "true", "bento_price_hint bento_price_errors" ])
+      expect(aria("fieldset")).to eq([ nil, "bento_bento_type_errors" ])
+    end
+
+    it "エラーがなければ、価格の説明だけを指す" do
+      get new_admin_bento_path
+
+      expect(response.parsed_body.css("[aria-invalid]")).to be_empty
+      expect(response.parsed_body.css("form [aria-describedby]").pluck("aria-describedby")).to eq(%w[bento_price_hint])
+    end
+  end
+
   describe "POST /admin/bentos" do
     let(:valid_params) { { name: "唐揚げ弁当", bento_type: "japanese", price: "700", position: "1", on_sale: "1" } }
 

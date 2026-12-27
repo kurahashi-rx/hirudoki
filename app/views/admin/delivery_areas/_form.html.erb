@@ -10,7 +10,7 @@
     <div class="mb-1">
       <%= f.label :name, class: "font-bold" %><%= render "shared/required_tag" %>
     </div>
-    <%= f.text_field :name, class: input_class %>
+    <%= f.text_field :name, class: input_class, aria: field_aria(delivery_area, :name) %>
     <%= render "shared/field_errors", record: delivery_area, attribute: :name %>
   </div>
 
@@ -19,14 +19,14 @@
       <%= f.label :postal_code, class: "font-bold" %><%= render "shared/required_tag" %>
     </div>
     <%= f.text_field :postal_code, class: input_class,
-          aria: { describedby: "delivery_area_postal_code_hint" } %>
+          aria: field_aria(delivery_area, :postal_code, hint: "delivery_area_postal_code_hint") %>
     <p id="delivery_area_postal_code_hint" class="mt-1 text-sm text-gray-600"><%= t(".postal_code_hint") %></p>
     <%= render "shared/field_errors", record: delivery_area, attribute: :postal_code %>
   </div>
 
   <div>
     <label class="flex min-h-11 cursor-pointer items-center gap-3">
-      <%= f.checkbox :active, class: "size-5 shrink-0" %>
+      <%= f.checkbox :active, class: "size-5 shrink-0", aria: field_aria(delivery_area, :active) %>
       <%= t(".active") %>
     </label>
     <%= render "shared/field_errors", record: delivery_area, attribute: :active %>

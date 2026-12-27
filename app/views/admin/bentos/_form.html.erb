@@ -18,11 +18,12 @@
     <div class="mb-1">
       <%= f.label :name, class: "font-bold" %><%= render "shared/required_tag" %>
     </div>
-    <%= f.text_field :name, class: input_class %>
+    <%= f.text_field :name, class: input_class, aria: field_aria(bento, :name) %>
     <%= render "shared/field_errors", record: bento, attribute: :name %>
   </div>
 
-  <fieldset>
+  <%# aria-invalid は fieldset に付けられないので、エラーの文だけを結び付ける %>
+  <%= tag.fieldset aria: field_aria(bento, :bento_type).slice(:describedby) do %>
     <legend class="mb-1">
       <span class="font-bold"><%= Bento.human_attribute_name(:bento_type) %></span><%= render "shared/required_tag" %>
     </legend>
@@ -35,20 +36,22 @@
       <% end %>
     </div>
     <%= render "shared/field_errors", record: bento, attribute: :bento_type %>
-  </fieldset>
+  <% end %>
 
   <div>
     <div class="mb-1">
       <%= f.label :price, t(".price"), class: "font-bold" %><%= render "shared/required_tag" %>
     </div>
-    <%= f.text_field :price, inputmode: "numeric", class: input_class, aria: { describedby: "bento_price_hint" } %>
+    <%= f.text_field :price, inputmode: "numeric", class: input_class,
+          aria: field_aria(bento, :price, hint: "bento_price_hint") %>
     <p id="bento_price_hint" class="mt-1 text-sm text-gray-600"><%= t(".price_hint") %></p>
     <%= render "shared/field_errors", record: bento, attribute: :price %>
   </div>
 
   <div>
     <%= f.label :description, class: "mb-1 block font-bold" %>
-    <%= f.text_area :description, rows: 4, class: "w-full rounded-lg border-2 border-gray-900 px-3 py-2" %>
+    <%= f.text_area :description, rows: 4, class: "w-full rounded-lg border-2 border-gray-900 px-3 py-2",
+          aria: field_aria(bento, :description) %>
     <%= render "shared/field_errors", record: bento, attribute: :description %>
   </div>
 
@@ -56,13 +59,13 @@
     <div class="mb-1">
       <%= f.label :position, class: "font-bold" %><%= render "shared/required_tag" %>
     </div>
-    <%= f.text_field :position, class: input_class %>
+    <%= f.text_field :position, class: input_class, aria: field_aria(bento, :position) %>
     <%= render "shared/field_errors", record: bento, attribute: :position %>
   </div>
 
   <div>
     <label class="flex min-h-11 cursor-pointer items-center gap-3">
-      <%= f.checkbox :on_sale, class: "size-5 shrink-0" %>
+      <%= f.checkbox :on_sale, class: "size-5 shrink-0", aria: field_aria(bento, :on_sale) %>
       <%= t(".on_sale") %>
     </label>
     <%= render "shared/field_errors", record: bento, attribute: :on_sale %>
