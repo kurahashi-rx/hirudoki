@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配達エリア（A3）M2 ワイヤーフレーム</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #eee; color: #111; font-family: sans-serif; line-height: 1.5; }
+  .screens { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  section { width: 375px; max-width: 100%; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  .phone { background: #fff; border: 1px solid #999; }
+  .head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 2px solid #111; }
+  .head b { grid-column: 2; font-size: 17px; text-align: center; }
+  .head span { display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; }
+  .tag { border: 1px solid #111; border-radius: 6px; padding: 1px 8px; font-size: 12px; font-weight: normal; font-style: normal; }
+  details { grid-column: 1; grid-row: 1; justify-self: start; }
+  summary { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 2px solid #111; border-radius: 8px; font-size: 22px; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .head b { grid-row: 1; }
+  .head span { grid-row: 1; }
+  .phone { position: relative; }
+  nav { position: absolute; left: 0; right: 0; top: 70px; background: #fff; border-bottom: 2px solid #111; z-index: 1; }
+  nav a { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-left: 4px solid transparent; color: #555; text-decoration: none; }
+  nav a + a { border-top: 1px solid #ccc; }
+  nav a[aria-current] { color: #111; font-weight: bold; border-left-color: #111; }
+  .main { padding: 24px 16px; }
+  .btn { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 2px solid #111; border-radius: 8px; background: #111; color: #fff; font-weight: bold; text-decoration: none; }
+  .btn.sub { background: #fff; color: #111; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card { border: 2px solid #111; border-radius: 12px; padding: 16px; margin-top: 16px; }
+  .card.off { border-style: dashed; color: #555; }
+  .card.off .tag { border-style: dashed; }
+  .card p { margin: 4px 0; }
+  .field { margin-bottom: 20px; }
+  .box { min-height: 44px; border: 2px solid #111; border-radius: 8px; margin-top: 4px; }
+  .hint, .note { font-size: 13px; color: #444; }
+</style>
+</head>
+<body>
+<h1>配達エリア（A3）M2：共通ヘッダーのメニュー</h1>
+<p class="note">新しいのは、ヘッダー左のメニューボタン（☰）だけ。押すとメニューが開き、もう一度押すと閉じる。一覧とフォームは弁当の画面と同じ形で、流れを確かめるために置いた。黒塗りのボタンとメニューのリンクを押すと、行き先の画面へ動く。</p>
+
+<div class="screens">
+  <section id="bentos">
+    <h2>1. 弁当一覧（今ある画面にボタンを足す）</h2>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a href="#bentos" aria-current="page">弁当</a><a href="#areas">配達エリア</a></nav></details><b>弁当一覧</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="main"><p class="note">中身は今の弁当一覧のまま</p></div>
+    </div>
+  </section>
+
+  <section id="areas">
+    <h2>2. 配達エリア一覧</h2>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a href="#bentos">弁当</a><a href="#areas" aria-current="page">配達エリア</a></nav></details><b>配達エリア一覧</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="main">
+        <a class="btn" href="#new">＋ 配達エリアを登録する</a>
+        <div class="card off"><b>港区南青山</b><p>〒107-0062</p><span class="tag">無効</span></div>
+        <div class="card"><b>渋谷区神南</b><p>〒150-0041</p><span class="tag">有効</span></div>
+        <div class="card"><b>渋谷区宇田川町</b><p>〒150-0042</p><span class="tag">有効</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="new">
+    <h2>3. 配達エリアの登録</h2>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a href="#bentos">弁当</a><a href="#areas" aria-current="true">配達エリア</a></nav></details><b>配達エリアの登録</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="main">
+        <div class="field"><b>エリア名</b> <span class="tag">必須</span><div class="box"></div></div>
+        <div class="field"><b>郵便番号</b> <span class="tag">必須</span><div class="box"></div><div class="hint">7桁の数字。ハイフンはあってもなくてもよい</div></div>
+        <div class="field">☑ 有効にする（オフにすると利用者の選択肢に出ない）</div>
+        <div class="pair"><a class="btn sub" href="#areas">キャンセル</a><a class="btn" href="#areas">登録する</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>参考：メニューを開いたところ（献立と注文を足したあと）</h2>
+    <div class="phone">
+      <div class="head"><details open><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a>弁当</a><a aria-current="page">配達エリア</a><a>献立</a><a>注文</a></nav></details><b>配達エリア一覧</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="main"><p class="note">開いたメニューは、画面の上に重なる</p><div style="height:150px"></div></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
