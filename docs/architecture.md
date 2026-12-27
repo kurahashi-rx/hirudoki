@@ -86,7 +86,7 @@ Rails 標準と違うところだけを書く。
 | `spec/support/capybara_chrome_reset.rb` | Chrome 158 以降の問題の回避策（ADR-0006）。Capybara を上げたら最初に確認する |
 | `docs/requirements/` | 課題の仕様とレギュレーション。絶対条件で、ADR や仕様書より優先する。書き換えない。課題文は git の管理外で、手元にだけ置く（リポジトリにはフォルダだけがある） |
 | `docs/adr/` | 設計判断の記録 |
-| `docs/plan/` | マイルストーンの計画（`マイルストーン.md`）と、進め方（`進め方.md`） |
+| `docs/plan.md` | マイルストーンの計画、進め方、AI の使い分け |
 | `docs/specs/` | マイルストーンごとの仕様・設計・テスト観点と、全体のユースケース一覧（`usecases.md`） |
 | `docs/wireframes/` | 機能ごとの画面のワイヤフレーム（`index.html` と画面ごとの PNG）。仕様書から参照する |
 | `docs/worklog.md` | 作業ログ。提出物の1つ |
