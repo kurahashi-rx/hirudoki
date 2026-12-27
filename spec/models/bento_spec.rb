@@ -45,6 +45,24 @@ RSpec.describe Bento do
       bento.validate
       expect(bento.errors).to be_of_kind(:description, :too_long)
     end
+
+    # ブラウザは、複数行の入力欄の改行を CRLF（2文字）で送る
+    it "説明の改行は1文字と数え、改行を含めて500文字まで有効" do
+      expect(build(:bento, description: "#{'あ' * 249}\r\n#{'い' * 250}")).to be_valid
+    end
+
+    it "説明は、改行を含めて501文字だと無効" do
+      bento = build(:bento, description: "#{'あ' * 250}\r\n#{'い' * 250}")
+
+      bento.validate
+      expect(bento.errors).to be_of_kind(:description, :too_long)
+    end
+
+    it "説明の改行は LF にそろえて保存する" do
+      bento = create(:bento, description: "一行目\r\n二行目")
+
+      expect(bento.reload.description).to eq("一行目\n二行目")
+    end
   end
 
   describe "価格" do

@@ -3,6 +3,9 @@ class Bento < ApplicationRecord
   enum :bento_type, { japanese: "japanese", western: "western", chinese: "chinese", healthy: "healthy" },
        validate: { allow_blank: true }
 
+  # ブラウザは改行を CRLF で送る。2文字と数えないように、LF にそろえてから検証する
+  normalizes :description, with: ->(description) { description.gsub("\r\n", "\n") }
+
   validates :name, presence: true, length: { maximum: 50 }
   validates :description, length: { maximum: 500 }
   validates :bento_type, presence: true
