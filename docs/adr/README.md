@@ -31,3 +31,4 @@
 | [0020](0020-disable-chrome-leak-detection-in-system-specs.md) | システムスペックでは Chrome の流出パスワード確認を切る | 承認済み |
 | [0021](0021-normalize-postal-code.md) | 郵便番号は書き方の違いを受け付け、7桁の数字にそろえて保存する | 承認済み |
 | [0022](0022-admin-header-menu.md) | 管理画面の行き来は、ヘッダーのメニューにまとめる | 承認済み |
+| [0023](0023-reject-null-bytes.md) | NUL 文字を含む送信は、共通の入口で 422 にする | 承認済み |
