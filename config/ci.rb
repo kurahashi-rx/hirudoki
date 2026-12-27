@@ -5,7 +5,8 @@ CI.run do
 
   step "Style: Ruby", "bin/rubocop"
 
-  step "Security: Gem audit", "bin/bundler-audit"
+  # 手元の脆弱性データベースは自動では新しくならないので、毎回更新してから調べる（CI は毎回取り直している）
+  step "Security: Gem audit", "bin/bundler-audit check --update"
   step "Security: Importmap vulnerability audit", "bin/importmap audit"
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
   step "Build: Tailwind", "bin/rails tailwindcss:build"
