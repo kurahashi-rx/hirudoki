@@ -88,7 +88,7 @@ Rails 標準と違うところだけを書く。
 | `docs/requirements/` | 課題の仕様とレギュレーション。絶対条件で、ADR や仕様書より優先する。書き換えない。課題文は git の管理外で、手元にだけ置く（リポジトリにはフォルダだけがある） |
 | `docs/adr/` | 設計判断の記録 |
 | `docs/plan.md` | マイルストーンの計画、進め方、AI の使い分け |
-| `docs/specs/` | 機能ごとの仕様・設計・テスト観点と、全体のユースケース一覧（`usecases.md`）。`m0-production.md` だけはマイルストーンの仕様。新しい仕様書は `_template.md` から作る |
+| `docs/specs/` | 機能ごとの仕様・設計・テスト観点と、全体のユースケース一覧（`usecases.md`）。`m0-production.md` だけはマイルストーンの仕様。新しい仕様書は、`_template/` のひな形から `<機能>/` のフォルダに `spec.md`（仕様）・`design.md`（設計）・`tests.md`（テスト観点）を作る。M1 の2つは1ファイルのまま |
 | `docs/wireframes/` | 機能ごとの画面のワイヤフレーム（`index.html` と画面ごとの PNG）。仕様書から参照する |
 | `docs/worklog.md` | 作業ログ。提出物の1つ |
 | `config/ci.rb` | `bin/ci` の手順。RSpec と Tailwind のビルドに差し替えてある |
