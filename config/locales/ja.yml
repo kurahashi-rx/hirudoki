@@ -4,6 +4,7 @@ ja:
     models:
       admin: 管理者
       bento: 弁当
+      delivery_area: 配達エリア
     attributes:
       admin:
         name: 氏名
@@ -23,6 +24,16 @@ ja:
         western: 洋食
         chinese: 中華
         healthy: ヘルシー
+      delivery_area:
+        name: エリア名
+        postal_code: 郵便番号
+        active: 有効フラグ
+    errors:
+      models:
+        delivery_area:
+          attributes:
+            postal_code:
+              invalid: は7桁の数字で入力してください
 
   shared:
     form_errors:

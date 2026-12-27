@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_084107) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_002540) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -34,5 +34,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_084107) do
     t.datetime "updated_at", null: false
     t.check_constraint "bento_type::text = ANY (ARRAY['japanese'::character varying, 'western'::character varying, 'chinese'::character varying, 'healthy'::character varying]::text[])", name: "bentos_bento_type_valid"
     t.check_constraint "price >= 0", name: "bentos_price_non_negative"
+  end
+
+  create_table "delivery_areas", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "postal_code", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["postal_code"], name: "index_delivery_areas_on_postal_code", unique: true
+    t.check_constraint "postal_code::text ~ '^[0-9]{7}$'::text", name: "delivery_areas_postal_code_seven_digits"
   end
 end

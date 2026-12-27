@@ -15,6 +15,14 @@ RSpec.describe "db/seeds.rb" do # rubocop:disable RSpec/DescribeClass -- クラ�
     expect(Bento.where(on_sale: false).count).to eq(1)
   end
 
+  it "2回流しても配達エリアは3件のまま" do
+    expect(DeliveryArea.count).to eq(3)
+  end
+
+  it "無効の配達エリアが1件ある" do
+    expect(DeliveryArea.where(active: false).count).to eq(1)
+  end
+
   it "管理者はシードのパスワードでログインできる" do
     admin = Admin.authenticate_by(email: "admin@example.com", password: "pSUx1@mGpxI44F")
 

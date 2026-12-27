@@ -31,3 +31,14 @@ end
     bento.assign_attributes(attributes)
   end
 end
+
+# 配達エリア。郵便番号（一意）で探すので、何度流しても増えない
+[
+  { name: "渋谷区神南", postal_code: "1500041", active: true },
+  { name: "渋谷区宇田川町", postal_code: "1500042", active: true },
+  { name: "港区南青山", postal_code: "1070062", active: false }
+].each do |attributes|
+  DeliveryArea.find_or_create_by!(postal_code: attributes[:postal_code]) do |delivery_area|
+    delivery_area.assign_attributes(attributes)
+  end
+end
