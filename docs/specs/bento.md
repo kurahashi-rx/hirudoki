@@ -100,7 +100,7 @@
 
 #### 3. 詳細 `/admin/bentos/:id`（`admin-show.png`）・編集 `/admin/bentos/:id/edit`：M3
 
-M3 で、昨日の下書き（project files の `hirudoki-docs/bento-handoff/bento-management.md` の「2. 弁当の詳細」「3. 登録・編集フォーム」）をもとに書き足す。
+M3 で、[ワイヤフレーム](../wireframes/bento/index.html)の「弁当の詳細」「弁当の登録・編集」（画面とその横のメモ）をもとに書き足す。
 
 ### 受験者の判断（ADR 候補）
 
