@@ -1,8 +1,8 @@
 # hirudoki の構成
 
-最終更新：2026-12-28（M2 配達エリアの段階1「テーブル・モデル・シード」）
+最終更新：2026-12-28（M2 配達エリアの段階2「一覧と登録の画面」）
 
-「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）で、テーブルは管理者の `admins`、弁当の `bentos`、配達エリアの `delivery_areas`（画面はまだない）。`/admin` 配下はログインが必要。
+「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）で、テーブルは管理者の `admins`、弁当の `bentos`、配達エリアの `delivery_areas`。`/admin` 配下はログインが必要。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、機能ごとの仕様は `docs/specs/` に書く。
 構成を変えたら、この資料も同じコミットで直す。
 

@@ -1,0 +1,13 @@
+<% content_for :title, t(".title") %>
+
+<div class="mb-4">
+  <%= render "shared/primary_link", text: t(".new"), path: new_admin_delivery_area_path %>
+</div>
+
+<% if @delivery_areas.empty? %>
+  <p class="py-8 text-center text-gray-600"><%= t(".empty") %></p>
+<% else %>
+  <ul class="space-y-4">
+    <%= render partial: "delivery_area", collection: @delivery_areas %>
+  </ul>
+<% end %>

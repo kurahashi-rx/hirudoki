@@ -1,0 +1,36 @@
+<%# 登録と、M3 の編集で使う。送信先と送信ボタンの文言は delivery_area が保存済みかで決まる %>
+<%# locals: (delivery_area:) %>
+<% input_class = "min-h-11 w-full rounded-lg border-2 border-gray-900 px-3" %>
+
+<%# ブラウザの標準の検証は使わず、サーバー側の検証の結果を出す（ADR-0005） %>
+<%= form_with model: [ :admin, delivery_area ], class: "space-y-5", html: { novalidate: true } do |f| %>
+  <%= render "shared/form_errors", record: delivery_area %>
+
+  <div>
+    <div class="mb-1">
+      <%= f.label :name, class: "font-bold" %><%= render "shared/required_tag" %>
+    </div>
+    <%= f.text_field :name, class: input_class %>
+    <%= render "shared/field_errors", record: delivery_area, attribute: :name %>
+  </div>
+
+  <div>
+    <div class="mb-1">
+      <%= f.label :postal_code, class: "font-bold" %><%= render "shared/required_tag" %>
+    </div>
+    <%= f.text_field :postal_code, class: input_class,
+          aria: { describedby: "delivery_area_postal_code_hint" } %>
+    <p id="delivery_area_postal_code_hint" class="mt-1 text-sm text-gray-600"><%= t(".postal_code_hint") %></p>
+    <%= render "shared/field_errors", record: delivery_area, attribute: :postal_code %>
+  </div>
+
+  <div>
+    <label class="flex min-h-11 cursor-pointer items-center gap-3">
+      <%= f.checkbox :active, class: "size-5 shrink-0" %>
+      <%= t(".active") %>
+    </label>
+    <%= render "shared/field_errors", record: delivery_area, attribute: :active %>
+  </div>
+
+  <%= render "shared/form_actions", form: f, cancel_path: admin_delivery_areas_path %>
+<% end %>

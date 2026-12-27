@@ -83,3 +83,18 @@ ja:
         price: "%{price}円"
         tax_excluded: （税抜）
         position: 表示順 %{position}
+    delivery_areas:
+      index:
+        title: 配達エリア一覧
+        empty: まだ配達エリアが登録されていません
+        new: ＋ 配達エリアを登録する
+      new:
+        title: 配達エリアの登録
+      create:
+        success: 配達エリアを登録しました
+      form:
+        postal_code_hint: 7桁の数字。ハイフンはあってもなくてもよい
+        active: 有効にする（オフにすると利用者の選択肢に出ない）
+      delivery_area:
+        active: 有効
+        inactive: 無効

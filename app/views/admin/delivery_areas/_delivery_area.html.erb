@@ -1,0 +1,5 @@
+<li class="<%= class_names("space-y-1 rounded-xl border-2 border-gray-900 p-4", "border-dashed text-gray-600": !delivery_area.active?) %>">
+  <h2 class="font-bold break-words"><%= delivery_area.name %></h2>
+  <p><%= delivery_area.postal_code_text %></p>
+  <%= render "shared/tag", text: t(delivery_area.active? ? ".active" : ".inactive"), dashed: !delivery_area.active? %>
+</li>
