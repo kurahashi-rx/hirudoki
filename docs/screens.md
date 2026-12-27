@@ -33,8 +33,8 @@
 | 弁当の登録 | `/admin/bentos/new` | `admin/bentos#new` | 登録（予定：画像） | A2 | あり |
 | 弁当の詳細 | | | 見る、削除 | A2 | 予定 |
 | 弁当の編集 | | | 編集 | A2 | 予定 |
-| 配達エリア一覧 | | | 見る、有効切替、削除 | A3 | 予定 |
-| 配達エリアの登録 | | | 登録 | A3 | 予定 |
+| 配達エリア一覧 | `/admin/delivery_areas` | `admin/delivery_areas#index` | 見る（予定：有効切替、削除） | A3 | 予定 |
+| 配達エリアの登録 | `/admin/delivery_areas/new` | `admin/delivery_areas#new` | 登録 | A3 | 予定 |
 | 配達エリアの編集 | | | 編集 | A3 | 予定 |
 | 日別献立一覧 | | | 見る、削除 | A4 | 予定 |
 | 日別献立の登録 | | | 登録 | A4 | 予定 |
