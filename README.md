@@ -4,6 +4,9 @@
 
 - 今の構成：[docs/architecture.md](docs/architecture.md)
 - 設計判断の理由：[docs/adr/](docs/adr/README.md)
+- 機能ごとの仕様：[docs/specs/](docs/specs/usecases.md)
+- 計画と進め方：[docs/plan.md](docs/plan.md)
+- 作業ログ：[docs/worklog.md](docs/worklog.md)
 
 ## 追加したテーブル
 
