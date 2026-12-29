@@ -1,8 +1,8 @@
 # hirudoki の構成
 
-最終更新：2026-12-28（入力エラーと入力欄の結び付け）
+最終更新：2026-12-29（全テーブルの作成、ER 図、DB の一覧）
 
-「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）で、テーブルは管理者の `admins`、弁当の `bentos`、配達エリアの `delivery_areas`。`/admin` 配下はログインが必要。
+「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面とモデルがあるのは `admins`・`bentos`・`delivery_areas` だけ。`/admin` 配下はログインが必要。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、機能ごとの仕様は `docs/specs/` に書く。
 構成を変えたら、この資料も同じコミットで直す。
 
@@ -57,6 +57,48 @@ bin/kamal deploy
 
 開発環境は [app-factory](https://github.com/kurahashi-rx/app-factory) の `lines/bootstrap/setup.sh` と `template.rb` で作った。
 
+## DB の一覧
+
+PostgreSQL の中に、用途ごとに DB（データベース）を分けている。業務データが入るのは「業務」の DB だけで、「システム」は Rails を動かすための DB。
+設定は `config/database.yml`、テーブルの中身は [ER 図](er.md)、システム用のテーブルを追加した理由は [README](../README.md) にある。
+
+### 本番（PostgreSQL のコンテナの中）
+
+| 分類 | DB | 設定の名前 | 作るもの | 中身 | 定義 |
+|---|---|---|---|---|---|
+| **業務** | `hirudoki_production` | `primary` | 自分たちのマイグレーション | 課題で決まっている業務データと、弁当の画像の情報（Active Storage） | `db/migrate/`、`db/schema.rb` |
+| システム | `hirudoki_production_cache` | `cache` | Solid Cache | キャッシュ。管理者ログインの試行回数もここで数える | `db/cache_schema.rb` |
+| システム | `hirudoki_production_queue` | `queue` | Solid Queue | ジョブの順番待ちと実行の記録 | `db/queue_schema.rb` |
+| システム | `hirudoki_production_cable` | `cable` | Solid Cable | 画面のリアルタイム更新のメッセージ | `db/cable_schema.rb` |
+
+どの DB にも、Rails が管理用の `schema_migrations` と `ar_internal_metadata` を自動で作る。
+
+### 開発・テスト（手元の PostgreSQL）
+
+| 分類 | DB | 使うもの | 中身 |
+|---|---|---|---|
+| **業務** | `hirudoki_development` | 開発サーバー（`bin/dev`）、`bin/rails console` など。手元で画面を触るときのデータはここに入る | 本番の `hirudoki_production` と同じテーブル。シードのデータと、画面から登録したデータ |
+| テスト | `hirudoki_test` | 自動テスト（RSpec）と `bin/ci` | テーブルは業務の DB と同じ。データはテスト中だけ入り、ふだんは空 |
+
+`hirudoki_test` は、テストが開発用のデータを書き換えたり消したりしないように分けてある DB。
+
+- `bundle exec rspec`：各テストが必要なデータを作り、終わるたびに取り消す
+- `bin/ci`：RSpec のほか、シードが最初から流れるかをこの DB で確かめ、最後に空に戻す
+- テーブルは `db/schema.rb` から作られる。いつでも作り直されるので、残したいデータは入れない
+- GitHub Actions の CI は、手元のこの DB ではなく、実行のたびに用意する使い捨ての PostgreSQL に同じ名前の DB を作って使う
+
+システム用の DB は手元にはない。キャッシュ・ジョブ・WebSocket は、DB を使わない方式で動く（「開発環境との違い」）。
+
+### PostgreSQL が自分で作る DB
+
+`psql -l` などで一覧を出すと見えるが、アプリは使わない。消さない。
+
+| DB | 役割 |
+|---|---|
+| `postgres` | 管理用の接続先 |
+| `template0`・`template1` | 新しい DB を作るときのひな形 |
+| `hirudoki`（本番だけ） | PostgreSQL の Docker イメージが、`POSTGRES_USER` と同じ名前で最初に作る空の DB |
+
 ## 全画面に共通する入力の確認
 
 送られた値に NUL 文字があると、`ApplicationController` が何も処理せず 422 を返す（本文は空）。PostgreSQL や bcrypt に渡ると 500 になるため。画面を足すときは `ApplicationController` を継承すれば効く。
@@ -98,16 +140,13 @@ Rails 標準と違うところだけを書く。
 | `docs/adr/` | 設計判断の記録 |
 | `docs/plan.md` | マイルストーンの計画、進め方、AI の使い分け |
 | `docs/specs/` | 機能ごとの仕様・設計・テスト観点と、全体のユースケース一覧（`usecases.md`）。`m0-production.md` だけはマイルストーンの仕様。新しい仕様書は、`_template/` のひな形から `<機能>/` のフォルダに `spec.md`（仕様）・`design.md`（設計）・`tests.md`（テスト観点）を作る。M1 の2つは1ファイルのまま |
+| `docs/er.md` | 全テーブルの ER 図。テーブルを追加・変更したら、同じコミットで直す |
 | `docs/screens.md` | 画面一覧。画面の名前・URL・コントローラー・ユースケースの対応 |
 | `docs/wireframes/` | M1 で作った弁当まわりの画面のワイヤフレーム（利用者の献立一覧・注文も含む）。新しいものは `docs/specs/<機能>/wireframe.html` に置く |
 | `docs/worklog.md` | 作業ログ。提出物の1つ |
 | `config/ci.rb` | `bin/ci` の手順。RSpec と Tailwind のビルドに差し替えてある |
 | `.github/workflows/ci.yml` | CI。本番用イメージが作れるかを確かめる `docker-build` ジョブを足してある |
 | `mise.toml` | 手元の Ruby の版。`.ruby-version` と同時に変える |
-
-決めたが、まだ入っていないもの：
-
-- Active Storage のテーブル（ADR-0009）
 
 ## 未決事項
 
