@@ -21,8 +21,8 @@
 | 対象 | 内容 | 理由 | ルール |
 |---|---|---|---|
 | `config/routes.rb` | `namespace :admin` に `resources :daily_menus, only: %i[index new create]` | ほかの管理画面と同じ形。M3 で `only` を広げる | R1、R5 |
-| `Admin::DailyMenusController#index` | URL の `date`（選んだ日）と `month=next`（翌月を開く）を読み、`DailyMenuCalendar` に渡す | URL を読むのはコントローラー、どの日を出すかを決めるのはモデル、と分ける。`Admin::BaseController` を継承するだけでログインが必要になる（ADR-0019） | R5、R8、R10、R11 |
-| 同 `#new` | URL の `date` と `bento_type` を読む。4タイプ以外、範囲の外、登録済みなら、一覧へ移して知らせる | 画面を開けるかどうかの判定で、入力のエラーではないので、モデルの検証にはしない | R9、R11 |
+| `Admin::DailyMenusController#index` | URL の `date`（選んだ日）と `month=next`（翌月を開く）を読み、`DailyMenuCalendar` に渡す。`date` があれば `month=next` は見ず、日付でない値は今日として渡す | URL を読むのはコントローラー、どの日を出すかを決めるのはモデル、と分ける。`Admin::BaseController` を継承するだけでログインが必要になる（ADR-0019） | R5、R8、R10、R11 |
+| 同 `#new` | URL の `date` と `bento_type` を読む。4タイプ以外、範囲の外、登録済みなら、URL の `date` を付けて一覧へ移し、「この日とタイプは登録できません」と知らせる | 画面を開けるかどうかの判定で、入力のエラーではないので、モデルの検証にはしない | R9、R11 |
 | 同 `#create` | 許可するのは `served_on`・`bento_id`・`max_quantity`。成功したら、その提供日の一覧へ移る。失敗したら 422 で `new` を出し直す。タイプは、出し直すときの表示と選択肢のために `bento_type` で別に受け取る（4タイプ以外なら `new` と同じく一覧へ移す） | 弁当が未選択だと、弁当からタイプを辿れない。タイプは `daily_menus` の列ではないので、献立の項目には混ぜない | R1〜R3、R11 |
 
 URL の日付は、`served_on` と同じ型変換（日付でなければ nil）で読む。`date` に配列などを入れて改ざんされても 500 にしないよう、文字列にしてから変換する。
@@ -33,7 +33,7 @@ URL の日付は、`served_on` と同じ型変換（日付でなければ nil）
 |---|---|---|---|
 | `admin/daily_menus/index` と、部品の `_calendar`・`_day` | カレンダーは7列のグリッドで、日付はリンク。読み上げ用に、日付と印を1つの名前にまとめる。選んだ日は `aria-current` で示す。「登録する」は `registrable_dates` の日だけに出す | 選んだ日を URL で持つので（R10）、ボタンではなくリンクにする | R5〜R7、R9 |
 | 同 `index` の画面の切り替え方 | 日付と月のリンクを `data-turbo-action="replace"` にし、`turbo_refreshes_with method: :morph, scroll: :preserve` を付ける | 日付を押しても、見ている位置が画面の先頭へ戻らない（J13） | R5、R7 |
-| `admin/daily_menus/{new,_form}` | 提供日とタイプは表示だけにし、値は hidden で送る。弁当は `Bento.on_sale` をタイプで絞り、`ordered` で並べた選択欄。共通パーシャル（エラー、ボタン）を使う | 見た目と書き方をそろえる（ADR-0005）。絞り込みは今ある scope の組み合わせで足りる | R1〜R3 |
+| `admin/daily_menus/{new,_form}` | 提供日とタイプは表示だけにし、値は hidden で送る。弁当は `Bento.on_sale` をタイプで絞り、`ordered` で並べた選択欄。共通パーシャル（エラー、ボタン）を使う。そのタイプに販売中の弁当がなければ、弁当の欄に「販売中の弁当がありません」と出す。提供日が空か日付でない値で出し直すときは、日付を整形せずにエラーだけを出す（`l(nil)` は例外になる） | 見た目と書き方をそろえる（ADR-0005）。絞り込みは今ある scope の組み合わせで足りる | R1〜R3 |
 | `shared/_admin_menu` | 「献立」のリンクを足す | メニューは1か所にある（ADR-0022） | R12 |
 | `config/locales/ja.yml` | モデル名、項目名、画面とメニューの文言、日付の形（`2027年1月9日（土）` と `1月9日（土）`）、独自のエラー3つ（下の表） | 文言を1か所に集める。日付の形は U3・U5 でも使う | R1〜R3、R6、R7、R9 |
 
