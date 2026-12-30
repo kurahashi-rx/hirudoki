@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日別献立（A4）M2 ワイヤーフレーム</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #eee; color: #111; font-family: sans-serif; line-height: 1.5; }
+  .screens { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  section { width: 375px; max-width: 100%; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  .phone { background: #fff; border: 1px solid #999; }
+  .head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 2px solid #111; }
+  .head b { grid-column: 2; font-size: 17px; text-align: center; }
+  .head span { display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; }
+  .tag { border: 1px solid #111; border-radius: 6px; padding: 1px 8px; font-size: 12px; font-weight: normal; font-style: normal; }
+  details { grid-column: 1; grid-row: 1; justify-self: start; }
+  summary { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 2px solid #111; border-radius: 8px; font-size: 22px; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .head b { grid-row: 1; }
+  .head span { grid-row: 1; }
+  .phone { position: relative; }
+  nav { position: absolute; left: 0; right: 0; top: 70px; background: #fff; border-bottom: 2px solid #111; z-index: 1; }
+  nav a { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-left: 4px solid transparent; color: #555; text-decoration: none; }
+  nav a + a { border-top: 1px solid #ccc; }
+  nav a[aria-current] { color: #111; font-weight: bold; border-left-color: #111; }
+  .main, .form { padding: 24px 16px; }
+  .hint, .note { font-size: 13px; color: #444; }
+  .switch { display: grid; grid-template-columns: 1fr 1fr; margin-top: 16px; border: 2px solid #111; border-radius: 8px; overflow: hidden; }
+  .switch a { display: flex; align-items: center; justify-content: center; min-height: 44px; color: #111; }
+  .switch a[aria-current] { background: #ddd; font-weight: bold; text-decoration: none; }
+  .day { border: 2px solid #111; border-radius: 12px; margin-top: 16px; overflow: hidden; }
+  .day h3 { margin: 0; padding: 8px 12px; font-size: 16px; background: #eee; border-bottom: 2px solid #111; }
+  .day ul { list-style: none; margin: 0; padding: 0; }
+  .day li { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 10px 12px; }
+  .day li + li { border-top: 1px solid #ccc; }
+  .day li > .tag { justify-self: start; }
+  .day li > div { overflow-wrap: anywhere; }
+  .day li.off { color: #555; }
+  .day li.off div .tag { border-style: dashed; white-space: nowrap; }
+  .max { font-size: 13px; white-space: nowrap; }
+  .sum { margin: 12px 0 8px; font-size: 14px; }
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid #999; }
+  .cal > * { border: 1px solid #ccc; }
+  .cal i { font-style: normal; font-size: 12px; text-align: center; padding: 2px 0; background: #eee; }
+  .cal button { font: inherit; background: #fff; color: #111; height: 54px; padding: 2px 0; display: flex; flex-direction: column; align-items: center; line-height: 1.25; cursor: pointer; }
+  .cal button small { font-size: 11px; font-weight: bold; white-space: nowrap; }
+  .cal button.ng { background: #ddd; }
+  .cal button.old { color: #888; }
+  .cal button.today span { text-decoration: underline; font-weight: bold; }
+  .cal button[aria-pressed=true] { outline: 3px solid #111; outline-offset: -3px; }
+  .day li.none { color: #555; }
+  .day li a { color: #111; font-weight: bold; }
+  .field { margin-bottom: 20px; }
+  .field label { font-weight: bold; }
+  .field input, .field select { display: block; width: 100%; min-width: 0; height: 44px; margin-top: 4px; padding: 0 12px; border: 2px solid #111; border-radius: 8px; background: #fff; color: #111; font: inherit; }
+  .field p { margin: 4px 0 0; }
+  .err { font-size: 14px; font-weight: bold; }
+  .errbox { border: 2px solid #111; border-radius: 8px; padding: 10px 12px; margin-bottom: 20px; font-weight: bold; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .btn { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 2px solid #111; border-radius: 8px; background: #111; color: #fff; font-weight: bold; text-decoration: none; }
+  .btn.sub { background: #fff; color: #111; }
+  .fixed { margin: 0 0 20px; padding: 12px; background: #eee; border-radius: 8px; }
+  .fixed div { display: grid; grid-template-columns: 80px minmax(0, 1fr); }
+  .fixed dt { color: #444; }
+  .fixed dd { margin: 0; font-weight: bold; }
+  .del { margin-top: 24px; padding-top: 24px; border-top: 1px solid #ccc; }
+  h2.m3 { width: 100%; font-size: 18px; margin: 16px 0 -16px; }
+</style>
+</head>
+<body>
+<h1>日別献立（A4）M2：一覧と登録</h1>
+<p class="note">今日が2026年12月30日（水）のときの見本。日付を押すと、下にその日の献立が出る。「今月」「翌月」を押すと、行き先の画面へ動く。「登録する」を押すと、その日とタイプの登録画面へ動く。登録画面の「登録する」「キャンセル」で一覧へ戻る（見本なので、保存はされない）。</p>
+
+<div class="screens">
+  <section id="this">
+    <h2>1. 今月（最初に開く画面。今日を選んでいる）</h2>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a>弁当</a><a>配達エリア</a><a aria-current="page">献立</a></nav></details><b>日別献立一覧</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="main"></div>
+    </div>
+    <p class="note">過ぎた日は薄くし、印は付けない。押せば見られる。</p>
+  </section>
+
+  <section id="next">
+    <h2>2. 翌月（確認が必要な最初の日を選んでいる）</h2>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a>弁当</a><a>配達エリア</a><a aria-current="page">献立</a></nav></details><b>日別献立一覧</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="main"></div>
+    </div>
+    <p class="note">灰色のマスが確認の必要な日。何件足りないかは、押すと下に出る。</p>
+  </section>
+  <section id="new">
+    <h2>3. 登録（1月9日の洋食の「登録する」から）</h2>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a>弁当</a><a>配達エリア</a><a aria-current="page">献立</a></nav></details><b>日別献立の登録</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="form">
+        <dl class="fixed"><div><dt>提供日</dt><dd id="new-date">2027年1月9日（土）</dd></div><div><dt>タイプ</dt><dd id="new-type">洋食</dd></div></dl>
+        <div class="field">
+          <label for="new-bento">弁当</label> <span class="tag">必須</span>
+          <select id="new-bento"><option>選択してください</option><option>ハンバーグ弁当</option><option>エビフライ弁当</option></select>
+        </div>
+        <div class="field">
+          <label for="new-max">提供数上限</label> <span class="tag">必須</span>
+          <input id="new-max" inputmode="numeric" value="">
+          <p class="hint">0〜1000の整数</p>
+        </div>
+        <div class="pair"><a class="btn sub" href="#next">キャンセル</a><a class="btn" href="#next">登録する</a></div>
+      </div>
+    </div>
+    <p class="note">提供日とタイプは表示だけ。弁当の欄には、そのタイプの販売中の弁当だけが並ぶ。</p>
+  </section>
+  <section id="error">
+    <h2>4. 登録（エラーのとき）</h2>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a>弁当</a><a>配達エリア</a><a aria-current="page">献立</a></nav></details><b>日別献立の登録</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="form">
+        <div class="errbox">2件の入力に誤りがあります</div>
+        <dl class="fixed"><div><dt>提供日</dt><dd id="error-date">2027年1月9日（土）</dd></div><div><dt>タイプ</dt><dd id="error-type">洋食</dd></div></dl>
+        <div class="field">
+          <label for="error-bento">弁当</label> <span class="tag">必須</span>
+          <select id="error-bento"><option>選択してください</option><option>ハンバーグ弁当</option><option>エビフライ弁当</option></select>
+          <p class="err">弁当を入力してください</p>
+        </div>
+        <div class="field">
+          <label for="error-max">提供数上限</label> <span class="tag">必須</span>
+          <input id="error-max" inputmode="numeric" value="1001">
+          <p class="hint">0〜1000の整数</p>
+          <p class="err">提供数上限は1000以下の値にしてください</p>
+        </div>
+        <div class="pair"><a class="btn sub" href="#next">キャンセル</a><a class="btn" href="#next">登録する</a></div>
+      </div>
+    </div>
+    <p class="note">弁当を選ばず、上限に1001を入れた例。入力した値は残る。</p>
+  </section>
+  <h2 class="m3">ここから下は M3 の案（M2 では作らない）</h2>
+  <section id="m3-list">
+    <h2>5. 一覧の行に「変更する」が付く</h2>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a>弁当</a><a>配達エリア</a><a aria-current="page">献立</a></nav></details><b>日別献立一覧</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="form">
+        <p class="note">上のカレンダーは同じ</p>
+        <div class="day"><h3>1月20日（水）</h3><ul><li><span class="tag">和食</span><div>鮭の塩焼き弁当<br><span class="max">上限 30</span></div><a href="#m3-ordered">変更する</a></li><li><span class="tag">洋食</span><div>ハンバーグ弁当<br><span class="max">上限 30</span></div><a href="#m3-edit">変更する</a></li><li class="off"><span class="tag">中華</span><div>酢豚弁当 <span class="tag">非販売</span><br><span class="max">上限 20</span></div><a href="#m3-edit">変更する</a></li><li class="none"><span class="tag">ヘルシー</span><div>未登録</div><a href="#new">登録する</a></li></ul></div>
+      </div>
+    </div>
+    <p class="note">「登録する」と同じ場所に付けるので、M2 の行の形は変わらない。過ぎた日には付けない。</p>
+  </section>
+  <section id="m3-edit">
+    <h2>6. 変更（注文がないとき）</h2>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a>弁当</a><a>配達エリア</a><a aria-current="page">献立</a></nav></details><b>日別献立の変更</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="form">
+        <dl class="fixed"><div><dt>提供日</dt><dd id="m3-edit-date">2027年1月20日（水）</dd></div><div><dt>タイプ</dt><dd id="m3-edit-type">中華</dd></div></dl>
+        <div class="field">
+          <label for="m3-edit-bento">弁当</label> <span class="tag">必須</span>
+          <select id="m3-edit-bento"><option>酢豚弁当（非販売）</option><option>油淋鶏弁当</option><option>麻婆豆腐弁当</option></select>
+        </div>
+        <div class="field">
+          <label for="m3-edit-max">提供数上限</label> <span class="tag">必須</span>
+          <input id="m3-edit-max" inputmode="numeric" value="20">
+          <p class="hint">0〜1000の整数</p>
+        </div>
+        <div class="pair"><a class="btn sub" href="#next">キャンセル</a><a class="btn" href="#next">更新する</a></div>
+        <div class="del"><a class="btn sub" href="#m3-list">この献立を削除する</a></div>
+      </div>
+    </div>
+    <p class="note">非販売の弁当を、同じタイプの販売中の弁当に差し替えられる。削除は、押すと確かめてから消す。</p>
+  </section>
+  <section id="m3-ordered">
+    <h2>7. 変更（注文があるとき）</h2>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a>弁当</a><a>配達エリア</a><a aria-current="page">献立</a></nav></details><b>日別献立の変更</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="form">
+        <dl class="fixed"><div><dt>提供日</dt><dd id="m3-ordered-date">2027年1月20日（水）</dd></div><div><dt>タイプ</dt><dd id="m3-ordered-type">和食</dd></div></dl>
+        <div class="field">
+          <b>弁当</b>
+          <p>鮭の塩焼き弁当</p>
+          <p class="hint">注文があるので変えられない</p>
+        </div>
+        <div class="field">
+          <label for="m3-ordered-max">提供数上限</label> <span class="tag">必須</span>
+          <input id="m3-ordered-max" inputmode="numeric" value="30">
+          <p class="hint">0〜1000の整数</p>
+        </div>
+        <div class="pair"><a class="btn sub" href="#next">キャンセル</a><a class="btn" href="#next">更新する</a></div>
+        <div class="del"><p class="hint">注文があるので削除できない</p></div>
+      </div>
+    </div>
+    <p class="note">変えられるのは提供数上限だけ。</p>
+  </section>
+</div>
+<script>
+const T=['和食','洋食','中華','ヘルシー'],N=['鮭の塩焼き弁当','ハンバーグ弁当','油淋鶏弁当','蒸し鶏と雑穀米弁当'],Q=[30,30,20,20],W='日月火水木金土';
+// 値は [未登録のタイプ, 非販売のタイプ]
+const X={'2026-12-31':[[],[2]],'2027-1-9':[[1,3],[]],'2027-1-10':[[0,1,2,3],[]],'2027-1-20':[[],[2]],'2027-1-23':[[3],[2]],'2027-1-31':[[0,1,2,3],[]]};
+const M=[{y:2026,m:12,n:31,t:30},{y:2027,m:1,n:31,t:0}];
+const sel=[30,9],B={"和食": ["鮭の塩焼き弁当", "さばの味噌煮弁当"], "洋食": ["ハンバーグ弁当", "エビフライ弁当"], "中華": ["油淋鶏弁当", "麻婆豆腐弁当"], "ヘルシー": ["蒸し鶏と雑穀米弁当", "豆腐ハンバーグ弁当"]};
+const wd=(o,d)=>new Date(o.y,o.m-1,d).getDay();
+const st=(o,d)=>{const [u,h]=X[`${o.y}-${o.m}-${d}`]||[[],[]];return{u,h,old:o.t&&d<o.t,ng:u.length+h.length>0}};
+const rows=(o,d)=>{const s=st(o,d);return T.map((t,i)=>s.u.includes(i)?`<li class="none"><span class="tag">${t}</span><div>未登録</div>${s.old?'<span></span>':`<a href="#new" data-date="${o.y}年${o.m}月${d}日（${W[wd(o,d)]}）" data-type="${t}">登録する</a>`}</li>`:s.h.includes(i)?`<li class="off"><span class="tag">${t}</span><div>酢豚弁当 <span class="tag">非販売</span><br><span class="max">上限 ${Q[i]}</span></div></li>`:`<li><span class="tag">${t}</span><div>${N[i]}<br><span class="max">上限 ${Q[i]}</span></div></li>`).join('')};
+const box=(o,d)=>`<div class="day"><h3>${o.m}月${d}日（${W[wd(o,d)]}）${o.t===d?' 今日':''}</h3><ul>${rows(o,d)}</ul></div>`;
+function draw(k){
+ const o=M[k],days=[...Array(o.n)].map((_,i)=>i+1),ng=days.filter(d=>!st(o,d).old&&st(o,d).ng);
+ document.querySelectorAll('.main')[k].innerHTML=`<div class="switch">${M.map((m,i)=>`<a href="#${i?'next':'this'}"${i===k?' aria-current="page"':''}>${i?'翌月':'今月'}（${m.m}月）</a>`).join('')}</div><p class="sum">${ng.length?`確認が必要な日：<b>${ng.length}日</b>`:'確認が必要な日はありません'}</p><div class="cal">${[...W].map(w=>`<i>${w}</i>`).join('')}${'<i></i>'.repeat(wd(o,1))}${days.map(d=>{const s=st(o,d);return `<button data-d="${d}" aria-pressed="${d===sel[k]}" class="${s.old?'old':s.ng?'ng':''} ${o.t===d?'today':''}"><span>${d}</span>${s.old?'':(s.u.length?'<small>未登録</small>':'')+(s.h.length?'<small>非販売</small>':'')}</button>`}).join('')}</div>`+box(o,sel[k]);
+}
+document.querySelectorAll('.main').forEach((m,k)=>m.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(b){sel[k]=+b.dataset.d;draw(k)}
+ const a=e.target.closest('a[data-date]');
+ if(a){
+  document.getElementById('new-date').textContent=a.dataset.date;document.getElementById('new-type').textContent=a.dataset.type;
+  document.getElementById('new-bento').innerHTML='<option>選択してください</option>'+B[a.dataset.type].map(n=>`<option>${n}</option>`).join('');
+ }
+}));
+draw(0);draw(1);
+</script>
+</body>
+</html>
