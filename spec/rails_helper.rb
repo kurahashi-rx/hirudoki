@@ -35,6 +35,8 @@ rescue ActiveRecord::PendingMigrationError => e
   abort e.to_s.strip
 end
 RSpec.configure do |config|
+  # 日付や時刻で結果が変わるスペックは、travel_to で今を決める
+  config.include ActiveSupport::Testing::TimeHelpers
   config.include AdminRequestLoginHelper, type: :request
   config.include AdminSystemLoginHelper, type: :system
 

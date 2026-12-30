@@ -4,6 +4,7 @@ ja:
     models:
       admin: 管理者
       bento: 弁当
+      daily_menu: 日別献立
       delivery_area: 配達エリア
     attributes:
       admin:
@@ -24,12 +25,23 @@ ja:
         western: 洋食
         chinese: 中華
         healthy: ヘルシー
+      daily_menu:
+        served_on: 提供日
+        bento: 弁当
+        max_quantity: 提供数上限
       delivery_area:
         name: エリア名
         postal_code: 郵便番号
         active: 有効フラグ
     errors:
       models:
+        daily_menu:
+          attributes:
+            served_on:
+              not_registrable: は今日から翌月末までの日付にしてください
+            bento:
+              off_sale: は非販売のため選べません
+              same_type_taken: は、同じ提供日に同じ弁当タイプの献立があるため登録できません
         delivery_area:
           attributes:
             postal_code:

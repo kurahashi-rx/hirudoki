@@ -42,3 +42,16 @@ end
     delivery_area.assign_attributes(attributes)
   end
 end
+
+# 日別献立。流した日から翌月末まで、毎日4タイプを1件ずつ。その日にそのタイプの献立があれば作らない
+dates = DailyMenu.registrable_dates
+registered = DailyMenu.where(served_on: dates).joins(:bento).pluck(:served_on, "bentos.bento_type").to_set
+# 弁当は、タイプごとの販売中のうち表示順が最初のもの。なければ、そのタイプは作らない
+bentos = Bento.bento_types.keys.filter_map { |type| Bento.on_sale.where(bento_type: type).ordered.first }
+dates.each do |date|
+  bentos.each do |bento|
+    next if registered.include?([ date, bento.bento_type ])
+
+    DailyMenu.create!(served_on: date, bento: bento, max_quantity: 30)
+  end
+end
