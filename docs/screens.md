@@ -36,9 +36,9 @@
 | 配達エリア一覧 | `/admin/delivery_areas` | `admin/delivery_areas#index` | 見る（予定：有効切替、削除） | A3 | あり |
 | 配達エリアの登録 | `/admin/delivery_areas/new` | `admin/delivery_areas#new` | 登録 | A3 | あり |
 | 配達エリアの編集 | | | 編集 | A3 | 予定 |
-| 日別献立一覧 | | | 見る、削除 | A4 | 予定 |
-| 日別献立の登録 | | | 登録 | A4 | 予定 |
-| 日別献立の編集 | | | 編集 | A4 | 予定 |
+| 日別献立一覧 | `/admin/daily_menus` | `admin/daily_menus#index` | 見る | A4 | 予定 |
+| 日別献立の登録 | `/admin/daily_menus/new` | `admin/daily_menus#new` | 登録 | A4 | 予定 |
+| 日別献立の編集 | | | 編集、削除 | A4 | 予定 |
 | 定期注文の生成 | | | 対象日を指定して生成、結果を見る | A5 | 予定 |
 | 注文一覧 | | | 見る | A6 | 予定 |
 | 注文の詳細 | | | 見る、ステータスの変更 | A6 | 予定 |
