@@ -10,6 +10,109 @@
 - 計画と進め方：[docs/plan.md](docs/plan.md)
 - 作業ログ：[docs/worklog.md](docs/worklog.md)
 
+## 稼働環境とテストアカウント
+
+- 稼働環境の URL：https://hirudoki.kurahashi-app.com
+
+| 種類 | ログイン画面 | メールアドレス | パスワード |
+|---|---|---|---|
+| 管理者 | [/admin/login](https://hirudoki.kurahashi-app.com/admin/login) | `admin@example.com` | `pSUx1@mGpxI44F` |
+| 利用者 | 利用者のログインを作るときに書く | 利用者のログインを作るときに書く | 利用者のログインを作るときに書く |
+
+手元でも、シードで作るので同じアカウントが使えます。
+
+## セットアップ手順
+
+Ubuntu（WSL を含む）で動かす前提です。上から順に実行してください。
+
+### 1. 必要なものを入れる
+
+| 必要なもの | 用途 |
+|---|---|
+| Ruby（[.ruby-version](.ruby-version) の版） | アプリを動かす。[mise](https://mise.jdx.dev/) を使う場合は、手順3の中で入れる |
+| PostgreSQL 18 | データベース（Ubuntu 26.04 は標準のパッケージが18） |
+| `build-essential`、`libpq-dev`、`libyaml-dev` | gem のビルド |
+| Google Chrome | システムスペック（ブラウザを使うテスト）を動かす場合だけ |
+
+パッケージの一覧を更新する（新しい環境では、これがないと次のインストールが失敗します）：
+
+```bash
+sudo apt update
+```
+
+PostgreSQL とビルド用のパッケージを入れる：
+
+```bash
+sudo apt install postgresql build-essential libpq-dev libyaml-dev
+```
+
+### 2. データベースのロールを用意する
+
+`config/database.yml` にはユーザー名もパスワードも書いていないので、今の OS ユーザーと同じ名前のロールに、ソケットで接続します。そのロールを、DB を作れる権限つきで作ります（すでにあれば不要）。
+
+```bash
+sudo -u postgres createuser --createdb "$(whoami)"
+```
+
+### 3. 取得してセットアップする
+
+リポジトリを取得して、フォルダに入る：
+
+```bash
+git clone https://github.com/kurahashi-rx/hirudoki.git
+```
+
+```bash
+cd hirudoki
+```
+
+Ruby を mise で入れる場合は、[mise を導入して有効化](https://mise.jdx.dev/getting-started.html)してから実行する：
+
+```bash
+mise install
+```
+
+gem を入れ、DB とシードを作り、そのまま開発サーバーを起動する：
+
+```bash
+bin/setup
+```
+
+### 4. 画面を開く
+
+http://localhost:3001/admin/login を開き、上の表の管理者でログインします。
+
+### 5. 次からの起動とテスト
+
+開発サーバーを起動する（止めるときは Ctrl+C）：
+
+```bash
+bin/dev
+```
+
+テストの前に、画面の CSS をビルドする：
+
+```bash
+bin/rails tailwindcss:build
+```
+
+テストを実行する：
+
+```bash
+bundle exec rspec
+```
+
+### 補足
+
+- `config/master.key` は、手元で動かすだけなら要りません（使うのは本番へのデプロイです）
+- 日別献立のシードは、流した日から翌月末までの分です。日がたって足りなくなったら、次のコマンドを実行してください（増えるのは足りない日だけです）
+
+```bash
+bin/rails db:seed
+```
+
+本番へのデプロイの手順は [docs/architecture.md](docs/architecture.md#デプロイのしかた) にあります。
+
 ## 追加したテーブル
 
 課題の「データベース設計」にないテーブルと、追加した理由。
