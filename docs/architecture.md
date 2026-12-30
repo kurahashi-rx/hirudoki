@@ -1,8 +1,8 @@
 # hirudoki の構成
 
-最終更新：2026-12-30（日別献立のモデルとシード）
+最終更新：2026-12-30（日別献立のカレンダーの判定）
 
-「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面とモデルがあるのは `admins`・`bentos`・`delivery_areas` だけで、`daily_menus` はモデルとシードだけがある。`/admin` 配下はログインが必要。
+「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面とモデルがあるのは `admins`・`bentos`・`delivery_areas` だけで、`daily_menus` はモデル、一覧の判定（`DailyMenuCalendar`）、シードがあり、画面はまだない。`/admin` 配下はログインが必要。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、機能ごとの仕様は `docs/specs/` に書く。
 構成を変えたら、この資料も同じコミットで直す。
 
@@ -134,6 +134,7 @@ Rails 標準と違うところだけを書く。
 
 | 場所 | 役割 |
 |---|---|
+| `app/models/` | Active Record のモデルのほかに、テーブルのない判定のクラス（`DailyMenuCalendar`）も置く（ADR-0025） |
 | `spec/` | テスト（RSpec）。`test/` は使わない |
 | `spec/config/` | アプリの設定を確かめるスペック |
 | `spec/support/capybara_chrome_reset.rb` | Chrome 158 以降の問題の回避策（ADR-0006）。Capybara を上げたら最初に確認する |
