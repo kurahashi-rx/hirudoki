@@ -36,3 +36,5 @@
 | [0025](0025-table-less-classes-in-app-models.md) | テーブルのないクラスも app/models に置き、ApplicationRecord は継承しない | 承認済み |
 | [0026](0026-keep-scroll-position-with-turbo-morph.md) | 同じ画面で表示を切り替えるときは、Turbo のページ更新で位置を保つ | 承認済み |
 | [0027](0027-one-menu-per-bento-type-in-model.md) | 同じ提供日・同じ弁当タイプの献立は1件だけ、をモデルの検証で守る | 承認済み |
+| [0028](0028-weekends-are-serving-days.md) | 土曜・日曜も提供日とし、平日だけにするのは定期注文に限る | 承認済み |
+| [0029](0029-check-registration-conditions-on-create-only.md) | 登録できるかどうかの条件は、登録のときだけ検証する | 承認済み |
