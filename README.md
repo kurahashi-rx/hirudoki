@@ -32,7 +32,7 @@ Ubuntu（WSL を含む）で動かす前提です。上から順に実行して�
 | Ruby（[.ruby-version](.ruby-version) の版） | アプリを動かす。[mise](https://mise.jdx.dev/) を使う場合は、手順3の中で入れる |
 | PostgreSQL 18 | データベース（Ubuntu 26.04 は標準のパッケージが18） |
 | `build-essential`、`libpq-dev`、`libyaml-dev` | gem のビルド |
-| Google Chrome | システムスペック（ブラウザを使うテスト）を動かす場合だけ |
+| Google Chrome | システムスペック（ブラウザを使うテスト）を動かす場合だけ（入れ方は手順5） |
 
 パッケージの一覧を更新する（新しい環境では、これがないと次のインストールが失敗します）：
 
@@ -66,7 +66,27 @@ git clone https://github.com/kurahashi-rx/hirudoki.git
 cd hirudoki
 ```
 
-Ruby を mise で入れる場合は、[mise を導入して有効化](https://mise.jdx.dev/getting-started.html)してから実行する：
+Ruby を mise で入れる場合は、次の4つを順に実行する（すでに mise があれば、最後の `mise install` だけ）。くわしくは [mise の公式の手順](https://mise.jdx.dev/getting-started.html)。
+
+mise を入れる：
+
+```bash
+curl https://mise.run | sh
+```
+
+bash で mise が有効になるように設定する：
+
+```bash
+echo 'eval "$(~/.local/bin/mise activate bash)"' >> ~/.bashrc
+```
+
+設定を今のターミナルに読み込む：
+
+```bash
+source ~/.bashrc
+```
+
+Ruby を入れる：
 
 ```bash
 mise install
@@ -90,6 +110,16 @@ http://localhost:3001/admin/login を開き、上の表の管理者でログイ�
 bin/dev
 ```
 
+テストには、ブラウザを使うもの（システムスペック）があるので、Google Chrome を入れる（すでにあれば不要。入っていないと、そのテストが失敗します）：
+
+```bash
+curl -fsSL -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+```
+
+```bash
+sudo apt install -y /tmp/chrome.deb
+```
+
 テストの前に、画面の CSS をビルドする：
 
 ```bash
@@ -105,6 +135,7 @@ bundle exec rspec
 ### 補足
 
 - `config/master.key` は、手元で動かすだけなら要りません（使うのは本番へのデプロイです）
+- `.s.PGSQL.5432` に接続できないと出たら、`pg_lsclusters` でポート番号を確かめ、`echo 'export PGPORT=その番号' >> ~/.bashrc && source ~/.bashrc` を実行してから、もう一度試してください
 - 日別献立のシードは、流した日から翌月末までの分です。日がたって足りなくなったら、次のコマンドを実行してください（増えるのは足りない日だけです）
 
 ```bash
