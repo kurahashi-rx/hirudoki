@@ -33,3 +33,6 @@
 | [0022](0022-admin-header-menu.md) | 管理画面の行き来は、ヘッダーのメニューにまとめる | 承認済み |
 | [0023](0023-reject-null-bytes.md) | NUL 文字を含む送信は、共通の入口で 422 にする | 承認済み |
 | [0024](0024-timestamps-on-framework-tables.md) | 作成・更新日時は、業務の DB のテーブルにはすべて付け、システム用の DB のテーブルは標準のまま使う | 承認済み |
+| [0025](0025-table-less-classes-in-app-models.md) | テーブルのないクラスも app/models に置き、ApplicationRecord は継承しない | 承認済み |
+| [0026](0026-keep-scroll-position-with-turbo-morph.md) | 同じ画面で表示を切り替えるときは、Turbo のページ更新で位置を保つ | 承認済み |
+| [0027](0027-one-menu-per-bento-type-in-model.md) | 同じ提供日・同じ弁当タイプの献立は1件だけ、をモデルの検証で守る | 承認済み |
