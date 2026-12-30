@@ -1,5 +1,9 @@
 # Rails 標準のメッセージの訳は rails-i18n が持つ。ここにはアプリの項目名と画面の文言を書く
 ja:
+  date:
+    formats:
+      month_day_weekday: "%-m月%-d日（%a）"
+
   activerecord:
     models:
       admin: 管理者
@@ -59,6 +63,7 @@ ja:
       label: 管理メニュー
       bentos: 弁当
       delivery_areas: 配達エリア
+      daily_menus: 献立
 
   layouts:
     admin:
@@ -115,3 +120,20 @@ ja:
       delivery_area:
         active: 有効
         inactive: 無効
+    daily_menus:
+      index:
+        title: 日別献立一覧
+        this_month: 今月（%{month}月）
+        next_month: 翌月（%{month}月）
+        attention: "確認が必要な日：%{count}日"
+        no_attention: 確認が必要な日はありません
+      calendar:
+        today: 今日
+        marks:
+          unregistered: 未登録
+          off_sale: 非販売
+      day:
+        today: 今日
+        off_sale: 非販売
+        unregistered: 未登録
+        max_quantity: "上限 %{count}"

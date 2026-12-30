@@ -1,0 +1,20 @@
+<% content_for :title, t(".title") %>
+<%# 日付や月を押しても、見ている位置を保ったまま描き直す（ADR-0026） %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+
+<% showing_next_month = @calendar.dates.first != Date.current.beginning_of_month %>
+<div class="grid grid-cols-2 overflow-hidden rounded-lg border-2 border-gray-900">
+  <% [ [ ".this_month", Date.current, {}, !showing_next_month ],
+       [ ".next_month", Date.current.next_month, { month: "next" }, showing_next_month ] ].each do |key, date, query, current| %>
+    <%= link_to t(key, month: date.month), admin_daily_menus_path(query),
+          data: { turbo_action: "replace" }, aria: { current: ("page" if current) },
+          class: "flex min-h-11 items-center justify-center underline aria-[current]:bg-gray-300 aria-[current]:font-bold aria-[current]:no-underline" %>
+  <% end %>
+</div>
+
+<p class="mt-3 mb-2 text-sm">
+  <%= @calendar.attention_count.positive? ? t(".attention", count: @calendar.attention_count) : t(".no_attention") %>
+</p>
+
+<%= render "calendar", calendar: @calendar %>
+<%= render "day", calendar: @calendar %>

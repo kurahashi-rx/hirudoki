@@ -1,0 +1,24 @@
+<%# locals: (calendar:) %>
+<%# 日曜始まりの7列。日付はリンクで、選んだ日を URL で持つ %>
+<div id="calendar" class="grid grid-cols-7 border border-gray-400 text-center">
+  <% t("date.abbr_day_names").each do |name| %>
+    <div class="border border-gray-300 bg-gray-200 py-0.5 text-xs" aria-hidden="true"><%= name %></div>
+  <% end %>
+  <% calendar.dates.first.wday.times do %>
+    <div class="border border-gray-300"></div>
+  <% end %>
+  <% calendar.dates.each do |date| %>
+    <% marks = calendar.marks(date).map { |mark| t(".marks.#{mark}") } %>
+    <% today = date == Date.current %>
+    <% label = [ l(date, format: :month_day_weekday), (t(".today") if today), *marks ].compact.join(" ") %>
+    <%= link_to admin_daily_menus_path(date: date), data: { turbo_action: "replace" },
+          aria: { label: label, current: ("true" if date == calendar.selected_date) },
+          class: class_names("flex h-14 flex-col items-center border border-gray-300 py-0.5 leading-tight aria-[current]:outline-3 aria-[current]:-outline-offset-3 aria-[current]:outline-gray-900",
+                             "bg-gray-300": marks.any?, "text-gray-500": date < Date.current) do %>
+      <span class="<%= class_names("font-bold underline": today) %>"><%= date.day %></span>
+      <% marks.each do |mark| %>
+        <span class="text-[11px] font-bold whitespace-nowrap"><%= mark %></span>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

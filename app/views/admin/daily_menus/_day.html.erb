@@ -1,0 +1,26 @@
+<%# locals: (calendar:) %>
+<% date = calendar.selected_date %>
+<section id="day_menus" class="mt-4 overflow-hidden rounded-xl border-2 border-gray-900">
+  <h2 class="border-b-2 border-gray-900 bg-gray-200 px-3 py-2 font-bold">
+    <%= l(date, format: :month_day_weekday) %>
+    <%= t(".today") if date == Date.current %>
+  </h2>
+  <ul class="divide-y divide-gray-300">
+    <% calendar.selected_menus.each do |bento_type, menu| %>
+      <li class="<%= class_names("grid grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-2 px-3 py-2.5", "text-gray-600": menu.nil? || !menu.bento.on_sale?) %>">
+        <span class="justify-self-start"><%= render "shared/tag", text: Bento.human_attribute_name("bento_types.#{bento_type}") %></span>
+        <% if menu %>
+          <div class="break-words">
+            <%= menu.bento.name %>
+            <% unless menu.bento.on_sale? %>
+              <%= render "shared/tag", text: t(".off_sale"), dashed: true %>
+            <% end %>
+            <span class="block text-sm"><%= t(".max_quantity", count: menu.max_quantity) %></span>
+          </div>
+        <% else %>
+          <div><%= t(".unregistered") %></div>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>

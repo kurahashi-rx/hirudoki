@@ -15,7 +15,8 @@ RSpec.describe "管理画面のメニュー", :aggregate_failures, type: :system
   describe "ログイン済み" do
     before { sign_in_as_admin(admin) }
 
-    %i[admin_bentos_path new_admin_bento_path admin_delivery_areas_path new_admin_delivery_area_path].each do |screen|
+    %i[admin_bentos_path new_admin_bento_path admin_delivery_areas_path new_admin_delivery_area_path
+       admin_daily_menus_path].each do |screen|
       it "#{screen} にメニューボタンがある" do
         visit public_send(screen)
 
@@ -28,7 +29,7 @@ RSpec.describe "管理画面のメニュー", :aggregate_failures, type: :system
       expect(page).to have_no_link("配達エリア")
 
       menu_button.click
-      expect(page).to have_link("弁当").and have_link("配達エリア")
+      expect(page).to have_link("弁当").and have_link("配達エリア").and have_link("献立")
     end
 
     it "開いたあと、もう一度押すと閉じる" do
@@ -51,6 +52,22 @@ RSpec.describe "管理画面のメニュー", :aggregate_failures, type: :system
       click_link "弁当", exact: true
 
       expect(page).to have_current_path(admin_bentos_path)
+    end
+
+    %i[admin_bentos_path admin_delivery_areas_path].each do |screen|
+      it "#{screen} の「献立」で献立の一覧へ移る" do
+        open_menu(public_send(screen))
+        click_link "献立"
+
+        expect(page).to have_current_path(admin_daily_menus_path)
+      end
+    end
+
+    it "献立の一覧では「献立」だけに aria-current=page が付く" do
+      open_menu(admin_daily_menus_path)
+
+      expect(page).to have_css("nav a[aria-current='page']", exact_text: "献立")
+      expect(page).to have_css("nav a[aria-current]", count: 1)
     end
 
     { admin_bentos_path: %w[弁当 配達エリア page], new_admin_bento_path: %w[弁当 配達エリア true],
