@@ -68,7 +68,7 @@
 
 見た目は `docs/wireframes/bento/` のワイヤフレーム（参考。厳密な再現は不要）。スマホ幅の1レイアウト（`max-w-md mx-auto`、ADR-0005）。共通ヘッダー（見出し・「管理者」タグ・ログアウト）は `admin-auth.md` を参照。
 
-#### 1. 弁当一覧 `/admin/bentos`（`admin-list.png`）【M1】
+#### 1. 弁当一覧 `/admin/bentos`（`index.html` の「弁当一覧」）【M1】
 
 上から順に：
 1. 「＋ 弁当を登録する」ボタン（全幅・黒）→ 登録フォーム
@@ -81,7 +81,7 @@
 - M1 では、カードを押しても何も起きない（詳細画面は M3）
 - 弁当タイプの絞り込み（すべて／和食／洋食／中華／ヘルシー）は M3
 
-#### 2. 登録フォーム `/admin/bentos/new`（`admin-form.png`）【M1】
+#### 2. 登録フォーム `/admin/bentos/new`（`index.html` の「弁当の登録・編集」）【M1】
 
 見出しは「弁当の登録」。項目の順：
 1. 画像（1枚）：M1 は枠だけ。ファイル選択は置かない（M3）
@@ -98,7 +98,7 @@
 - 登録できなかったら、フォームの上に「N件の入力に誤りがあります」、各項目の下に日本語のメッセージを出し、入力した値は残す（ADR-0005）
 - ブラウザの標準の検証（`required` など）には頼らない。付けるかどうかに関わらず、サーバー側の検証で必ず弾く
 
-#### 3. 詳細 `/admin/bentos/:id`（`admin-show.png`）・編集 `/admin/bentos/:id/edit`：M3
+#### 3. 詳細 `/admin/bentos/:id`（`index.html` の「弁当の詳細」）・編集 `/admin/bentos/:id/edit`：M3
 
 M3 で、[ワイヤフレーム](../wireframes/bento/index.html)の「弁当の詳細」「弁当の登録・編集」（画面とその横のメモ）をもとに書き足す。
 
@@ -122,7 +122,7 @@ M3 で、[ワイヤフレーム](../wireframes/bento/index.html)の「弁当の�
 | ビュー | `app/views/admin/bentos/{index,new,_form,_bento}.html.erb`。`_form` は M3 の編集でも使う前提で作る。タグ・フォーム・エラー表示（`shared/_form_errors`）・ボタンは共通パーシャル（黒塗りのリンクは `shared/_primary_link`、黒塗りの送信ボタンは `shared/_primary_submit`、フォームの「キャンセル／登録する」の並びは `shared/_form_actions`） | ADR-0005 |
 | Tailwind | 白黒＋グレー。黒塗りボタン、枠線 2px、非販売は `border-dashed`。押せるところは高さ 44px 以上 | ワイヤフレームの見た目 |
 | `config/locales/ja.yml`（admin-auth で作成済み） | モデル名・属性名（`activerecord.attributes.bento.*`）、弁当タイプの表示名（`activerecord.attributes.bento/bento_types.*`。弁当1件の表示は `Bento#bento_type_text`、選択肢は `Bento.human_attribute_name("bento_types.#{type}")` で引く。ADR-0016）、画面の文言 | 文言を1か所に集める |
-| `docs/wireframes/bento/` | project files の `hirudoki-docs/bento-handoff/wireframes/`（`index.html` と PNG 6枚）を置く | Claude Code とレビューで同じ絵を見る |
+| `docs/wireframes/bento/` | project files の `hirudoki-docs/bento-handoff/wireframes/`（`index.html`）を置く | Claude Code とレビューで同じ絵を見る |
 | `db/seeds.rb` | ワイヤフレームの5件（鮭の塩焼き弁当 680円・和食／ハンバーグ弁当 750円・洋食／油淋鶏弁当 720円・中華／蒸し鶏と雑穀米弁当 690円・ヘルシー／酢豚弁当 700円・中華・非販売）。`find_or_create_by!(name:)` で何度流しても増えない | 課題 5章のシードの一部。非販売の見え方も本番で確かめられる |
 
 ## テスト観点【M1】

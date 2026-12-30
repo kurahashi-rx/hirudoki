@@ -60,7 +60,7 @@ bin/kamal deploy
 ## DB の一覧
 
 PostgreSQL の中に、用途ごとに DB（データベース）を分けている。業務データが入るのは「業務」の DB だけで、「システム」は Rails を動かすための DB。
-設定は `config/database.yml`、テーブルの中身は [ER 図](er.md)、システム用のテーブルを追加した理由は [README](../README.md) にある。
+設定は `config/database.yml`、業務の DB のテーブルの中身は [ER 図](er.md)、システム用の DB の列は下の表の定義ファイル、システム用のテーブルを追加した理由は [README](../README.md) にある。
 
 ### 本番（PostgreSQL のコンテナの中）
 
@@ -142,8 +142,8 @@ Rails 標準と違うところだけを書く。
 | `docs/requirements/` | 課題の仕様とレギュレーション。絶対条件で、ADR や仕様書より優先する。書き換えない。課題文は git の管理外で、手元にだけ置く（リポジトリにはフォルダだけがある） |
 | `docs/adr/` | 設計判断の記録 |
 | `docs/plan.md` | マイルストーンの計画、進め方、AI の使い分け |
-| `docs/specs/` | 機能ごとの仕様・設計・テスト観点と、全体のユースケース一覧（`usecases.md`）。`m0-production.md` だけはマイルストーンの仕様。新しい仕様書は、`_template/` のひな形から `<機能>/` のフォルダに `spec.md`（仕様）・`design.md`（設計）・`tests.md`（テスト観点）を作る。M1 の2つは1ファイルのまま |
-| `docs/er.md` | 全テーブルの ER 図。テーブルを追加・変更したら、同じコミットで直す |
+| `docs/specs/` | 機能ごとの仕様・設計・テスト観点と、全体のユースケース一覧（`usecases.md`）。新しい仕様書は、`_template/` のひな形から `<機能>/` のフォルダに `spec.md`（仕様）・`design.md`（設計）・`tests.md`（テスト観点）を作る。M1 の2つは1ファイルのまま |
+| `docs/er.md` | 業務データの DB のテーブルの ER 図。テーブルを追加・変更したら、同じコミットで直す |
 | `docs/screens.md` | 画面一覧。画面の名前・URL・コントローラー・ユースケースの対応 |
 | `docs/wireframes/` | M1 で作った弁当まわりの画面のワイヤフレーム（利用者の献立一覧・注文も含む）。新しいものは `docs/specs/<機能>/wireframe.html` に置く |
 | `docs/worklog.md` | 作業ログ。提出物の1つ |
