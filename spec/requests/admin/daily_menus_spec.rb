@@ -58,10 +58,12 @@ RSpec.describe "管理者の日別献立", :aggregate_failures, type: :request d
       expect(response.body).to include("この日とタイプは登録できません")
     end
 
-    it "未ログインならログイン画面へ移る" do
+    it "未ログインならログイン画面へ移り、「ログインしてください」と出る" do
       open_new
 
       expect(response).to redirect_to(admin_login_path)
+      follow_redirect!
+      expect(response.body).to include("ログインしてください")
     end
 
     describe "ログイン済み" do

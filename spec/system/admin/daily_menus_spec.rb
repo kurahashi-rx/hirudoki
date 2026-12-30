@@ -131,10 +131,13 @@ RSpec.describe "管理者の日別献立", :aggregate_failures, type: :system do
       expect(page).to have_css("dl", text: "2026年12月30日（水）").and have_css("dl", text: "洋食")
     end
 
-    it "翌月末にも出る" do
+    it "翌月末にも出て、その提供日とタイプの登録画面を開ける" do
       visit admin_daily_menus_path(date: "2027-01-31")
-
       expect(page).to have_css("#day_menus a", text: "登録する", count: 4)
+
+      register_link("中華").click
+
+      expect(page).to have_css("dl", text: "2027年1月31日（日）").and have_css("dl", text: "中華")
     end
 
     it "過ぎた日には出ない" do
@@ -187,13 +190,18 @@ RSpec.describe "管理者の日別献立", :aggregate_failures, type: :system do
     end
 
     def submit_form(max_quantity:, bento: nil)
-      open_form
       select bento, from: "弁当" if bento
       fill_in "提供数上限", with: max_quantity
       click_button "登録する"
     end
 
-    it "登録すると、その提供日を選んだ一覧へ移る" do
+    def open_form_from_list
+      visit admin_daily_menus_path(date: "2027-01-09")
+      within("#day_menus") { find("li", text: "洋食").click_link("登録する") }
+    end
+
+    it "一覧の「登録する」から登録すると、その提供日を選んだ一覧へ移る" do
+      open_form_from_list
       submit_form(bento: "ハンバーグ弁当", max_quantity: "25")
 
       expect(page).to have_css("[role=status]", text: "献立を登録しました")
@@ -202,6 +210,7 @@ RSpec.describe "管理者の日別献立", :aggregate_failures, type: :system do
     end
 
     it "誤りがあれば、件数と各欄のエラーを出し、入力した値が残る" do
+      open_form
       submit_form(max_quantity: "1001")
 
       expect(page).to have_text("2件の入力に誤りがあります")

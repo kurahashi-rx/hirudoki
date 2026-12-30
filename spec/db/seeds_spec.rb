@@ -70,12 +70,18 @@ RSpec.describe "db/seeds.rb" do # rubocop:disable RSpec/DescribeClass -- クラ�
       expect(DailyMenu.minimum(:served_on)).to eq(Date.new(2026, 12, 31))
     end
 
-    it "非販売の弁当は飛ばして、販売中のうち表示順が最初の弁当を使う" do
-      create(:bento, :off_sale, position: 1)
-      create(:bento, position: 3)
-      first = create(:bento, position: 2)
-
+    # シードの和食は表示順が1なので、非販売にする
+    def take_seed_japanese_off_sale
       load_seed
+      Bento.find_by!(name: "鮭の塩焼き弁当").update!(on_sale: false)
+    end
+
+    it "非販売の弁当は飛ばして、販売中のうち表示順が最初の弁当を使う" do
+      take_seed_japanese_off_sale
+      create(:bento, name: "後の弁当", position: 3)
+      first = create(:bento, name: "先の弁当", position: 2)
+
+      reload_menus
 
       expect(DailyMenu.of_type("japanese").find_by(served_on: Date.current).bento).to eq(first)
     end
