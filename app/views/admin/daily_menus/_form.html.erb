@@ -1,0 +1,46 @@
+<%# locals: (daily_menu:, bento_type:) %>
+<% input_class = "min-h-11 w-full rounded-lg border-2 border-gray-900 bg-white px-3" %>
+<% bentos = Bento.on_sale.where(bento_type: bento_type).ordered %>
+
+<%# ブラウザの標準の検証は使わず、サーバー側の検証の結果を出す（ADR-0005） %>
+<%= form_with model: [ :admin, daily_menu ], class: "space-y-5", html: { novalidate: true } do |f| %>
+  <%= render "shared/form_errors", record: daily_menu %>
+
+  <%# 提供日とタイプは一覧で選んでから開くので、表示だけにする %>
+  <%= f.hidden_field :served_on %>
+  <%= hidden_field_tag :bento_type, bento_type %>
+  <div>
+    <dl class="grid grid-cols-[5rem_minmax(0,1fr)] rounded-lg bg-gray-100 p-3">
+      <dt class="text-gray-600"><%= DailyMenu.human_attribute_name(:served_on) %></dt>
+      <%# 空か日付でない値で出し直すときは、整形せずにエラーだけを出す %>
+      <dd class="font-bold"><%= l(daily_menu.served_on, format: :long_with_weekday) if daily_menu.served_on %></dd>
+      <dt class="text-gray-600"><%= t(".bento_type") %></dt>
+      <dd class="font-bold"><%= Bento.human_attribute_name("bento_types.#{bento_type}") %></dd>
+    </dl>
+    <%= render "shared/field_errors", record: daily_menu, attribute: :served_on %>
+  </div>
+
+  <div>
+    <div class="mb-1">
+      <%= f.label :bento_id, DailyMenu.human_attribute_name(:bento), class: "font-bold" %><%= render "shared/required_tag" %>
+    </div>
+    <%= f.select :bento_id, bentos.map { |bento| [ bento.name, bento.id ] }, { include_blank: t(".select_bento") },
+          class: input_class, aria: field_aria(daily_menu, :bento) %>
+    <% if bentos.empty? %>
+      <p class="mt-1 text-sm text-gray-600"><%= t(".no_bentos") %></p>
+    <% end %>
+    <%= render "shared/field_errors", record: daily_menu, attribute: :bento %>
+  </div>
+
+  <div>
+    <div class="mb-1">
+      <%= f.label :max_quantity, class: "font-bold" %><%= render "shared/required_tag" %>
+    </div>
+    <%= f.text_field :max_quantity, inputmode: "numeric", class: input_class,
+          aria: field_aria(daily_menu, :max_quantity, hint: "daily_menu_max_quantity_hint") %>
+    <p id="daily_menu_max_quantity_hint" class="mt-1 text-sm text-gray-600"><%= t(".max_quantity_hint") %></p>
+    <%= render "shared/field_errors", record: daily_menu, attribute: :max_quantity %>
+  </div>
+
+  <%= render "shared/form_actions", form: f, cancel_path: admin_daily_menus_path(date: daily_menu.served_on) %>
+<% end %>

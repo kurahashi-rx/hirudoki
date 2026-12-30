@@ -3,6 +3,7 @@ ja:
   date:
     formats:
       month_day_weekday: "%-m月%-d日（%a）"
+      long_with_weekday: "%Y年%-m月%-d日（%a）"
 
   activerecord:
     models:
@@ -137,3 +138,14 @@ ja:
         off_sale: 非販売
         unregistered: 未登録
         max_quantity: "上限 %{count}"
+        register: 登録する
+      new:
+        title: 日別献立の登録
+      create:
+        success: 献立を登録しました
+      form:
+        bento_type: タイプ
+        select_bento: 選択してください
+        no_bentos: 販売中の弁当がありません
+        max_quantity_hint: 0〜1000の整数
+      unregistrable: この日とタイプは登録できません

@@ -15,7 +15,7 @@ Rails.application.routes.draw do
     delete "logout" => "sessions#destroy"
     resources :bentos, only: %i[index new create]
     resources :delivery_areas, only: %i[index new create]
-    resources :daily_menus, only: %i[index]
+    resources :daily_menus, only: %i[index new create]
   end
 
   # Defines the root path route ("/")

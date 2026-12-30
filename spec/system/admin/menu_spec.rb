@@ -70,6 +70,13 @@ RSpec.describe "管理画面のメニュー", :aggregate_failures, type: :system
       expect(page).to have_css("nav a[aria-current]", count: 1)
     end
 
+    it "献立の登録の画面にもメニューがあり、「献立」だけに aria-current=true が付く" do
+      open_menu(new_admin_daily_menu_path(date: Date.current, bento_type: "japanese"))
+
+      expect(page).to have_css("nav a[aria-current='true']", exact_text: "献立")
+      expect(page).to have_css("nav a[aria-current]", count: 1)
+    end
+
     { admin_bentos_path: %w[弁当 配達エリア page], new_admin_bento_path: %w[弁当 配達エリア true],
       admin_delivery_areas_path: %w[配達エリア 弁当 page],
       new_admin_delivery_area_path: %w[配達エリア 弁当 true] }.each do |screen, (current, other, value)|

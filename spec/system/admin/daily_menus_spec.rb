@@ -101,7 +101,7 @@ RSpec.describe "管理者の日別献立", :aggregate_failures, type: :system do
 
       expect(page).to have_css("#day_menus h2", text: "12月31日（木）")
       expect(day_rows)
-        .to eq([ "和食 japaneseの弁当 上限 12", "洋食 westernの弁当 非販売 上限 12", "中華 未登録", "ヘルシー 未登録" ])
+        .to eq([ "和食 japaneseの弁当 上限 12", "洋食 westernの弁当 非販売 上限 12", "中華 未登録 登録する", "ヘルシー 未登録 登録する" ])
     end
 
     it "選んだ日だけに aria-current が付く" do
@@ -115,6 +115,105 @@ RSpec.describe "管理者の日別献立", :aggregate_failures, type: :system do
       day("12月29日").click
 
       expect(page).to have_css("#day_menus li", text: "chineseの弁当")
+    end
+  end
+
+  describe "「登録する」" do
+    def register_link(type_name)
+      within("#day_menus") { find("li", text: type_name).find_link("登録する") }
+    end
+
+    it "今日の未登録のタイプから、その提供日とタイプの登録画面を開ける" do
+      visit admin_daily_menus_path
+
+      register_link("洋食").click
+
+      expect(page).to have_css("dl", text: "2026年12月30日（水）").and have_css("dl", text: "洋食")
+    end
+
+    it "翌月末にも出る" do
+      visit admin_daily_menus_path(date: "2027-01-31")
+
+      expect(page).to have_css("#day_menus a", text: "登録する", count: 4)
+    end
+
+    it "過ぎた日には出ない" do
+      visit admin_daily_menus_path(date: "2026-12-29")
+
+      expect(page).to have_css("#day_menus li", count: 4)
+      expect(page).to have_no_link("登録する")
+    end
+
+    it "登録済みのタイプには、弁当が非販売でも出ない" do
+      register(Date.new(2026, 12, 30), only: %w[japanese western])
+      bentos["western"].update!(on_sale: false)
+
+      visit admin_daily_menus_path
+
+      expect(page).to have_css("#day_menus a", text: "登録する", count: 2)
+    end
+  end
+
+  describe "登録" do
+    before do
+      create(:bento, name: "エビフライ弁当", bento_type: "western", position: 20)
+      create(:bento, name: "ハンバーグ弁当", bento_type: "western", position: 10)
+      create(:bento, :off_sale, name: "休止の弁当", bento_type: "western", position: 1)
+      create(:bento, name: "和食の弁当", position: 2)
+    end
+
+    def open_form
+      visit new_admin_daily_menu_path(date: "2027-01-09", bento_type: "western")
+    end
+
+    it "提供日とタイプを表示し、弁当は未選択、上限は空で開く" do
+      open_form
+
+      expect(page).to have_css("dl", text: "2027年1月9日（土）").and have_css("dl", text: "洋食")
+      expect(page).to have_select("弁当", selected: "選択してください")
+      expect(page).to have_field("提供数上限", with: "")
+    end
+
+    it "選択肢は、そのタイプの販売中の弁当だけを表示順に並べる" do
+      open_form
+
+      expect(page).to have_select("弁当", options: %w[選択してください ハンバーグ弁当 エビフライ弁当])
+    end
+
+    it "販売中の弁当がないタイプは、その旨を出す" do
+      visit new_admin_daily_menu_path(date: "2027-01-09", bento_type: "healthy")
+
+      expect(page).to have_text("販売中の弁当がありません")
+    end
+
+    def submit_form(max_quantity:, bento: nil)
+      open_form
+      select bento, from: "弁当" if bento
+      fill_in "提供数上限", with: max_quantity
+      click_button "登録する"
+    end
+
+    it "登録すると、その提供日を選んだ一覧へ移る" do
+      submit_form(bento: "ハンバーグ弁当", max_quantity: "25")
+
+      expect(page).to have_css("[role=status]", text: "献立を登録しました")
+      expect(page).to have_css("#day_menus h2", text: "1月9日（土）")
+      expect(page).to have_css("#day_menus li", text: "ハンバーグ弁当")
+    end
+
+    it "誤りがあれば、件数と各欄のエラーを出し、入力した値が残る" do
+      submit_form(max_quantity: "1001")
+
+      expect(page).to have_text("2件の入力に誤りがあります")
+      expect(page).to have_text("弁当を入力してください").and have_text("提供数上限は1000以下の値にしてください")
+      expect(page).to have_field("提供数上限", with: "1001")
+    end
+
+    it "「キャンセル」で、その提供日を選んだ一覧へ戻る" do
+      open_form
+      click_link "キャンセル"
+
+      expect(page).to have_css("#day_menus h2", text: "1月9日（土）")
     end
   end
 end
