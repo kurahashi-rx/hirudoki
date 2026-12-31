@@ -1,10 +1,8 @@
 <% content_for :title, t(".title") %>
 
 <div class="space-y-4">
-  <%# 画像は段階3 %>
-  <div class="flex aspect-4/3 w-full items-center justify-center rounded-lg border border-gray-300 bg-gray-200 text-sm text-gray-600">
-    <%= t("admin.bentos.bento.image") %>
-  </div>
+  <%= render "shared/bento_image", image: @bento.image, variant: :large, alt: @bento.name,
+        shape: "aspect-4/3 w-full object-contain" %>
 
   <h2 class="text-lg font-bold break-words"><%= @bento.name %></h2>
 

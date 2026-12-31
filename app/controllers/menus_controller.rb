@@ -22,7 +22,7 @@ class MenusController < ApplicationController
 
     # 販売中の弁当の献立を、弁当タイプの順に返す
     def daily_menus
-      menus = DailyMenu.where(served_on: @date).joins(:bento).merge(Bento.on_sale).includes(:bento)
+      menus = DailyMenu.where(served_on: @date).joins(:bento).merge(Bento.on_sale).includes(bento: { image_attachment: :blob })
       menus = menus.of_type(@bento_type) if @bento_type
       menus.sort_by { |menu| Bento.bento_types.keys.index(menu.bento.bento_type) }
     end

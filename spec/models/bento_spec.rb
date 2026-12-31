@@ -225,4 +225,55 @@ RSpec.describe Bento do
       expect { bento.destroy }.not_to change(described_class, :count)
     end
   end
+
+  describe "画像" do
+    def image_errors(path)
+      bento = build(:bento, image: upload(path))
+      bento.validate
+      bento.errors.where(:image).map(&:type)
+    end
+
+    it "なくても有効" do
+      expect(build(:bento)).to be_valid
+    end
+
+    %w[bento.jpg bento.png bento.webp].each do |name|
+      it "#{name} は有効" do
+        expect(image_errors(image_path(name))).to be_empty
+      end
+    end
+
+    it "ちょうど 10MB は有効" do
+      expect(image_errors(image_path(size: 10.megabytes))).to be_empty
+    end
+
+    it "10MB を1バイト超えると無効" do
+      expect(image_errors(image_path(size: 10.megabytes + 1))).to eq([ :too_large ])
+    end
+
+    it "GIF は無効" do
+      expect(image_errors(image_path("bento.gif"))).to eq([ :invalid_type ])
+    end
+
+    { "SVG" => [ "bento.svg", '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>' ],
+      "HEIC" => [ "bento.heic", "\u0000\u0000\u0000\u0018ftypheic\u0000\u0000\u0000\u0000" ],
+      "PDF" => [ "bento.pdf", "%PDF-1.7" ] }.each do |type, (name, content)|
+      it "#{type} は無効" do
+        expect(image_errors(text_path(name, content))).to eq([ :invalid_type ])
+      end
+    end
+
+    { "0バイトのファイル" => "", "名前だけ .jpg の文章" => "これは画像ではない" }.each do |label, content|
+      it "#{label}は無効" do
+        expect(image_errors(text_path("broken.jpg", content))).to eq([ :unreadable ])
+      end
+    end
+
+    it "保存済みの画像は確かめ直さず、ほかの項目を更新できる" do
+      bento = build(:bento, image: upload(image_path("bento.gif"), "image/gif"))
+      bento.save!(validate: false)
+
+      expect(described_class.find(bento.id).update(on_sale: false)).to be(true)
+    end
+  end
 end

@@ -1,9 +1,7 @@
 <li class="<%= class_names("rounded-xl border-2 border-gray-900", "border-dashed text-gray-600": !bento.on_sale?) %>">
   <%= link_to admin_bento_path(bento), class: "flex gap-4 p-4" do %>
-    <%# 画像は M3。M1 は枠だけ %>
-    <div class="flex size-22 shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-gray-200 text-sm text-gray-600">
-      <%= t(".image") %>
-    </div>
+    <%# 弁当名は横に出すので、画像の代わりの文は空にする %>
+    <%= render "shared/bento_image", image: bento.image, variant: :thumb, alt: "", shape: "size-22 shrink-0" %>
 
     <div class="min-w-0 space-y-1">
       <h2 class="font-bold break-words"><%= bento.name %></h2>

@@ -32,6 +32,7 @@ Ubuntu（WSL を含む）で動かす前提です。上から順に実行して�
 | Ruby（[.ruby-version](.ruby-version) の版） | アプリを動かす。[mise](https://mise.jdx.dev/) を使う場合は、手順3の中で入れる |
 | PostgreSQL 18 | データベース（Ubuntu 26.04 は標準のパッケージが18） |
 | `build-essential`、`libpq-dev`、`libyaml-dev` | gem のビルド |
+| libvips | 弁当の画像の確認と縮小 |
 | Google Chrome | システムスペック（ブラウザを使うテスト）を動かす場合だけ（入れ方は手順5） |
 
 パッケージの一覧を更新する（新しい環境では、これがないと次のインストールが失敗します）：
@@ -43,7 +44,7 @@ sudo apt update
 PostgreSQL とビルド用のパッケージを入れる：
 
 ```bash
-sudo apt install postgresql build-essential libpq-dev libyaml-dev
+sudo apt install postgresql build-essential libpq-dev libyaml-dev libvips
 ```
 
 ### 2. データベースのロールを用意する

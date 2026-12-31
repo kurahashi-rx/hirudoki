@@ -1,0 +1,9 @@
+<%# 弁当の画像。なければ灰色の枠を出す。image には保存済みのものを渡す（未保存の添付は URL にできない） %>
+<%# locals: (image:, variant:, alt:, shape:, placeholder: t("shared.bento_image.placeholder")) %>
+<% if image&.attached? %>
+  <%= image_tag image.variant(variant), alt: alt, class: "#{shape} rounded-lg border border-gray-300" %>
+<% else %>
+  <div class="<%= shape %> flex items-center justify-center rounded-lg border border-gray-300 bg-gray-200 text-sm text-gray-600">
+    <%= placeholder %>
+  </div>
+<% end %>

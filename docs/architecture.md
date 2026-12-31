@@ -29,7 +29,7 @@ flowchart LR
 | 言語 | 既定のロケールは `ja`。Rails 標準のメッセージの訳は `rails-i18n`、アプリの項目名と画面の文言は `config/locales/ja.yml`（`default_locale = :ja`） |
 | DB のマイグレーション | コンテナの起動時に `bin/docker-entrypoint` が `db:prepare` を実行する |
 | キャッシュ・ジョブ・WebSocket | Solid Cache・Solid Queue・Solid Cable（Rails 8 の標準）。それぞれ別の DB を使う |
-| 画像 | Active Storage のディスク保存（`/rails/storage`） |
+| 画像 | Active Storage のディスク保存（`/rails/storage`）。確認と縮小は libvips（`ruby-vips`） |
 | 秘密情報 | `.kamal/secrets` で取り出し方を決め、環境変数で渡す。`RAILS_MASTER_KEY` と DB のパスワード（アプリには `HIRUDOKI_DATABASE_PASSWORD`、DB のコンテナには `POSTGRES_PASSWORD`）。DB のパスワードは Rails credentials の `kamal.db_password` から取り出す（ADR-0012） |
 | デプロイの接続 | SSH の鍵認証で接続する |
 | バックアップ | Lightsail の自動スナップショット（1日1回、直近7回分）で、インスタンスごと取る |
@@ -165,5 +165,4 @@ Rails 標準と違うところだけを書く。
 
 ## 未決事項
 
-- 画像を縮小して表示するには `ruby-vips` の gem が要る（今は `Gemfile` に無く、`bin/rails runner` で警告が出る）。画像の機能を作るときに足す
 - 提出時のリポジトリの見せ方（公開するか、評価担当者を招待するか）。今は private

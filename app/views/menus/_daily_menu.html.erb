@@ -2,10 +2,7 @@
 <% bento = daily_menu.bento %>
 <% remaining = daily_menu.remaining(ordered_quantities.fetch(daily_menu.id, 0)) %>
 <li class="flex gap-3 rounded-xl border-2 border-gray-900 p-3">
-  <%# 画像は M3。今は枠だけ %>
-  <div class="flex size-22 shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-gray-200 text-sm text-gray-600">
-    <%= t(".image") %>
-  </div>
+  <%= render "shared/bento_image", image: bento.image, variant: :thumb, alt: "", shape: "size-22 shrink-0" %>
 
   <div class="min-w-0 flex-1 space-y-1">
     <h3 class="font-bold break-words"><%= bento.name %></h3>

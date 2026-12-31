@@ -300,4 +300,88 @@ RSpec.describe "管理者の弁当", :aggregate_failures, type: :request do
       end
     end
   end
+
+  describe "画像" do
+    include ActiveJob::TestHelper
+
+    let!(:bento) { create(:bento, image: upload(image_path("old.jpg"))) }
+
+    before { sign_in_as_admin(admin) }
+
+    def patch_bento(params)
+      patch admin_bento_path(bento), params: { bento: params }
+    end
+
+    def filename
+      bento.reload.image.filename.to_s
+    end
+
+    it "登録のときに画像を付けられる" do
+      params = { name: "唐揚げ弁当", bento_type: "japanese", price: "700", position: "1",
+                 image: upload(image_path) }
+
+      post admin_bentos_path, params: { bento: params }
+
+      expect(Bento.last.image).to be_attached
+    end
+
+    it "画像を選ばずに更新すると、今の画像のまま" do
+      patch_bento(name: "焼き鮭弁当")
+
+      expect(filename).to eq("old.jpg")
+    end
+
+    [ "", "abc" ].each do |value|
+      it "ファイルでない値 #{value.inspect} は無視して、今の画像を残す" do
+        patch_bento(name: "焼き鮭弁当", image: value)
+
+        expect(response).to redirect_to(admin_bento_path(bento))
+        expect(filename).to eq("old.jpg")
+      end
+    end
+
+    it "選ぶと差し替えて、古い画像は消す" do
+      perform_enqueued_jobs { patch_bento(image: upload(image_path("new.png"), "image/png")) }
+
+      expect(filename).to eq("new.png")
+      expect(ActiveStorage::Blob.where(filename: "old.jpg")).to be_empty
+    end
+
+    it "弁当を削除すると画像も消す" do
+      perform_enqueued_jobs { delete admin_bento_path(bento) }
+
+      expect(ActiveStorage::Blob.count).to eq(0)
+    end
+
+    it "弾く画像は保存せず、今の画像を残して 422" do
+      patch_bento(image: upload(text_path("broken.jpg")))
+
+      expect(response).to have_http_status(422)
+      expect(response.body).to include("bento_image_errors", "画像は保存できていません")
+      expect(filename).to eq("old.jpg")
+    end
+
+    it "ほかの項目の誤りで戻るとき、選んだ画像は選び直すように知らせる" do
+      patch_bento(name: "", image: upload(image_path("new.png"), "image/png"))
+
+      expect(response.body).to include("画像は保存できていません。もう一度選んでください")
+      expect(filename).to eq("old.jpg")
+    end
+
+    it "画像を選んでいないときは、選び直しを出さない" do
+      patch_bento(name: "")
+
+      expect(response.body).not_to include("画像は保存できていません")
+    end
+
+    it "ファイル名に NUL 文字があると、何も変えず 422" do
+      # Rack::Test は NUL を含む名前を直接は作れないので、送るときの名前を差し替える
+      file = upload(image_path)
+      allow(file).to receive(:original_filename).and_return("nul\u0000.jpg")
+
+      expect { patch_bento(name: "焼き鮭弁当", image: file) }.not_to change { bento.reload.name }
+      expect(response).to have_http_status(422)
+      expect(response.body).to be_empty
+    end
+  end
 end

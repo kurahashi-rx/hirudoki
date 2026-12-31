@@ -27,6 +27,7 @@ ja:
         price: 価格
         on_sale: 販売フラグ
         position: 表示順
+        image: 画像
       # human_attribute_name("bento_types.japanese") は、このスラッシュ区切りのキーを引く
       bento/bento_types:
         japanese: 和食
@@ -62,6 +63,10 @@ ja:
           attributes:
             bento_type:
               used_in_daily_menus: 献立で使われているため、弁当タイプは変えられません
+            image:
+              invalid_type: はJPEG・PNG・WebPのファイルを選んでください
+              too_large: は10MB以下にしてください
+              unreadable: は画像として開けません
         daily_menu:
           attributes:
             served_on:
@@ -100,6 +105,8 @@ ja:
       required: 必須
     recurring_tag: 定期注文
     quantity: "%{count}個"
+    bento_image:
+      placeholder: 画像
     admin_menu:
       button: メニュー
       label: 管理メニュー
@@ -157,7 +164,6 @@ ja:
       empty: この日の献立はまだありません
       empty_type: "この日の%{type}の献立はありません"
     daily_menu:
-      image: 画像
       remaining: "残り %{count}個"
       price: "%{price}円"
       tax_excluded: （税抜）
@@ -255,11 +261,11 @@ ja:
       form:
         image: 画像（1枚）
         image_placeholder: 未選択
+        image_not_saved: 画像は保存できていません。もう一度選んでください
         price: 価格（税抜・1個あたり）
         price_hint: 0以上の整数
         on_sale: 販売する（オフにすると利用者に表示されない）
       bento:
-        image: 画像
         on_sale: 販売中
         off_sale: 非販売
         price: "%{price}円"

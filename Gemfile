@@ -44,6 +44,8 @@ gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 gem "image_processing", "~> 2.0", ">= 2.0.1"
+# image_processing が使う libvips の Ruby 版。起動時には読み込まず、libvips のない環境（CI の一部のジョブ）でも起動できるようにする
+gem "ruby-vips", require: false
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem

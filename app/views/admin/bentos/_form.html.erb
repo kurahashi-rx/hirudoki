@@ -6,12 +6,17 @@
 <%= form_with model: [ :admin, bento ], class: "space-y-5", html: { novalidate: true } do |f| %>
   <%= render "shared/form_errors", record: bento %>
 
-  <%# 画像は M3。M1 は枠だけ %>
   <div>
-    <p class="mb-1 font-bold"><%= t(".image") %></p>
-    <div class="flex aspect-4/3 w-full items-center justify-center rounded-lg border border-gray-300 bg-gray-200 text-sm text-gray-600">
-      <%= t(".image_placeholder") %>
-    </div>
+    <%= f.label :image, t(".image"), class: "mb-1 block font-bold" %>
+    <%= render "shared/bento_image", image: bento.saved_image, variant: :large, alt: bento.name,
+          shape: "aspect-4/3 w-full object-contain", placeholder: t(".image_placeholder") %>
+    <%= f.file_field :image, accept: Bento::IMAGE_TYPES.join(","), class: "mt-2 block min-h-11 w-full py-2",
+          aria: field_aria(bento, :image) %>
+    <%= render "shared/field_errors", record: bento, attribute: :image %>
+    <%# 再表示では選んだファイルが消える（ブラウザの制限） %>
+    <% if bento.errors.any? && bento.attachment_changes["image"] %>
+      <p class="mt-1 text-sm font-bold"><%= t(".image_not_saved") %></p>
+    <% end %>
   </div>
 
   <div>

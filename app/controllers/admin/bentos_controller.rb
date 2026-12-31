@@ -2,7 +2,7 @@ class Admin::BentosController < Admin::BaseController
   before_action :set_bento, only: %i[show edit update destroy]
 
   def index
-    @bentos = Bento.ordered
+    @bentos = Bento.ordered.with_attached_image
   end
 
   def new
@@ -48,6 +48,9 @@ class Admin::BentosController < Admin::BaseController
     end
 
     def bento_params
-      params.expect(bento: %i[name description bento_type price position on_sale])
+      permitted = params.expect(bento: %i[name description bento_type price position on_sale image])
+      # ファイルでない値は無視する。文字列は署名付きの ID とみなされて 500 になり、空文字は今の画像を消す
+      permitted.delete(:image) unless permitted[:image].is_a?(ActionDispatch::Http::UploadedFile)
+      permitted
     end
 end

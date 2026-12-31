@@ -220,4 +220,51 @@ RSpec.describe "管理者の弁当一覧", :aggregate_failures, type: :system do
       expect(page).to have_css("[role=alert]", text: "献立か注文で使われているため削除できません")
     end
   end
+
+  describe "画像" do
+    def register_with_image(path)
+      visit new_admin_bento_path
+      fill_in "弁当名", with: "唐揚げ弁当"
+      choose "洋食"
+      fill_in "価格（税抜・1個あたり）", with: "700"
+      attach_file "画像（1枚）", path
+      click_button "登録する"
+    end
+
+    # 縮小版が実際に作られて表示できたときの、画像の幅
+    def natural_width(image)
+      image.evaluate_async_script("const done = arguments[0]; this.decode().then(() => done(this.naturalWidth))")
+    end
+
+    it "登録した画像を、一覧に正方形の縮小版で出す" do
+      register_with_image(image_path)
+
+      expect(natural_width(find("li", text: "唐揚げ弁当").find("img"))).to eq(176)
+    end
+
+    it "詳細と編集にも出す" do
+      bento = create(:bento, image: upload(image_path))
+
+      [ admin_bento_path(bento), edit_admin_bento_path(bento) ].each do |path|
+        visit path
+
+        expect(natural_width(find("main img"))).to eq(400)
+      end
+    end
+
+    it "弾く画像は、画像の欄に理由を出す" do
+      register_with_image(image_path("bento.gif"))
+
+      expect(page).to have_css("#bento_image_errors", text: "JPEG・PNG・WebP")
+    end
+
+    it "利用者の献立一覧にも出す" do
+      bento = create(:bento, image: upload(image_path))
+      create(:daily_menu, bento: bento, served_on: Date.current.next_day)
+
+      visit menus_path(date: Date.current.next_day)
+
+      expect(natural_width(find("li", text: bento.name).find("img"))).to eq(176)
+    end
+  end
 end

@@ -21,6 +21,8 @@ class ApplicationController < ActionController::Base
       when String then value.include?("\0")
       when Array then value.any? { |item| null_byte?(item) }
       when Hash then value.values.any? { |item| null_byte?(item) }
+      # ファイル名は、そのまま DB に保存される
+      when ActionDispatch::Http::UploadedFile then value.original_filename.include?("\0")
       else false
       end
     end
