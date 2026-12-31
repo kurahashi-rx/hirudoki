@@ -131,4 +131,63 @@ RSpec.describe "管理者の弁当一覧", :aggregate_failures, type: :system do
       end
     end
   end
+
+  describe "詳細と編集" do
+    let!(:bento) do
+      create(:bento, name: "鮭の塩焼き弁当", description: "焼き鮭。\nだし巻き卵。", price: 1280, position: 3)
+    end
+
+    # 見出しのすぐ後ろの値
+    def detail(term)
+      find(:xpath, "//dt[normalize-space()='#{term}']/following-sibling::dd[1]")
+    end
+
+    it "一覧のカードから詳細へ移り、一覧へ戻れる" do
+      visit admin_bentos_path
+      click_link "鮭の塩焼き弁当"
+      expect(page).to have_current_path(admin_bento_path(bento))
+
+      click_link "弁当一覧へ戻る"
+      expect(page).to have_current_path(admin_bentos_path)
+    end
+
+    it "詳細に内容を出す" do
+      visit admin_bento_path(bento)
+
+      expect(page).to have_text("和食").and have_text("1,280円（税抜）").and have_text("販売中")
+      expect(detail("表示順")).to have_text("3")
+      # 改行を保つ
+      expect(detail("説明").text).to eq("焼き鮭。\nだし巻き卵。")
+    end
+
+    it "説明が空なら「なし」と出す" do
+      bento.update!(description: "")
+
+      visit admin_bento_path(bento)
+
+      expect(detail("説明")).to have_text("なし")
+    end
+
+    def rename_from_detail(name)
+      visit admin_bento_path(bento)
+      click_link "編集する"
+      fill_in "弁当名", with: name
+      click_button "更新する"
+    end
+
+    it "編集して更新すると、詳細に戻って知らせる" do
+      rename_from_detail("焼き鮭弁当")
+
+      expect(page).to have_css("[role=status]", text: "弁当を更新しました")
+      expect(page).to have_current_path(admin_bento_path(bento))
+      expect(page).to have_text("焼き鮭弁当")
+    end
+
+    it "編集のキャンセルは詳細へ戻る" do
+      visit edit_admin_bento_path(bento)
+      click_link "キャンセル"
+
+      expect(page).to have_current_path(admin_bento_path(bento))
+    end
+  end
 end

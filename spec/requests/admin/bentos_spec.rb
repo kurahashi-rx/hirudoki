@@ -131,4 +131,80 @@ RSpec.describe "管理者の弁当", :aggregate_failures, type: :request do
       end
     end
   end
+
+  describe "詳細と編集" do
+    let(:bento) { create(:bento, name: "鮭の塩焼き弁当", price: 680) }
+
+    def patch_bento(overrides)
+      patch admin_bento_path(bento), params: { bento: overrides }
+    end
+
+    describe "未ログイン" do
+      it "詳細と編集は、ログイン画面へ移る" do
+        [ admin_bento_path(bento), edit_admin_bento_path(bento) ].each do |path|
+          get path
+
+          expect(response).to redirect_to(admin_login_path)
+        end
+      end
+
+      it "更新せず、ログイン画面へ移る" do
+        expect { patch_bento(name: "別の弁当") }.not_to change { bento.reload.name }
+        expect(response).to redirect_to(admin_login_path)
+      end
+    end
+
+    describe "ログイン済み" do
+      before { sign_in_as_admin(admin) }
+
+      { get: :admin_bento_path, patch: :admin_bento_path }.each do |verb, path|
+        it "存在しない弁当への #{verb.upcase} は 404" do
+          public_send(verb, public_send(path, 0), params: { bento: { name: "別の弁当" } })
+
+          expect(response).to have_http_status(404)
+        end
+      end
+
+      it "存在しない弁当の編集は 404" do
+        get edit_admin_bento_path(0)
+
+        expect(response).to have_http_status(404)
+      end
+
+      it "正しい値なら更新して詳細へ移る" do
+        patch_bento(name: "焼き鮭弁当", price: "750")
+
+        expect(response).to redirect_to(admin_bento_path(bento))
+        expect(bento.reload).to have_attributes(name: "焼き鮭弁当", price: 750)
+      end
+
+      it "誤った値なら更新せず 422" do
+        expect { patch_bento(name: "", price: "-1") }.not_to change { bento.reload.attributes }
+        expect(response).to have_http_status(422)
+      end
+
+      { position: "3000000000", on_sale: "" }.each do |attribute, value|
+        it "#{attribute} に #{value.inspect} を送っても 500 にならず 422" do
+          expect { patch_bento(attribute => value) }.not_to change { bento.reload.attributes }
+          expect(response).to have_http_status(422)
+        end
+      end
+
+      it "献立で使われている弁当のタイプは変えられず、理由を出す" do
+        create(:daily_menu, bento: bento)
+
+        expect { patch_bento(bento_type: "western") }.not_to change { bento.reload.bento_type }
+        expect(response).to have_http_status(422)
+        expect(response.body).to include("献立で使われているため、弁当タイプは変えられません")
+      end
+
+      it "価格や弁当名を変えても、すでにある注文の金額は変わらない" do
+        order = create(:order, daily_menu: create(:daily_menu, bento: bento))
+
+        expect { patch_bento(name: "焼き鮭弁当", price: "750") }
+          .not_to change { order.reload.attributes.values_at("unit_price", "total_price") }
+        expect(bento.reload.price).to eq(750)
+      end
+    end
+  end
 end

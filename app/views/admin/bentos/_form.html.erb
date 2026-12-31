@@ -1,4 +1,4 @@
-<%# 登録と、M3 の編集で使う。送信先と送信ボタンの文言は bento が保存済みかで決まる %>
+<%# 登録と編集で使う。送信先と送信ボタンの文言は bento が保存済みかで決まる %>
 <%# locals: (bento:) %>
 <% input_class = "min-h-11 w-full rounded-lg border-2 border-gray-900 px-3" %>
 
@@ -35,7 +35,9 @@
         </label>
       <% end %>
     </div>
-    <%= render "shared/field_errors", record: bento, attribute: :bento_type %>
+    <%# 献立で使われているときの文は、理由から始めるので、項目名を前に付けない %>
+    <% type_messages = bento.errors.where(:bento_type).map { |e| e.type == :used_in_daily_menus ? e.message : e.full_message } %>
+    <%= render "shared/field_errors", record: bento, attribute: :bento_type, messages: type_messages %>
   <% end %>
 
   <div>
@@ -71,5 +73,5 @@
     <%= render "shared/field_errors", record: bento, attribute: :on_sale %>
   </div>
 
-  <%= render "shared/form_actions", form: f, cancel_path: admin_bentos_path %>
+  <%= render "shared/form_actions", form: f, cancel_path: bento.persisted? ? admin_bento_path(bento) : admin_bentos_path %>
 <% end %>

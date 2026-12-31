@@ -58,6 +58,10 @@ ja:
         password_confirmation: パスワード（確認）
     errors:
       models:
+        bento:
+          attributes:
+            bento_type:
+              used_in_daily_menus: 献立で使われているため、弁当タイプは変えられません
         daily_menu:
           attributes:
             served_on:
@@ -226,6 +230,17 @@ ja:
         title: 弁当の登録
       create:
         success: 弁当を登録しました
+      show:
+        title: 弁当の詳細
+        price: "%{price}円（税抜）"
+        sale_status: 販売状態
+        no_description: なし
+        edit: 編集する
+        back: 弁当一覧へ戻る
+      edit:
+        title: 弁当の編集
+      update:
+        success: 弁当を更新しました
       form:
         image: 画像（1枚）
         image_placeholder: 未選択

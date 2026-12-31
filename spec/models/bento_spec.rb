@@ -174,4 +174,35 @@ RSpec.describe Bento do
         .to raise_error(ActiveRecord::StatementInvalid, /bentos_bento_type_valid/)
     end
   end
+
+  describe "献立で使われている弁当のタイプ変更" do
+    let(:bento) { create(:bento) }
+
+    it "献立がなければ変えられる" do
+      expect(bento.update(bento_type: "western")).to be(true)
+    end
+
+    it "過ぎた日の献立が1件あるだけでも、変えられない", :aggregate_failures do
+      travel_to(1.week.ago) { create(:daily_menu, bento: bento) }
+
+      expect(bento.update(bento_type: "western")).to be(false)
+      expect(bento.errors.where(:bento_type).map(&:type)).to eq([ :used_in_daily_menus ])
+    end
+
+    it "タイプが同じままなら、ほかの項目は変えられる" do
+      create(:daily_menu, bento: bento)
+
+      expect(bento.update(bento_type: "japanese", name: "焼き鮭弁当", price: 750)).to be(true)
+    end
+
+    { "" => :blank, "french" => :inclusion }.each do |value, type|
+      it "#{value.inspect} を送ったときのエラーは1件だけ" do
+        create(:daily_menu, bento: bento)
+
+        bento.update(bento_type: value)
+
+        expect(bento.errors.where(:bento_type).map(&:type)).to eq([ type ])
+      end
+    end
+  end
 end

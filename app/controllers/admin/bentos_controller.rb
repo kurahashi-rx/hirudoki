@@ -1,4 +1,6 @@
 class Admin::BentosController < Admin::BaseController
+  before_action :set_bento, only: %i[show edit update]
+
   def index
     @bentos = Bento.ordered
   end
@@ -18,7 +20,25 @@ class Admin::BentosController < Admin::BaseController
     end
   end
 
+  def show
+  end
+
+  def edit
+  end
+
+  def update
+    if @bento.update(bento_params)
+      redirect_to admin_bento_path(@bento), notice: t(".success")
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
   private
+    def set_bento
+      @bento = Bento.find(params[:id])
+    end
+
     def bento_params
       params.expect(bento: %i[name description bento_type price position on_sale])
     end

@@ -1,0 +1,30 @@
+<% content_for :title, t(".title") %>
+
+<div class="space-y-4">
+  <%# 画像は段階3 %>
+  <div class="flex aspect-4/3 w-full items-center justify-center rounded-lg border border-gray-300 bg-gray-200 text-sm text-gray-600">
+    <%= t("admin.bentos.bento.image") %>
+  </div>
+
+  <h2 class="text-lg font-bold break-words"><%= @bento.name %></h2>
+
+  <dl class="grid grid-cols-[7em_minmax(0,1fr)] gap-x-3 gap-y-2">
+    <dt class="text-gray-600"><%= Bento.human_attribute_name(:bento_type) %></dt>
+    <dd><%= @bento.bento_type_text %></dd>
+    <dt class="text-gray-600"><%= Bento.human_attribute_name(:price) %></dt>
+    <dd><%= t(".price", price: number_with_delimiter(@bento.price)) %></dd>
+    <dt class="text-gray-600"><%= t(".sale_status") %></dt>
+    <dd><%= t(@bento.on_sale? ? "admin.bentos.bento.on_sale" : "admin.bentos.bento.off_sale") %></dd>
+    <dt class="text-gray-600"><%= Bento.human_attribute_name(:position) %></dt>
+    <dd><%= @bento.position %></dd>
+    <dt class="text-gray-600"><%= Bento.human_attribute_name(:description) %></dt>
+    <%# 改行をそのまま出すので、タグの中に余分な空白を入れない %>
+    <dd class="break-words whitespace-pre-wrap"><%= @bento.description.presence || t(".no_description") %></dd>
+  </dl>
+
+  <%= render "shared/primary_link", text: t(".edit"), path: edit_admin_bento_path(@bento) %>
+
+  <p>
+    <%= link_to t(".back"), admin_bentos_path, class: "inline-flex min-h-11 items-center underline" %>
+  </p>
+</div>
