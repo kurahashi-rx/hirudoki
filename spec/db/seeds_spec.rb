@@ -5,11 +5,21 @@ RSpec.describe "db/seeds.rb" do # rubocop:disable RSpec/DescribeClass -- クラ�
     Rails.application.load_seed
   end
 
-  describe "管理者・弁当・配達エリア" do
+  describe "管理者・利用者・弁当・配達エリア" do
     before { 2.times { load_seed } }
 
     it "2回流しても管理者は1件のまま" do
       expect(Admin.count).to eq(1)
+    end
+
+    it "2回流しても利用者は1件のまま" do
+      expect(User.count).to eq(1)
+    end
+
+    it "利用者はシードのパスワードでログインできる" do
+      user = User.authenticate_by(email: "user@example.com", password: "kT7#qWm2vRz9Ld")
+
+      expect(user).to be_present
     end
 
     it "2回流しても弁当は5件のまま" do

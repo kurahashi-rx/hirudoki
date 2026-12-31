@@ -1,8 +1,8 @@
 # hirudoki の構成
 
-最終更新：2026-12-30（日別献立の登録の画面）
+最終更新：2026-12-31（利用者の登録・ログイン・ログアウト）
 
-「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、利用者登録（`/signup`）、利用者のログイン（`/login`）と仮のマイページ（`/mypage`）、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）、日別献立一覧（`/admin/daily_menus`）と登録フォーム（`/admin/daily_menus/new`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面とモデルがあるのは `admins`・`bentos`・`delivery_areas`・`daily_menus` と `users`。`/admin` 配下は管理者の、マイページは利用者のログインが必要。
+「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、利用者登録（`/signup`）、利用者のログイン（`/login`）と仮のマイページ（`/mypage`）、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）、日別献立一覧（`/admin/daily_menus`）と登録フォーム（`/admin/daily_menus/new`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面とモデルがあるのは `admins`・`bentos`・`delivery_areas`・`daily_menus`・`users` だけ。`/admin` 配下は管理者の、マイページは利用者のログインが必要。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、機能ごとの仕様は `docs/specs/` に書く。
 構成を変えたら、この資料も同じコミットで直す。
 
@@ -67,7 +67,7 @@ PostgreSQL の中に、用途ごとに DB（データベース）を分けてい
 | 分類 | DB | 設定の名前 | 作るもの | 中身 | 定義 |
 |---|---|---|---|---|---|
 | **業務** | `hirudoki_production` | `primary` | 自分たちのマイグレーション | 課題で決まっている業務データと、弁当の画像の情報（Active Storage） | `db/migrate/`、`db/schema.rb` |
-| システム | `hirudoki_production_cache` | `cache` | Solid Cache | キャッシュ。管理者ログインの試行回数もここで数える | `db/cache_schema.rb` |
+| システム | `hirudoki_production_cache` | `cache` | Solid Cache | キャッシュ。管理者と利用者のログインの試行回数もここで数える | `db/cache_schema.rb` |
 | システム | `hirudoki_production_queue` | `queue` | Solid Queue | ジョブの順番待ちと実行の記録 | `db/queue_schema.rb` |
 | システム | `hirudoki_production_cable` | `cable` | Solid Cable | 画面のリアルタイム更新のメッセージ | `db/cable_schema.rb` |
 
@@ -130,7 +130,7 @@ PostgreSQL の中に、用途ごとに DB（データベース）を分けてい
 
 ## シード
 
-`db/seeds.rb` で、管理者1件、弁当5件（うち非販売1件）、配達エリア3件（うち無効1件）、日別献立を作る。メール（管理者）・弁当名・郵便番号で探して無いときだけ作るので、何度流しても増えず、画面で直した値も上書きしない。
+`db/seeds.rb` で、管理者1件、利用者1件、弁当5件（うち非販売1件）、配達エリア3件（うち無効1件）、日別献立を作る。メール（管理者・利用者）・弁当名・郵便番号で探して無いときだけ作るので、何度流しても増えず、画面で直した値も上書きしない。
 
 日別献立は、流した日（日本時間）から翌月末まで、毎日4タイプを1件ずつ作る。弁当はそのタイプの販売中のうち表示順が最初のもので、提供数上限は30。その日にそのタイプの献立があれば作らない。注文できるのは当日〜14日先なので、評価が提出の何日もあとになるときは流し直す。
 

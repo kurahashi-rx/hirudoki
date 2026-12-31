@@ -14,6 +14,14 @@ Admin.find_or_create_by!(email: "admin@example.com") do |admin|
   admin.password = "pSUx1@mGpxI44F"
 end
 
+# テスト用の利用者（提出時に README で渡す）
+User.find_or_create_by!(email: "user@example.com") do |user|
+  user.name = "山田太郎"
+  user.phone_number = "09012345678"
+  user.password = "kT7#qWm2vRz9Ld"
+  user.password_confirmation = user.password
+end
+
 # 弁当（ワイヤフレームの5件）。名前で探すので、何度流しても増えない
 [
   { name: "鮭の塩焼き弁当", price: 680, bento_type: "japanese", position: 1, on_sale: true,

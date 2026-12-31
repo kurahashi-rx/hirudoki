@@ -17,7 +17,7 @@
 | 種類 | ログイン画面 | メールアドレス | パスワード |
 |---|---|---|---|
 | 管理者 | [/admin/login](https://hirudoki.kurahashi-app.com/admin/login) | `admin@example.com` | `pSUx1@mGpxI44F` |
-| 利用者 | 利用者のログインを作るときに書く | 利用者のログインを作るときに書く | 利用者のログインを作るときに書く |
+| 利用者 | [/login](https://hirudoki.kurahashi-app.com/login) | `user@example.com` | `kT7#qWm2vRz9Ld` |
 
 手元でも、シードで作るので同じアカウントが使えます。
 
@@ -100,7 +100,8 @@ bin/setup
 
 ### 4. 画面を開く
 
-http://localhost:3001/admin/login を開き、上の表の管理者でログインします。
+- 利用者：http://localhost:3001/login を開き、上の表の利用者でログインします
+- 管理者：http://localhost:3001/admin/login を開き、上の表の管理者でログインします
 
 ### 5. 次からの起動とテスト
 
