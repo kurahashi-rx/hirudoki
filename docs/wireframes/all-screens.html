@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ひるどき 全画面ワイヤーフレーム</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #eee; color: #111; font-family: sans-serif; line-height: 1.5; }
+  a { color: #111; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  h2 { font-size: 18px; margin: 32px 0 12px; }
+  h3 { font-size: 16px; margin: 0 0 8px; }
+  h4 { font-size: 15px; margin: 24px 0 8px; }
+  .map { background: #fff; border: 1px solid #999; padding: 4px 16px 16px; max-width: 1140px; }
+  .map h2 { margin-top: 12px; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; font-size: 14px; }
+  svg rect { fill: #fff; stroke: #111; stroke-width: 1.5; }
+  svg .menu rect { stroke-width: 4; }
+  svg a:hover rect { fill: #ddd; }
+  svg path.line { fill: none; stroke: #111; stroke-width: 1.5; }
+  svg .label { font-size: 12px; fill: #333; }
+  .map ul { margin: 0; padding-left: 20px; }
+  .map li { margin: 6px 0; }
+  .screens { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  section { width: 375px; max-width: 100%; scroll-margin-top: 16px; }
+  section:target .phone { outline: 4px solid #111; }
+  .phone { position: relative; background: #fff; border: 1px solid #999; }
+  .head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 70px; padding: 12px 16px; border-bottom: 2px solid #111; }
+  .head > b { grid-column: 2; grid-row: 1; font-size: 17px; text-align: center; }
+  .head > span { grid-column: 3; grid-row: 1; display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; }
+  details { grid-column: 1; grid-row: 1; justify-self: start; }
+  summary { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 2px solid #111; border-radius: 8px; font-size: 22px; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  nav { position: absolute; left: 0; right: 0; top: 70px; background: #fff; border-bottom: 2px solid #111; z-index: 1; }
+  nav a { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-left: 4px solid transparent; text-decoration: none; }
+  nav a + a { border-top: 1px solid #ccc; }
+  nav a[aria-current] { font-weight: bold; border-left-color: #111; }
+  .main { padding: 24px 16px; }
+  .tag { display: inline-block; border: 1px solid #111; border-radius: 6px; padding: 1px 8px; font-size: 12px; font-weight: normal; font-style: normal; white-space: nowrap; }
+  .btn { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 2px solid #111; border-radius: 8px; background: #111; color: #fff; font-weight: bold; text-decoration: none; }
+  .btn.sub { background: #fff; color: #111; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field { margin-bottom: 20px; }
+  .box { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 4px; padding: 0 12px; border: 2px solid #111; border-radius: 8px; }
+  .box.tall { min-height: 88px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .opts span { display: flex; align-items: center; min-height: 44px; padding: 0 10px; border: 1px solid #111; border-radius: 8px; font-size: 14px; }
+  .card { display: block; border: 2px solid #111; border-radius: 12px; padding: 12px; margin-top: 12px; text-decoration: none; overflow-wrap: anywhere; }
+  .card.pic { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
+  .card p { margin: 4px 0 0; font-size: 14px; }
+  .img { display: flex; align-items: center; justify-content: center; min-height: 88px; background: #ddd; font-size: 13px; }
+  .img.big { min-height: 200px; }
+  dl { margin: 0 0 16px; }
+  dl div { display: grid; grid-template-columns: 104px minmax(0, 1fr); padding: 6px 0; border-bottom: 1px solid #ccc; }
+  dt { color: #444; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .when { margin-top: 20px; padding: 12px; border: 2px dashed #777; border-radius: 8px; }
+  .when > .cond { margin: 0 0 8px; font-size: 13px; font-weight: bold; }
+  .rows { margin: 0; padding: 0; list-style: none; }
+  .rows li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #ccc; }
+  .card.off { border-style: dashed; color: #555; }
+  .links { display: flex; flex-wrap: wrap; gap: 16px; }
+  .chips { display: flex; gap: 8px; margin: 4px 0 12px; overflow: hidden; }
+  .chips span { flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #111; border-radius: 22px; font-size: 14px; }
+  .chips span:first-child { background: #111; color: #fff; }
+  .chips.wrap { flex-wrap: wrap; }
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid #999; text-align: center; font-size: 13px; }
+  .cal span { min-height: 44px; border: 1px solid #ccc; padding-top: 2px; }
+  .cal .ng { background: #ddd; font-size: 11px; font-weight: bold; }
+  .hint, .note { font-size: 13px; color: #444; }
+  .total { margin: 8px 0 0; font-size: 24px; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>ひるどき 全画面ワイヤーフレーム</h1>
+<p class="note">項目の配置と画面の行き来を確かめるための絵。ボタン、リンク、カード、☰ のメニューを押すと行き先の画面へ動き、太い枠が付く。初期値とエラー表示は描かない。値は見本。</p>
+
+<div class="map">
+  <h2>画面遷移図</h2>
+  <p class="note">箱を押すと、その画面へ動く。太枠は ☰ のメニューからいつでも開ける画面。「戻る」「キャンセル」とログアウト（ログイン画面へ）、注文の詳細から弁当の詳細へ移る線は省く。</p>
+  <h4>利用者</h4>
+  <div class="scroll"><svg width="1100" height="329" viewBox="0 -24 1100 329" role="group" aria-label="利用者の画面遷移図"><defs><marker id="ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs><path class="line" d="M160 74H245" marker-end="url(#ar)"/><text class="label" x="202" y="66" text-anchor="middle">弁当名を押す</text>
+    <path class="line" d="M395 74H480" marker-end="url(#ar)"/><text class="label" x="437" y="66" text-anchor="middle">注文する</text>
+    <path class="line" d="M630 74H715" marker-end="url(#ar)"/><text class="label" x="672" y="66" text-anchor="middle">注文する</text>
+    <path class="line" d="M865 74H940" marker-end="url(#ar)"/><text class="label" x="902" y="66" text-anchor="middle">カードを押す</text>
+    <path class="line" d="M85 50V20H555V50" marker-end="url(#ar)"/><text class="label" x="320" y="15" text-anchor="middle">注文する</text>
+    <path class="line" d="M790 50V-6H50V50" marker-end="url(#ar)"/><text class="label" x="670" y="-11" text-anchor="middle">注文する（献立を選ぶ）</text>
+    <path class="line" d="M360 98V200" marker-end="url(#ar)"/><text class="label" x="366" y="150" text-anchor="start">未ログインで注文する</text>
+    <path class="line" d="M395 224H555V98" marker-end="url(#ar)"/><text class="label" x="475" y="216" text-anchor="middle">開こうとした画面へ</text>
+    <path class="line" d="M160 224H245" marker-end="url(#ar)" marker-start="url(#ar)"/>
+    <path class="line" d="M320 248V280"/>
+    <path class="line" d="M85 248V280H680V120H745V98" marker-end="url(#ar)"/><text class="label" x="500" y="296" text-anchor="middle">登録する・ログインする</text>
+    <path class="line" d="M810 98V200" marker-end="url(#ar)"/><text class="label" x="816" y="150" text-anchor="start">定期注文</text>
+    <path class="line" d="M865 224H940" marker-end="url(#ar)" marker-start="url(#ar)"/><text class="label" x="902" y="216" text-anchor="middle">登録・編集</text>
+    <a href="#menus"><g class="menu"><rect x="10" y="50" width="150" height="48" rx="8"/><text x="85.0" y="79" text-anchor="middle">3. 献立一覧</text></g></a>
+    <a href="#bento"><g class=""><rect x="245" y="50" width="150" height="48" rx="8"/><text x="320.0" y="79" text-anchor="middle">4. 弁当の詳細</text></g></a>
+    <a href="#order"><g class=""><rect x="480" y="50" width="150" height="48" rx="8"/><text x="555.0" y="79" text-anchor="middle">5. 注文</text></g></a>
+    <a href="#mypage"><g class="menu"><rect x="715" y="50" width="150" height="48" rx="8"/><text x="790.0" y="79" text-anchor="middle">6. マイページ</text></g></a>
+    <a href="#order-show"><g class=""><rect x="940" y="50" width="150" height="48" rx="8"/><text x="1015.0" y="79" text-anchor="middle">7. 注文の詳細</text></g></a>
+    <a href="#signup"><g class=""><rect x="10" y="200" width="150" height="48" rx="8"/><text x="85.0" y="229" text-anchor="middle">1. 利用者登録</text></g></a>
+    <a href="#login"><g class=""><rect x="245" y="200" width="150" height="48" rx="8"/><text x="320.0" y="229" text-anchor="middle">2. ログイン</text></g></a>
+    <a href="#subs"><g class="menu"><rect x="715" y="200" width="150" height="48" rx="8"/><text x="790.0" y="229" text-anchor="middle">8. 定期注文の一覧</text></g></a>
+    <a href="#sub-form"><g class=""><rect x="940" y="200" width="150" height="48" rx="8"/><text x="1015.0" y="229" text-anchor="middle">9. 登録・編集</text></g></a></svg></div>
+  <h4>管理者</h4>
+  <div class="scroll"><svg width="1100" height="570" viewBox="0 0 1100 570" role="group" aria-label="管理者の画面遷移図"><defs><marker id="ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs><path class="line" d="M160 34H245" marker-end="url(#ar)"/><text class="label" x="202" y="26" text-anchor="middle">ログインする</text>
+    <path class="line" d="M395 34H480" marker-end="url(#ar)"/><text class="label" x="437" y="26" text-anchor="middle">カードを押す</text>
+    <path class="line" d="M630 34H715" marker-end="url(#ar)"/><text class="label" x="672" y="26" text-anchor="middle">編集する</text>
+    <path class="line" d="M320 58V94H790V58" marker-end="url(#ar)"/><text class="label" x="555" y="88" text-anchor="middle">登録する</text>
+    <path class="line" d="M395 154H480" marker-end="url(#ar)" marker-start="url(#ar)"/><text class="label" x="437" y="146" text-anchor="middle">登録・編集</text>
+    <path class="line" d="M395 224H480" marker-end="url(#ar)" marker-start="url(#ar)"/><text class="label" x="437" y="216" text-anchor="middle">登録する</text>
+    <path class="line" d="M320 248V294H480" marker-end="url(#ar)"/><text class="label" x="437" y="286" text-anchor="middle">変更する</text>
+    <path class="line" d="M395 384H480" marker-end="url(#ar)"/><text class="label" x="437" y="376" text-anchor="middle">カードを押す</text>
+    <path class="line" d="M630 384H715" marker-end="url(#ar)"/><text class="label" x="672" y="376" text-anchor="middle">利用者名</text>
+    <path class="line" d="M395 454H790V408" marker-end="url(#ar)"/><text class="label" x="437" y="446" text-anchor="middle">カードを押す</text>
+    <a href="#a-login"><g class=""><rect x="10" y="10" width="150" height="48" rx="8"/><text x="85.0" y="39" text-anchor="middle">16. 管理者ログイン</text></g></a>
+    <a href="#a-bentos"><g class="menu"><rect x="245" y="10" width="150" height="48" rx="8"/><text x="320.0" y="39" text-anchor="middle">17. 弁当一覧</text></g></a>
+    <a href="#a-bento"><g class=""><rect x="480" y="10" width="150" height="48" rx="8"/><text x="555.0" y="39" text-anchor="middle">18. 弁当の詳細</text></g></a>
+    <a href="#a-bento-form"><g class=""><rect x="715" y="10" width="150" height="48" rx="8"/><text x="790.0" y="39" text-anchor="middle">19. 登録・編集</text></g></a>
+    <a href="#a-areas"><g class="menu"><rect x="245" y="130" width="150" height="48" rx="8"/><text x="320.0" y="159" text-anchor="middle">20. 配達エリア一覧</text></g></a>
+    <a href="#a-area-form"><g class=""><rect x="480" y="130" width="150" height="48" rx="8"/><text x="555.0" y="159" text-anchor="middle">21. 登録・編集</text></g></a>
+    <a href="#a-menus"><g class="menu"><rect x="245" y="200" width="150" height="48" rx="8"/><text x="320.0" y="229" text-anchor="middle">22. 日別献立一覧</text></g></a>
+    <a href="#a-menu-new"><g class=""><rect x="480" y="200" width="150" height="48" rx="8"/><text x="555.0" y="229" text-anchor="middle">23. 献立の登録</text></g></a>
+    <a href="#a-menu-edit"><g class=""><rect x="480" y="270" width="150" height="48" rx="8"/><text x="555.0" y="299" text-anchor="middle">24. 献立の変更</text></g></a>
+    <a href="#a-orders"><g class="menu"><rect x="245" y="360" width="150" height="48" rx="8"/><text x="320.0" y="389" text-anchor="middle">11. 注文一覧</text></g></a>
+    <a href="#a-order"><g class=""><rect x="480" y="360" width="150" height="48" rx="8"/><text x="555.0" y="389" text-anchor="middle">12. 注文の詳細</text></g></a>
+    <a href="#a-user"><g class=""><rect x="715" y="360" width="150" height="48" rx="8"/><text x="790.0" y="389" text-anchor="middle">15. 利用者の詳細</text></g></a>
+    <a href="#a-users"><g class="menu"><rect x="245" y="430" width="150" height="48" rx="8"/><text x="320.0" y="459" text-anchor="middle">14. 利用者一覧</text></g></a>
+    <a href="#a-generate"><g class="menu"><rect x="245" y="500" width="150" height="48" rx="8"/><text x="320.0" y="529" text-anchor="middle">10. 定期注文の生成</text></g></a>
+    <a href="#a-delivery"><g class="menu"><rect x="480" y="500" width="150" height="48" rx="8"/><text x="555.0" y="529" text-anchor="middle">13. 製造・配達リスト</text></g></a></svg></div>
+  <h4>描いていない画面</h4>
+  <ul>
+    <li>アカウント情報の編集（U11）：任意の機能なので外した</li>
+  </ul>
+</div>
+
+<h2>利用者の画面</h2>
+<div class="screens">
+  <section id="signup">
+    <h3>1. 利用者登録</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#menus">献立</a><a href="#login">ログイン</a><a href="#signup" aria-current="page">利用者登録</a></nav></details><b>利用者登録</b><span><a href="#login">ログイン</a></span></div>
+      <div class="main">
+        <div class="field"><b>氏名</b> <span class="tag">必須</span><div class="box"></div></div>
+        <div class="field"><b>メールアドレス</b> <span class="tag">必須</span><div class="box"></div></div>
+        <div class="field"><b>電話番号</b> <span class="tag">必須</span><div class="box"></div></div>
+        <div class="field"><b>パスワード</b> <span class="tag">必須</span><div class="box"></div></div>
+        <div class="field"><b>パスワード（確認）</b> <span class="tag">必須</span><div class="box"></div></div>
+        <a class="btn" href="#mypage">登録する</a>
+        <p>登録済みの方は <a href="#login">ログイン</a></p>
+      </div>
+    </div>
+    <p class="note">登録したら、ログインした状態でマイページへ。注文の途中で来たときは、開こうとした画面へ戻る。</p>
+  </section>
+
+  <section id="login">
+    <h3>2. ログイン</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#menus">献立</a><a href="#login" aria-current="page">ログイン</a><a href="#signup">利用者登録</a></nav></details><b>ログイン</b><span><a href="#login">ログイン</a></span></div>
+      <div class="main">
+        <div class="field"><b>メールアドレス</b> <span class="tag">必須</span><div class="box"></div></div>
+        <div class="field"><b>パスワード</b> <span class="tag">必須</span><div class="box"></div></div>
+        <a class="btn" href="#mypage">ログインする</a>
+        <p>はじめての方は <a href="#signup">利用者登録</a></p>
+      </div>
+    </div>
+    <p class="note">ログインしたらマイページへ。注文の途中で来たときは、開こうとした画面へ戻る。</p>
+  </section>
+
+  <section id="menus">
+    <h3>3. 献立一覧</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#mypage">マイページ</a><a href="#menus" aria-current="page">献立</a><a href="#subs">定期注文</a></nav></details><b>献立一覧</b><span><a href="#login">ログアウト</a></span></div>
+      <div class="main">
+        <b>提供日</b>
+        <div class="chips"><span>1/5（火）</span><span>1/6（水）</span><span>1/7（木）</span><span>1/8（金）</span></div>
+        <b>弁当タイプ</b>
+        <div class="chips wrap"><span>すべて</span><span>和食</span><span>洋食</span><span>中華</span><span>ヘルシー</span></div>
+        <p class="hint">1/5（火）の献立　締切 1/5（火）10:00</p>
+        <div class="card pic"><span class="img">画像</span><span><a href="#bento"><b>鮭の塩焼き弁当</b></a><br><span class="tag">和食</span> 残り 12個<br>680円（税抜）<a class="btn" href="#order">注文する</a></span></div>
+        <div class="card pic"><span class="img">画像</span><span><a href="#bento"><b>ハンバーグ弁当</b></a><br><span class="tag">洋食</span> 残り 3個<br>750円（税抜）<a class="btn" href="#order">注文する</a></span></div>
+        <div class="card pic"><span class="img">画像</span><span><a href="#bento"><b>油淋鶏弁当</b></a><br><span class="tag">中華</span> 残り 0個<br>720円（税抜）<span class="box">売り切れ（押せない）</span></span></div>
+        <div class="card pic"><span class="img">画像</span><span><a href="#bento"><b>蒸し鶏と雑穀米弁当</b></a><br><span class="tag">ヘルシー</span> 残り 20個<br>690円（税抜）<a class="btn" href="#order">注文する</a></span></div>
+      </div>
+    </div>
+    <p class="note">未ログインでトップ（/）を開くとこの画面、ログイン中ならマイページを出す。弁当名を押すと詳細へ、「注文する」で直接注文へ。提供日は当日〜14日先を横に送って選ぶ。ログインしていなくても見られ、その場合、メニューは献立・ログイン・利用者登録になる（1と2の画面と同じ）。</p>
+  </section>
+
+  <section id="bento">
+    <h3>4. 弁当の詳細</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#mypage">マイページ</a><a href="#menus" aria-current="page">献立</a><a href="#subs">定期注文</a></nav></details><b>弁当の詳細</b><span><a href="#login">ログアウト</a></span></div>
+      <div class="main">
+        <div class="img big">画像</div>
+        <h4>鮭の塩焼き弁当 <span class="tag">和食</span></h4>
+        <p>説明の文章が入る。</p>
+        <dl><div><dt>価格</dt><dd>680円（税抜）</dd></div><div><dt>提供日</dt><dd>1月5日（火）</dd></div><div><dt>残数</dt><dd>12個</dd></div></dl>
+        <a class="btn" href="#order">注文する</a>
+        <h4>評価　平均 4.5（2件）</h4>
+        <div class="card">★★★★★<p>コメントが入る。</p></div>
+        <div class="card">★★★★☆<p>コメントが入る。</p></div>
+        <p><a href="#menus">献立一覧へ戻る</a></p>
+      </div>
+    </div>
+    <p class="note">一覧で選んだ提供日を引き継ぐ。残数0か締切後なら「注文する」は押せない。ログインしていなければ<a href="#login">ログイン</a>へ。</p>
+  </section>
+
+  <section id="order">
+    <h3>5. 注文</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#mypage">マイページ</a><a href="#menus" aria-current="page">献立</a><a href="#subs">定期注文</a></nav></details><b>注文</b><span><a href="#login">ログアウト</a></span></div>
+      <div class="main">
+        <dl><div><dt>提供日</dt><dd>1月5日（火）</dd></div><div><dt>弁当</dt><dd>鮭の塩焼き弁当</dd></div><div><dt>価格</dt><dd>680円（税抜）</dd></div></dl>
+        <div class="field"><b>個数</b> <span class="tag">必須</span><div class="box"><span>1個</span><span>▼</span></div></div>
+        <div class="field"><b>配達エリア</b> <span class="tag">必須</span><div class="box"><span>選択してください</span><span>▼</span></div></div>
+        <div class="field"><b>配達先住所</b> <span class="tag">必須</span><div class="box"></div></div>
+        <dl><div><dt>小計</dt><dd>680円</dd></div><div><dt>消費税</dt><dd>54円</dd></div><div><dt>合計</dt><dd><b>734円</b></dd></div></dl>
+        <p class="hint">お支払いは月末締めの請求書払い</p>
+        <div class="pair"><a class="btn sub" href="#menus">戻る</a><a class="btn" href="#mypage">注文する</a></div>
+      </div>
+    </div>
+    <p class="note">提供日と弁当は表示だけ。変えるときは戻って選び直す。注文したらマイページへ。</p>
+  </section>
+
+  <section id="mypage">
+    <h3>6. マイページ</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#mypage" aria-current="page">マイページ</a><a href="#menus">献立</a><a href="#subs">定期注文</a></nav></details><b>マイページ</b><span><a href="#login">ログアウト</a></span></div>
+      <div class="main">
+        <div class="pair"><a class="btn" href="#menus">注文する</a><a class="btn sub" href="#subs">定期注文</a></div>
+        <h4>注文履歴</h4>
+        <a class="card" href="#order-show"><b>1月5日（火）</b> <span class="tag">注文済</span><br>鮭の塩焼き弁当　1個<br>734円（税込）</a>
+        <a class="card" href="#order-show"><b>1月4日（月）</b> <span class="tag">注文済</span> <span class="tag">定期注文</span><br>蒸し鶏と雑穀米弁当　2個<br>1,382円（税込）</a>
+        <a class="card" href="#order-show"><b>12月28日（月）</b> <span class="tag">受取済</span><br>ハンバーグ弁当　1個<br>810円（税込）</a>
+      </div>
+    </div>
+    <p class="note">ログイン後の入口。「注文する」は献立一覧へ、「定期注文」は定期注文の一覧へ、注文のカードは注文の詳細へ。</p>
+  </section>
+
+  <section id="order-show">
+    <h3>7. 注文の詳細</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#mypage" aria-current="page">マイページ</a><a href="#menus">献立</a><a href="#subs">定期注文</a></nav></details><b>注文の詳細</b><span><a href="#login">ログアウト</a></span></div>
+      <div class="main">
+        <dl><div><dt>ステータス</dt><dd>注文済</dd></div><div><dt>提供日</dt><dd>1月5日（火）</dd></div><div><dt>弁当</dt><dd><a href="#bento">鮭の塩焼き弁当</a></dd></div><div><dt>個数</dt><dd>1個</dd></div><div><dt>単価</dt><dd>680円（税抜）</dd></div><div><dt>割引</dt><dd>定期注文なら 1個50円引き</dd></div><div><dt>合計</dt><dd>734円（税込）</dd></div><div><dt>配達エリア</dt><dd>渋谷区神南</dd></div><div><dt>配達先住所</dt><dd>1-2-3 ○○ビル 4階</dd></div></dl>
+        <div class="when"><p class="cond">締切前の「注文済」のとき</p>        <div class="field"><b>個数</b><div class="box"><span>1個</span><span>▼</span></div></div>
+<a class="btn" href="#order-show">個数を変更する</a><div style="height:12px"></div><a class="btn sub" href="#mypage">注文をキャンセルする</a></div>
+        <div class="when"><p class="cond">「受取済」で、まだ評価していないとき</p>        <div class="field"><b>評価</b> <span class="tag">必須</span><div class="opts"><span>○ 1</span><span>○ 2</span><span>○ 3</span><span>○ 4</span><span>○ 5</span></div></div>
+        <div class="field"><b>コメント</b><div class="box tall"></div></div>
+<a class="btn" href="#order-show">評価を投稿する</a></div>
+        <p><a href="#mypage">マイページへ戻る</a></p>
+      </div>
+    </div>
+    <p class="note">点線の枠は、条件に合うときだけ出る。同時には出ない。評価したあとは、投稿した内容を同じ場所に出す。</p>
+  </section>
+
+  <section id="subs">
+    <h3>8. 定期注文の一覧</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#mypage">マイページ</a><a href="#menus">献立</a><a href="#subs" aria-current="page">定期注文</a></nav></details><b>定期注文の一覧</b><span><a href="#login">ログアウト</a></span></div>
+      <div class="main">
+        <p class="hint">曜日ごとに1件まで設定できる</p>
+        <div class="card"><b>月曜</b> <span class="tag">有効</span><p>ヘルシー　2個</p><p>渋谷区神南 1-2-3 ○○ビル 4階</p><p><a href="#sub-form">編集する</a></p></div>
+        <div class="card"><b>火曜</b><p>設定なし</p><p><a href="#sub-form">登録する</a></p></div>
+        <div class="card"><b>水曜</b> <span class="tag">無効</span><p>和食　1個</p><p>渋谷区神南 1-2-3 ○○ビル 4階</p><p><a href="#sub-form">編集する</a></p></div>
+        <div class="card"><b>木曜</b><p>設定なし</p><p><a href="#sub-form">登録する</a></p></div>
+        <div class="card"><b>金曜</b><p>設定なし</p><p><a href="#sub-form">登録する</a></p></div>
+      </div>
+    </div>
+    <p class="note">月〜金を必ず5枚並べ、設定のない曜日から登録する。</p>
+  </section>
+
+  <section id="sub-form">
+    <h3>9. 定期注文の登録・編集</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#mypage">マイページ</a><a href="#menus">献立</a><a href="#subs" aria-current="page">定期注文</a></nav></details><b>定期注文の登録</b><span><a href="#login">ログアウト</a></span></div>
+      <div class="main">
+        <div class="field"><b>曜日</b> <span class="tag">必須</span><div class="opts"><span>○ 月</span><span>○ 火</span><span>○ 水</span><span>○ 木</span><span>○ 金</span></div></div>
+        <div class="field"><b>弁当タイプ</b> <span class="tag">必須</span><div class="opts"><span>○ 和食</span><span>○ 洋食</span><span>○ 中華</span><span>○ ヘルシー</span></div></div>
+        <div class="field"><b>個数</b> <span class="tag">必須</span><div class="box"><span>1個</span><span>▼</span></div></div>
+        <div class="field"><b>配達エリア</b> <span class="tag">必須</span><div class="box"><span>選択してください</span><span>▼</span></div></div>
+        <div class="field"><b>配達先住所</b> <span class="tag">必須</span><div class="box"></div></div>
+        <div class="field">☑ 有効にする（オフにすると注文が作られない）</div>
+        <div class="pair"><a class="btn sub" href="#subs">キャンセル</a><a class="btn" href="#subs">登録する</a></div>
+      </div>
+    </div>
+    <p class="note">編集も同じ形で、見出しは「定期注文の編集」、ボタンは「更新する」になる。削除はない。</p>
+  </section>
+</div>
+
+<h2>管理者の画面</h2>
+<div class="screens">
+  <section id="a-generate">
+    <h3>10. 定期注文の生成</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#a-bentos">弁当</a><a href="#a-areas">配達エリア</a><a href="#a-menus">献立</a><a href="#a-orders">注文</a><a href="#a-delivery">製造・配達リスト</a><a href="#a-generate" aria-current="page">定期注文の生成</a><a href="#a-users">利用者</a></nav></details><b>定期注文の生成</b><span><i class="tag">管理者</i><a href="#a-login">ログアウト</a></span></div>
+      <div class="main">
+        <div class="field"><b>対象日</b> <span class="tag">必須</span><div class="box"><span>1月4日（月）</span><span>▼</span></div></div>
+        <p class="hint">当日（10:00 まで）〜14日先</p>
+        <a class="btn" href="#a-generate">生成する</a>
+        <div class="when"><p class="cond">生成したあと</p><p>1月4日（月）の結果</p><ul class="rows"><li><span>生成した件数</span><b>8件</b></li><li><span>スキップ</span><b>3件</b></li></ul><h4>スキップした設定</h4><div class="card"><b>山田 太郎</b><p>配達エリアが無効</p></div><div class="card"><b>佐藤 花子</b><p>合計が3個を超える</p></div><div class="card"><b>鈴木 一郎</b><p>すでに生成済み</p></div></div>
+      </div>
+    </div>
+    <p class="note">結果は同じ画面の下に出す。</p>
+  </section>
+
+  <section id="a-orders">
+    <h3>11. 注文一覧</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#a-bentos">弁当</a><a href="#a-areas">配達エリア</a><a href="#a-menus">献立</a><a href="#a-orders" aria-current="page">注文</a><a href="#a-delivery">製造・配達リスト</a><a href="#a-generate">定期注文の生成</a><a href="#a-users">利用者</a></nav></details><b>注文一覧</b><span><i class="tag">管理者</i><a href="#a-login">ログアウト</a></span></div>
+      <div class="main">
+        <div class="field"><b>利用者の氏名</b><div class="box"></div></div>
+        <div class="field"><b>提供日</b><div class="box"><span>すべて</span><span>▼</span></div></div>
+        <a class="btn sub" href="#a-orders">絞り込む</a>
+        <a class="card" href="#a-order"><b>1月5日（火）</b> <span class="tag">注文済</span><br>山田 太郎<br>鮭の塩焼き弁当　1個</a>
+        <a class="card" href="#a-order"><b>1月4日（月）</b> <span class="tag">注文済</span> <span class="tag">定期注文</span><br>山田 太郎<br>蒸し鶏と雑穀米弁当　2個</a>
+        <a class="card" href="#a-order"><b>12月28日（月）</b> <span class="tag">キャンセル済</span><br>佐藤 花子<br>ハンバーグ弁当　1個</a>
+      </div>
+    </div>
+    <p class="note">氏名は一部だけでも探せる。電話で問い合わせを受けたときに、その人の注文を探すため。</p>
+  </section>
+
+  <section id="a-order">
+    <h3>12. 注文の詳細</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#a-bentos">弁当</a><a href="#a-areas">配達エリア</a><a href="#a-menus">献立</a><a href="#a-orders" aria-current="page">注文</a><a href="#a-delivery">製造・配達リスト</a><a href="#a-generate">定期注文の生成</a><a href="#a-users">利用者</a></nav></details><b>注文の詳細</b><span><i class="tag">管理者</i><a href="#a-login">ログアウト</a></span></div>
+      <div class="main">
+        <dl><div><dt>提供日</dt><dd>1月5日（火）</dd></div><div><dt>利用者</dt><dd><a href="#a-user">山田 太郎</a></dd></div><div><dt>電話番号</dt><dd>090-0000-0000</dd></div><div><dt>弁当</dt><dd>鮭の塩焼き弁当</dd></div><div><dt>個数</dt><dd>1個</dd></div><div><dt>単価</dt><dd>680円（税抜）</dd></div><div><dt>割引</dt><dd>0円</dd></div><div><dt>合計</dt><dd>734円（税込）</dd></div><div><dt>配達エリア</dt><dd>渋谷区神南</dd></div><div><dt>配達先住所</dt><dd>1-2-3 ○○ビル 4階</dd></div></dl>
+        <div class="field"><b>ステータス</b><div class="opts"><span>○ 注文済</span><span>○ 受取済</span><span>○ キャンセル済</span></div></div>
+        <a class="btn" href="#a-order">ステータスを変更する</a>
+        <p><a href="#a-orders">注文一覧へ戻る</a></p>
+      </div>
+    </div>
+    <p class="note">内容は見るだけ。変えられるのはステータスだけ。</p>
+  </section>
+
+  <section id="a-delivery">
+    <h3>13. 製造・配達リスト</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#a-bentos">弁当</a><a href="#a-areas">配達エリア</a><a href="#a-menus">献立</a><a href="#a-orders">注文</a><a href="#a-delivery" aria-current="page">製造・配達リスト</a><a href="#a-generate">定期注文の生成</a><a href="#a-users">利用者</a></nav></details><b>製造・配達リスト</b><span><i class="tag">管理者</i><a href="#a-login">ログアウト</a></span></div>
+      <div class="main">
+        <div class="field"><b>日付</b><div class="box"><span>1月5日（火）</span><span>▼</span></div></div>
+        <a class="btn sub" href="#a-delivery">表示する</a>
+        <h4>製造用：弁当ごとの合計</h4>
+        <ul class="rows"><li><span>鮭の塩焼き弁当</span><b>18個</b></li><li><span>ハンバーグ弁当</span><b>27個</b></li><li><span>油淋鶏弁当</span><b>20個</b></li><li><span>蒸し鶏と雑穀米弁当</span><b>9個</b></li></ul>
+        <h4>配達用：注文ごと</h4>
+        <div class="card"><b>渋谷区神南</b><p>1-2-3 ○○ビル 4階</p><p>電話 090-0000-0000</p><p>鮭の塩焼き弁当　<b>1個</b></p></div>
+        <div class="card"><b>渋谷区宇田川町</b><p>4-5-6</p><p>電話 090-0000-0000</p><p>ハンバーグ弁当　<b>3個</b></p></div>
+      </div>
+    </div>
+    <p class="note">キャンセル済みの注文は出さない。</p>
+  </section>
+
+  <section id="a-users">
+    <h3>14. 利用者一覧</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#a-bentos">弁当</a><a href="#a-areas">配達エリア</a><a href="#a-menus">献立</a><a href="#a-orders">注文</a><a href="#a-delivery">製造・配達リスト</a><a href="#a-generate">定期注文の生成</a><a href="#a-users" aria-current="page">利用者</a></nav></details><b>利用者一覧</b><span><i class="tag">管理者</i><a href="#a-login">ログアウト</a></span></div>
+      <div class="main">
+        <a class="card" href="#a-user"><b>山田 太郎</b><br>taro@example.com<br>090-0000-0000</a>
+        <a class="card" href="#a-user"><b>佐藤 花子</b><br>hanako@example.com<br>090-0000-0000</a>
+        <a class="card" href="#a-user"><b>鈴木 一郎</b><br>ichiro@example.com<br>090-0000-0000</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="a-user">
+    <h3>15. 利用者の詳細</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#a-bentos">弁当</a><a href="#a-areas">配達エリア</a><a href="#a-menus">献立</a><a href="#a-orders">注文</a><a href="#a-delivery">製造・配達リスト</a><a href="#a-generate">定期注文の生成</a><a href="#a-users" aria-current="page">利用者</a></nav></details><b>利用者の詳細</b><span><i class="tag">管理者</i><a href="#a-login">ログアウト</a></span></div>
+      <div class="main">
+        <dl><div><dt>氏名</dt><dd>山田 太郎</dd></div><div><dt>メール</dt><dd>taro@example.com</dd></div><div><dt>電話番号</dt><dd>090-0000-0000</dd></div></dl>
+        <h4>月別の請求金額</h4>
+        <div class="field"><b>対象の月</b><div class="box"><span>2027年1月</span><span>▼</span></div></div>
+        <a class="btn sub" href="#a-user">表示する</a>
+        <p class="total">2,116円（税込）</p>
+        <p class="hint">提供日がこの月の注文の合計。キャンセル済みを除く</p>
+        <p><a href="#a-users">利用者一覧へ戻る</a></p>
+      </div>
+    </div>
+    <p class="note">利用者の情報は見るだけ。</p>
+  </section>
+</div>
+
+<h2>管理者の画面（実装済みか、前にワイヤーフレームを描いたもの）</h2>
+<div class="screens">
+  <section id="a-login">
+    <h3>16. 管理者ログイン</h3>
+    <div class="phone">
+      <div class="head"><b>管理者ログイン</b><span></span></div>
+      <div class="main">
+        <div class="field"><b>メールアドレス</b><div class="box"></div></div>
+        <div class="field"><b>パスワード</b><div class="box"></div></div>
+        <a class="btn" href="#a-bentos">ログインする</a>
+      </div>
+    </div>
+    <p class="note">【実装済み】ログイン前なので、メニューとログアウトはない。</p>
+  </section>
+
+  <section id="a-bentos">
+    <h3>17. 弁当一覧</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#a-bentos" aria-current="page">弁当</a><a href="#a-areas">配達エリア</a><a href="#a-menus">献立</a><a href="#a-orders">注文</a><a href="#a-delivery">製造・配達リスト</a><a href="#a-generate">定期注文の生成</a><a href="#a-users">利用者</a></nav></details><b>弁当一覧</b><span><i class="tag">管理者</i><a href="#a-login">ログアウト</a></span></div>
+      <div class="main">
+        <a class="btn" href="#a-bento-form">＋ 弁当を登録する</a>
+        <div style="height:12px"></div>
+        <div class="chips wrap"><span>すべて</span><span>和食</span><span>洋食</span><span>中華</span><span>ヘルシー</span></div>
+        <a class="card pic" href="#a-bento"><span class="img">画像</span><span><b>鮭の塩焼き弁当</b><br><span class="tag">和食</span> <span class="tag">販売中</span><br>680円（税抜）<br>表示順 1</span></a>
+        <a class="card pic" href="#a-bento"><span class="img">画像</span><span><b>ハンバーグ弁当</b><br><span class="tag">洋食</span> <span class="tag">販売中</span><br>750円（税抜）<br>表示順 2</span></a>
+        <a class="card pic off" href="#a-bento"><span class="img">画像</span><span><b>酢豚弁当</b><br><span class="tag">中華</span> <span class="tag">非販売</span><br>700円（税抜）<br>表示順 5</span></a>
+      </div>
+    </div>
+    <p class="note">【実装済み】タイプの絞り込みと、カードから詳細へ移る動きは予定。詳しい絵は<a href="bento/index.html">別のワイヤーフレーム</a>。</p>
+  </section>
+
+  <section id="a-bento">
+    <h3>18. 弁当の詳細</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#a-bentos" aria-current="page">弁当</a><a href="#a-areas">配達エリア</a><a href="#a-menus">献立</a><a href="#a-orders">注文</a><a href="#a-delivery">製造・配達リスト</a><a href="#a-generate">定期注文の生成</a><a href="#a-users">利用者</a></nav></details><b>弁当の詳細</b><span><i class="tag">管理者</i><a href="#a-login">ログアウト</a></span></div>
+      <div class="main">
+        <div class="img big">画像</div>
+        <h4>鮭の塩焼き弁当</h4>
+        <dl><div><dt>弁当タイプ</dt><dd>和食</dd></div><div><dt>価格</dt><dd>680円（税抜）</dd></div><div><dt>販売状態</dt><dd>販売中</dd></div><div><dt>表示順</dt><dd>1</dd></div><div><dt>説明</dt><dd>説明の文章が入る。</dd></div></dl>
+        <a class="btn sub" href="#a-bento">非販売にする</a><div style="height:16px"></div>
+        <div class="pair"><a class="btn" href="#a-bento-form">編集する</a><a class="btn sub" href="#a-bentos">削除する</a></div>
+        <p><a href="#a-bentos">弁当一覧へ戻る</a></p>
+      </div>
+    </div>
+    <p class="note">【予定】注文か献立で使われている弁当は削除できず、理由を出す。詳しい絵は<a href="bento/index.html#admin-show">別のワイヤーフレーム</a>。</p>
+  </section>
+
+  <section id="a-bento-form">
+    <h3>19. 弁当の登録・編集</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#a-bentos" aria-current="page">弁当</a><a href="#a-areas">配達エリア</a><a href="#a-menus">献立</a><a href="#a-orders">注文</a><a href="#a-delivery">製造・配達リスト</a><a href="#a-generate">定期注文の生成</a><a href="#a-users">利用者</a></nav></details><b>弁当の登録</b><span><i class="tag">管理者</i><a href="#a-login">ログアウト</a></span></div>
+      <div class="main">
+        <div class="field"><b>画像（1枚）</b><div class="img big">画像</div></div>
+        <div class="field"><b>弁当名</b> <span class="tag">必須</span><div class="box"></div></div>
+        <div class="field"><b>弁当タイプ</b> <span class="tag">必須</span><div class="opts"><span>○ 和食</span><span>○ 洋食</span><span>○ 中華</span><span>○ ヘルシー</span></div></div>
+        <div class="field"><b>価格（税抜・1個あたり）</b> <span class="tag">必須</span><div class="box"></div></div>
+        <div class="field"><b>説明</b><div class="box tall"></div></div>
+        <div class="field"><b>表示順</b> <span class="tag">必須</span><div class="box"></div></div>
+        <div class="field">☑ 販売する（オフにすると利用者に表示されない）</div>
+        <div class="pair"><a class="btn sub" href="#a-bentos">キャンセル</a><a class="btn" href="#a-bentos">登録する</a></div>
+      </div>
+    </div>
+    <p class="note">【登録は実装済み】画像の選択と編集は予定。詳しい絵は<a href="bento/index.html#admin-form">別のワイヤーフレーム</a>。</p>
+  </section>
+
+  <section id="a-areas">
+    <h3>20. 配達エリア一覧</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#a-bentos">弁当</a><a href="#a-areas" aria-current="page">配達エリア</a><a href="#a-menus">献立</a><a href="#a-orders">注文</a><a href="#a-delivery">製造・配達リスト</a><a href="#a-generate">定期注文の生成</a><a href="#a-users">利用者</a></nav></details><b>配達エリア一覧</b><span><i class="tag">管理者</i><a href="#a-login">ログアウト</a></span></div>
+      <div class="main">
+        <a class="btn" href="#a-area-form">＋ 配達エリアを登録する</a>
+        <div class="card"><b>渋谷区神南</b><br>〒150-0041<br><span class="tag">有効</span><p class="links"><a href="#a-area-form">編集する</a><a href="#a-areas">無効にする</a><a href="#a-areas">削除する</a></p></div>
+        <div class="card"><b>渋谷区宇田川町</b><br>〒150-0042<br><span class="tag">有効</span><p class="links"><a href="#a-area-form">編集する</a><a href="#a-areas">無効にする</a><a href="#a-areas">削除する</a></p></div>
+        <div class="card off"><b>港区南青山</b><br>〒107-0062<br><span class="tag">無効</span><p class="links"><a href="#a-area-form">編集する</a><a href="#a-areas">有効にする</a><a href="#a-areas">削除する</a></p></div>
+      </div>
+    </div>
+    <p class="note">【実装済み】カードの中の3つの操作は予定。詳しい絵は<a href="../specs/delivery-area/wireframe.html#areas">別のワイヤーフレーム</a>。</p>
+  </section>
+
+  <section id="a-area-form">
+    <h3>21. 配達エリアの登録・編集</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#a-bentos">弁当</a><a href="#a-areas" aria-current="page">配達エリア</a><a href="#a-menus">献立</a><a href="#a-orders">注文</a><a href="#a-delivery">製造・配達リスト</a><a href="#a-generate">定期注文の生成</a><a href="#a-users">利用者</a></nav></details><b>配達エリアの登録</b><span><i class="tag">管理者</i><a href="#a-login">ログアウト</a></span></div>
+      <div class="main">
+        <div class="field"><b>エリア名</b> <span class="tag">必須</span><div class="box"></div></div>
+        <div class="field"><b>郵便番号</b> <span class="tag">必須</span><div class="box"></div></div>
+        <div class="field">☑ 有効にする（オフにすると利用者の選択肢に出ない）</div>
+        <div class="pair"><a class="btn sub" href="#a-areas">キャンセル</a><a class="btn" href="#a-areas">登録する</a></div>
+      </div>
+    </div>
+    <p class="note">【登録は実装済み】編集は予定。詳しい絵は<a href="../specs/delivery-area/wireframe.html#new">別のワイヤーフレーム</a>。</p>
+  </section>
+
+  <section id="a-menus">
+    <h3>22. 日別献立一覧</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#a-bentos">弁当</a><a href="#a-areas">配達エリア</a><a href="#a-menus" aria-current="page">献立</a><a href="#a-orders">注文</a><a href="#a-delivery">製造・配達リスト</a><a href="#a-generate">定期注文の生成</a><a href="#a-users">利用者</a></nav></details><b>日別献立一覧</b><span><i class="tag">管理者</i><a href="#a-login">ログアウト</a></span></div>
+      <div class="main">
+        <div class="pair"><a class="btn sub" href="#a-menus">今月（12月）</a><a class="btn" href="#a-menus">翌月（1月）</a></div>
+        <p>確認が必要な日：<b>1日</b></p>
+        <div class="cal"><b>日</b><b>月</b><b>火</b><b>水</b><b>木</b><b>金</b><b>土</b><span></span><span></span><span></span><span></span><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span class="ng">9<br>未登録</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span></div>
+        <h4>1月9日（土）</h4>
+        <ul class="rows"><li><span><span class="tag">和食</span> 鮭の塩焼き弁当<br>上限 30</span><a href="#a-menu-edit">変更する</a></li><li><span><span class="tag">洋食</span> 未登録</span><a href="#a-menu-new">登録する</a></li><li><span><span class="tag">中華</span> 油淋鶏弁当<br>上限 20</span><a href="#a-menu-edit">変更する</a></li><li><span><span class="tag">ヘルシー</span> 蒸し鶏と雑穀米弁当<br>上限 20</span><a href="#a-menu-edit">変更する</a></li></ul>
+      </div>
+    </div>
+    <p class="note">【実装済み】「変更する」は予定。詳しい絵は<a href="../specs/menu/wireframe.html">別のワイヤーフレーム</a>。</p>
+  </section>
+
+  <section id="a-menu-new">
+    <h3>23. 日別献立の登録</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#a-bentos">弁当</a><a href="#a-areas">配達エリア</a><a href="#a-menus" aria-current="page">献立</a><a href="#a-orders">注文</a><a href="#a-delivery">製造・配達リスト</a><a href="#a-generate">定期注文の生成</a><a href="#a-users">利用者</a></nav></details><b>日別献立の登録</b><span><i class="tag">管理者</i><a href="#a-login">ログアウト</a></span></div>
+      <div class="main">
+        <dl><div><dt>提供日</dt><dd>2027年1月9日（土）</dd></div><div><dt>タイプ</dt><dd>洋食</dd></div></dl>
+        <div class="field"><b>弁当</b> <span class="tag">必須</span><div class="box"><span>選択してください</span><span>▼</span></div></div>
+        <div class="field"><b>提供数上限</b> <span class="tag">必須</span><div class="box"></div></div>
+        <div class="pair"><a class="btn sub" href="#a-menus">キャンセル</a><a class="btn" href="#a-menus">登録する</a></div>
+      </div>
+    </div>
+    <p class="note">【実装済み】詳しい絵は<a href="../specs/menu/wireframe.html#new">別のワイヤーフレーム</a>。</p>
+  </section>
+
+  <section id="a-menu-edit">
+    <h3>24. 日別献立の変更</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#a-bentos">弁当</a><a href="#a-areas">配達エリア</a><a href="#a-menus" aria-current="page">献立</a><a href="#a-orders">注文</a><a href="#a-delivery">製造・配達リスト</a><a href="#a-generate">定期注文の生成</a><a href="#a-users">利用者</a></nav></details><b>日別献立の変更</b><span><i class="tag">管理者</i><a href="#a-login">ログアウト</a></span></div>
+      <div class="main">
+        <dl><div><dt>提供日</dt><dd>2027年1月9日（土）</dd></div><div><dt>タイプ</dt><dd>和食</dd></div></dl>
+        <div class="field"><b>弁当</b> <span class="tag">必須</span><div class="box"><span>鮭の塩焼き弁当</span><span>▼</span></div></div>
+        <div class="field"><b>提供数上限</b> <span class="tag">必須</span><div class="box"></div></div>
+        <div class="pair"><a class="btn sub" href="#a-menus">キャンセル</a><a class="btn" href="#a-menus">更新する</a></div>
+        <div style="height:24px"></div><a class="btn sub" href="#a-menus">この献立を削除する</a>
+      </div>
+    </div>
+    <p class="note">【予定】注文があるときは、弁当の変更と削除はできない。詳しい絵は<a href="../specs/menu/wireframe.html#m3-edit">別のワイヤーフレーム</a>。</p>
+  </section>
+</div>
+</body>
+</html>
