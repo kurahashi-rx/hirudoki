@@ -12,6 +12,7 @@ disable-model-invocation: true
 ## 読むもの
 
 - 同じフォルダの `spec.md` と `design.md`。どちらかが無いときは、始めずに知らせる
+- `docs/specs/common.md`（共通の決まり）。「テスト」の列に従い、この機能で要るケースを足す
 - `docs/specs/_template/tests.md`（書式）、`docs/plan.md` の4章の手順3、CLAUDE.md の「テストの書き方」
 - 似た機能のスペック（`spec/`）。粒度をそろえるため
 

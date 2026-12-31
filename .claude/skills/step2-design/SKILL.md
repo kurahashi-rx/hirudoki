@@ -11,7 +11,8 @@ disable-model-invocation: true
 
 ## 読むもの
 
-- 同じフォルダの `spec.md`。無いとき、または今回の範囲の「決めてほしいこと」が残っているときは、始めずに知らせる
+- 同じフォルダの `spec.md`。無いとき、または今回の範囲がコミットされていない（手順1の OK が出ていない）ときは、始めずに知らせる
+- `docs/specs/common.md`（共通の決まり）
 - `docs/requirements/` の課題文の4章（データベース設計）。手元になければ、始めずに知らせる
 - `docs/er.md`（テーブルの列と制約）
 - `docs/specs/_template/design.md`（書式）、`docs/plan.md` の4章の手順2、`docs/architecture.md`、ADR
@@ -40,7 +41,7 @@ disable-model-invocation: true
 
 書き方と範囲：
 
-- 仕様に書いてあることは写さず、ルールの番号で指す
+- 仕様と `common.md` に書いてあることは写さず、番号（R1、C1）で指す
 - `tests.md` とコードには手を付けない
 
 ## 止まる
