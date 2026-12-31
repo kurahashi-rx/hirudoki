@@ -32,6 +32,13 @@ RSpec.describe "注文履歴", :aggregate_failures, type: :system do
     expect(page).to have_css("main li", text: "定期注文")
   end
 
+  it "注文の画面では、メニューの「献立」だけを今いる場所にする（R15）" do
+    visit new_order_path(daily_menu_id: daily_menu.id)
+    find("summary[aria-label=メニュー]").click
+
+    expect(page).to have_css("header nav a[aria-current]", count: 1).and have_css("a[aria-current]", text: "献立")
+  end
+
   describe "注文の詳細" do
     def detail_rows
       all("main dl > div").map { |row| row.all("dt, dd").map(&:text) }
@@ -66,7 +73,7 @@ RSpec.describe "注文履歴", :aggregate_failures, type: :system do
     it "「マイページへ戻る」で戻れて、メニューは「マイページ」を今いる場所にする（R6・R15）" do
       visit order_path(create_order)
       find("summary[aria-label=メニュー]").click
-      expect(page).to have_css("header nav a[aria-current]", exact_text: "マイページ", count: 1)
+      expect(page).to have_css("header nav a[aria-current]", count: 1).and have_css("a[aria-current]", text: "マイページ")
 
       click_link "マイページへ戻る"
 

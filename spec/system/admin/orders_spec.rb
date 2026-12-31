@@ -6,6 +6,10 @@ RSpec.describe "管理者の注文一覧", :aggregate_failures, type: :system do
     sign_in_as_admin(create(:admin))
   end
 
+  def open_menu
+    find("summary[aria-label=メニュー]").click
+  end
+
   let(:user) { create(:user, name: "山田太郎") }
   let(:area) { create(:delivery_area) }
 
@@ -26,12 +30,18 @@ RSpec.describe "管理者の注文一覧", :aggregate_failures, type: :system do
     expect(page).to have_css("main li", text: "定期注文")
   end
 
-  it "管理メニューの「注文」で一覧へ移り、今いる場所にする（R15）" do
+  it "管理メニューの「注文」で一覧へ移る（R15）" do
     visit admin_bentos_path
-    find("summary[aria-label=メニュー]").click
-    expect(page).to have_css("header nav a:last-child", exact_text: "注文")
+    open_menu
+    expect(all("header nav a").map(&:text)).to eq([ "弁当", "配達エリア", "献立", "注文" ])
     click_link "注文"
-
     expect(page).to have_css("header h1", text: "注文一覧").and have_current_path(admin_orders_path)
+  end
+
+  it "一覧では、管理メニューの「注文」だけを今いる場所にする（R15）" do
+    visit admin_orders_path
+    open_menu
+
+    expect(page).to have_css("header nav a[aria-current]", count: 1).and have_css("a[aria-current=page]", text: "注文")
   end
 end

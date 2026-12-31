@@ -54,11 +54,13 @@ RSpec.describe "注文の詳細", :aggregate_failures, type: :request do
     end
 
     it "弁当の価格を変えても、控えた単価と合計を出す（R8）" do
+      # 画面で計算し直していないことを確かめるため、計算では出ない合計にする
+      order.update!(total_price: 700)
       order.daily_menu.bento.update!(price: 999)
 
       get order_path(order)
 
-      expect(details).to include("単価" => "680円（税抜）", "合計" => "734円（税込）")
+      expect(details).to include("単価" => "680円（税抜）", "合計" => "700円（税込）")
     end
 
     it "割引単価が0円なら、割引の行を出さない（R9）" do

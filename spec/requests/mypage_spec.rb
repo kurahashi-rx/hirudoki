@@ -53,6 +53,17 @@ RSpec.describe "マイページ", :aggregate_failures, type: :request do
       expect(cards).to contain_exactly(include("1個"))
     end
 
+    it "提供日の新しい順に出す（R3）" do
+      # 作った順（古い順も新しい順も）と取り違えないように、まぜた順で作る
+      [ 6, 8, 7 ].each do |day|
+        create(:order, user: user, daily_menu: create(:daily_menu, served_on: Date.new(2027, 1, day)))
+      end
+
+      get mypage_path
+
+      expect(cards).to match([ include("1月8日"), include("1月7日"), include("1月6日") ])
+    end
+
     it "キャンセル済も出す（R2）" do
       create(:order, user: user, status: "canceled")
 

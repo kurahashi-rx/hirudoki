@@ -36,12 +36,14 @@ RSpec.describe "管理者の注文一覧", :aggregate_failures, type: :request d
     end
 
     it "全利用者の注文を、キャンセル済も含めて提供日の新しい順に出す（R10）" do
+      # 作った順（古い順も新しい順も）と取り違えないように、まぜた順で作る
       create_order_of("佐藤花子", served_on: Date.new(2027, 1, 6), status: "canceled")
-      create_order_of("山田太郎", served_on: Date.new(2027, 1, 7))
+      create_order_of("山田太郎", served_on: Date.new(2027, 1, 8))
+      create_order_of("鈴木一郎", served_on: Date.new(2027, 1, 7))
 
       get admin_orders_path
 
-      expect(cards).to match([ include("山田太郎"), include("佐藤花子", "キャンセル済") ])
+      expect(cards).to match([ include("山田太郎"), include("鈴木一郎"), include("佐藤花子", "キャンセル済") ])
     end
 
     it "注文がなければ、そのことを出す（R12）" do
