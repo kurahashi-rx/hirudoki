@@ -81,6 +81,7 @@ ja:
       label: メニュー
       mypage: マイページ
       login: ログイン
+      signup: 利用者登録
 
   layouts:
     application:
@@ -97,12 +98,23 @@ ja:
     new:
       title: ログイン
       submit: ログインする
+      first_time: はじめての方は
+      signup: 利用者登録
     create:
       success: ログインしました
       failure: メールアドレスまたはパスワードが違います
       too_many_attempts: しばらくしてからもう一度お試しください
     destroy:
       success: ログアウトしました
+
+  users:
+    new:
+      title: 利用者登録
+      submit: 登録する
+      registered: 登録済みの方は
+      login: ログイン
+    create:
+      success: 利用者登録しました
 
   mypage:
     show:

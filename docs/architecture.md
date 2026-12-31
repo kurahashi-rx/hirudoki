@@ -2,7 +2,7 @@
 
 最終更新：2026-12-30（日別献立の登録の画面）
 
-「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、利用者のログイン（`/login`）と仮のマイページ（`/mypage`）、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）、日別献立一覧（`/admin/daily_menus`）と登録フォーム（`/admin/daily_menus/new`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面とモデルがあるのは `admins`・`bentos`・`delivery_areas`・`daily_menus` と `users`。`/admin` 配下は管理者の、マイページは利用者のログインが必要。
+「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、利用者登録（`/signup`）、利用者のログイン（`/login`）と仮のマイページ（`/mypage`）、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）、日別献立一覧（`/admin/daily_menus`）と登録フォーム（`/admin/daily_menus/new`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面とモデルがあるのは `admins`・`bentos`・`delivery_areas`・`daily_menus` と `users`。`/admin` 配下は管理者の、マイページは利用者のログインが必要。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、機能ごとの仕様は `docs/specs/` に書く。
 構成を変えたら、この資料も同じコミットで直す。
 

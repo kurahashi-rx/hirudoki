@@ -1,0 +1,25 @@
+<% content_for :title, t(".title") %>
+<% input_class = "min-h-11 w-full rounded-lg border-2 border-gray-900 px-3" %>
+
+<%# ブラウザの標準の検証は使わず、サーバー側の検証の結果を出す（ADR-0005） %>
+<%= form_with model: @user, url: signup_path, class: "space-y-5", html: { novalidate: true } do |f| %>
+  <%= render "shared/form_errors", record: @user %>
+
+  <% { name: [ :text_field, "name" ], email: [ :email_field, "email" ], phone_number: [ :telephone_field, "tel" ],
+       password: [ :password_field, "new-password" ], password_confirmation: [ :password_field, "new-password" ]
+     }.each do |attribute, (field, autocomplete)| %>
+    <div>
+      <div class="mb-1">
+        <%= f.label attribute, class: "font-bold" %><%= render "shared/required_tag" %>
+      </div>
+      <%= f.public_send field, attribute, autocomplete: autocomplete, class: input_class, aria: field_aria(@user, attribute) %>
+      <%= render "shared/field_errors", record: @user, attribute: attribute %>
+    </div>
+  <% end %>
+
+  <%= render "shared/primary_submit", form: f, text: t(".submit") %>
+<% end %>
+
+<p class="mt-4 text-center">
+  <%= t(".registered") %> <%= link_to t(".login"), login_path, class: "inline-flex min-h-11 items-center underline" %>
+</p>

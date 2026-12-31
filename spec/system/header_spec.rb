@@ -18,11 +18,11 @@ RSpec.describe "利用者の画面の共通ヘッダー", :aggregate_failures, t
       expect(page).to have_no_button("ログアウト")
     end
 
-    it "メニューにはログインだけを載せ、今いる画面に印を付ける" do
+    it "メニューにはログインと利用者登録を載せ、今いる画面に印を付ける" do
       visit login_path
       open_menu
 
-      expect(menu_links).to eq([ "ログイン" ])
+      expect(menu_links).to eq([ "ログイン", "利用者登録" ])
       expect(page).to have_css("header nav a[aria-current='page']", exact_text: "ログイン")
     end
 

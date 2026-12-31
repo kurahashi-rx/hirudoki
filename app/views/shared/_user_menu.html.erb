@@ -2,7 +2,7 @@
 <% links = if current_user
      { "mypage" => [ t(".mypage"), mypage_path ] }
    else
-     { "sessions" => [ t(".login"), login_path ] }
+     { "sessions" => [ t(".login"), login_path ], "users" => [ t(".signup"), signup_path ] }
    end %>
 
 <%= render "shared/header_menu", button: t(".button"), label: t(".label"), links: links %>

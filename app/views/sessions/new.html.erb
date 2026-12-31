@@ -19,3 +19,7 @@
 
   <%= render "shared/primary_submit", form: f, text: t(".submit") %>
 <% end %>
+
+<p class="mt-4 text-center">
+  <%= t(".first_time") %> <%= link_to t(".signup"), signup_path, class: "inline-flex min-h-11 items-center underline" %>
+</p>
