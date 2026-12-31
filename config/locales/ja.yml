@@ -11,6 +11,7 @@ ja:
       bento: 弁当
       daily_menu: 日別献立
       delivery_area: 配達エリア
+      order: 注文
       user: 利用者
     attributes:
       admin:
@@ -39,6 +40,11 @@ ja:
         name: エリア名
         postal_code: 郵便番号
         active: 有効フラグ
+      order:
+        daily_menu: 献立
+        quantity: 個数
+        delivery_area: 配達エリア
+        delivery_address: 配達先住所
       user:
         name: 氏名
         email: メールアドレス
@@ -58,6 +64,19 @@ ja:
           attributes:
             postal_code:
               invalid: は7桁の数字で入力してください
+        order:
+          attributes:
+            base:
+              off_sale: この弁当は販売を終了しました
+              deadline_passed: 締切（10:00）を過ぎました
+              too_far_ahead: 注文できるのは14日先までです
+              sold_out: 売り切れました
+              daily_limit_reached: "%{date}は、もう3個注文しています"
+            quantity:
+              over_remaining: "残りが%{count}個になりました。個数を減らしてください"
+              over_daily_limit: "同じ日に注文できるのは、あと%{count}個です"
+            delivery_area:
+              inactive: は現在配達していません。選び直してください
         user:
           attributes:
             phone_number:

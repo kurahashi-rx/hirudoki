@@ -1,6 +1,8 @@
 class User < ApplicationRecord
   include Account
 
+  has_many :orders
+
   # 郵便番号と同じそろえ方（ADR-0021）に加えて、途中の空白も取り除く
   normalizes :phone_number, with: ->(phone_number) {
     phone_number.tr("０-９", "0-9").gsub(DeliveryArea::HYPHENS, "").gsub(/[[:space:]]/, "")

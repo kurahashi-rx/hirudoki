@@ -1,5 +1,11 @@
 class DailyMenu < ApplicationRecord
+  # 締切は提供日当日のこの時刻。ちょうどは受け付ける
+  DEADLINE_HOUR = 10
+  # 注文できる提供日は、今日からこの日数先まで
+  ORDERABLE_DAYS_AHEAD = 14
+
   belongs_to :bento
+  has_many :orders
 
   validates :served_on, presence: true
   validates :max_quantity, presence: true,
@@ -15,6 +21,25 @@ class DailyMenu < ApplicationRecord
   # 献立を登録できる提供日（今日から翌月末まで）
   def self.registrable_dates
     Date.current..Date.current.next_month.end_of_month
+  end
+
+  # 手動で注文できる提供日
+  def self.orderable_dates
+    Date.current..(Date.current + ORDERABLE_DAYS_AHEAD)
+  end
+
+  def self.deadline_on(date)
+    date.in_time_zone.change(hour: DEADLINE_HOUR)
+  end
+
+  def deadline_passed?
+    Time.current > self.class.deadline_on(served_on)
+  end
+
+  # 手動の注文を受け付けられる残り。定期注文は上限を超えて作るので、0未満は0にする
+  # ordered_quantity: 一覧のようにまとめて数えたときに渡す
+  def remaining(ordered_quantity = orders.not_canceled.sum(:quantity))
+    [ max_quantity - ordered_quantity, 0 ].max
   end
 
   private
