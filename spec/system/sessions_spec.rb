@@ -16,7 +16,7 @@ RSpec.describe "利用者のログイン・ログアウト", :aggregate_failures
 
     expect(page).to have_text("ログインしました")
     expect(page).to have_current_path(mypage_path)
-    expect(page).to have_text("山田太郎")
+    expect(page).to have_button("ログアウト")
   end
 
   it "ログインを求められて来たときは、開こうとした画面へ移る" do

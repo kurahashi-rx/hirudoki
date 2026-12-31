@@ -16,7 +16,7 @@ RSpec.describe "利用者登録", :aggregate_failures, type: :system do
 
     expect(page).to have_text("利用者登録しました")
     expect(page).to have_current_path(mypage_path)
-    expect(page).to have_text("山田太郎")
+    expect(page).to have_button("ログアウト")
   end
 
   describe "入力に誤りがあるとき" do

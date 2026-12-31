@@ -94,6 +94,8 @@ ja:
       cancel: キャンセル
     required_tag:
       required: 必須
+    recurring_tag: 定期注文
+    quantity: "%{count}個"
     admin_menu:
       button: メニュー
       label: 管理メニュー
@@ -185,8 +187,11 @@ ja:
   mypage:
     show:
       title: マイページ
-      name: "%{name}さん"
       order: 注文する
+      history: 注文履歴
+      empty: まだ注文はありません
+    order:
+      total: "%{price}円（税込）"
 
   admin:
     base:
