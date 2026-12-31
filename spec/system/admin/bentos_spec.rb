@@ -267,4 +267,20 @@ RSpec.describe "管理者の弁当一覧", :aggregate_failures, type: :system do
       expect(natural_width(find("li", text: bento.name).find("img"))).to eq(176)
     end
   end
+
+  describe "絞り込み" do
+    before do
+      create(:bento, name: "鮭の弁当")
+      create(:bento, :chinese, name: "酢豚の弁当")
+      visit admin_bentos_path
+    end
+
+    it "チップを押すとそのタイプだけになり、「すべて」で戻る" do
+      click_link "中華"
+      expect(page).to have_css("a[aria-current]", text: "中華").and have_no_text("鮭の弁当")
+
+      click_link "すべて"
+      expect(page).to have_text("鮭の弁当").and have_text("酢豚の弁当")
+    end
+  end
 end

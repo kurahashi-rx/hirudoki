@@ -4,8 +4,21 @@
   <%= render "shared/primary_link", text: t(".new"), path: new_admin_bento_path %>
 </div>
 
+<%# タイプを押しても、見ている位置を保ったまま描き直す（ADR-0026） %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% chip_class = "flex min-h-11 shrink-0 items-center rounded-full border border-gray-900 px-3 text-sm aria-[current]:bg-gray-900 aria-[current]:font-bold aria-[current]:text-white" %>
+
+<div class="mb-4 flex flex-wrap gap-2">
+  <% [ nil, *Bento.bento_types.keys ].each do |type| %>
+    <%= link_to type ? Bento.human_attribute_name("bento_types.#{type}") : t(".all"),
+          admin_bentos_path(bento_type: type), data: { turbo_action: "replace" },
+          aria: { current: ("true" if type == @bento_type) }, class: chip_class %>
+  <% end %>
+</div>
+
 <% if @bentos.empty? %>
-  <p class="py-8 text-center text-gray-600"><%= t(".empty") %></p>
+  <%# 弁当が1件もないのか、選んだタイプがないのかを分けて出す %>
+  <p class="py-8 text-center text-gray-600"><%= t(@bento_type && Bento.exists? ? ".empty_type" : ".empty") %></p>
 <% else %>
   <ul class="space-y-4">
     <%= render partial: "bento", collection: @bentos %>

@@ -2,7 +2,10 @@ class Admin::BentosController < Admin::BaseController
   before_action :set_bento, only: %i[show edit update destroy]
 
   def index
+    # 4タイプ以外の値は「すべて」にする
+    @bento_type = params[:bento_type] if Bento.bento_types.keys.include?(params[:bento_type])
     @bentos = Bento.ordered.with_attached_image
+    @bentos = @bentos.where(bento_type: @bento_type) if @bento_type
   end
 
   def new

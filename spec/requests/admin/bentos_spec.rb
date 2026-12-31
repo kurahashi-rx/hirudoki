@@ -384,4 +384,37 @@ RSpec.describe "管理者の弁当", :aggregate_failures, type: :request do
       expect(response.body).to be_empty
     end
   end
+
+  describe "弁当タイプの絞り込み" do
+    before do
+      sign_in_as_admin(admin)
+      create(:bento, name: "和食の弁当", position: 3)
+      create(:bento, :chinese, name: "中華の弁当その2", position: 2)
+      create(:bento, :chinese, name: "中華の弁当その1", position: 1)
+    end
+
+    def names
+      response.parsed_body.css("li h2").map(&:text)
+    end
+
+    it "選んだタイプだけを、表示順に出す" do
+      get admin_bentos_path(bento_type: "chinese")
+
+      expect(names).to eq(%w[中華の弁当その1 中華の弁当その2])
+    end
+
+    [ nil, "french", [ "chinese" ] ].each do |value|
+      it "#{value.inspect} は「すべて」にする" do
+        get admin_bentos_path(bento_type: value)
+
+        expect(names.size).to eq(3)
+      end
+    end
+
+    it "該当がなければ、そのことを出す" do
+      get admin_bentos_path(bento_type: "healthy")
+
+      expect(response.body).to include("該当する弁当はありません")
+    end
+  end
 end

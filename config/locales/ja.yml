@@ -231,6 +231,8 @@ ja:
       index:
         title: 弁当一覧
         empty: まだ弁当が登録されていません
+        empty_type: 該当する弁当はありません
+        all: すべて
         new: ＋ 弁当を登録する
       new:
         title: 弁当の登録
