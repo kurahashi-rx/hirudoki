@@ -1,6 +1,6 @@
 ---
 name: step2-design
-description: 進め方の手順2。設計（design.md）を書き、画面一覧を直す
+description: 進め方の手順2。設計（design.md）を書き、機能一覧を直す
 argument-hint: "[機能名]"
 disable-model-invocation: true
 ---
@@ -34,7 +34,7 @@ disable-model-invocation: true
      - ADR の基準（`docs/adr/README.md`）に当たる
    - 理由は1〜2文、選ばなかった案は一言にする
    - 使い勝手や課題の読み方が変わる判断は、決めずに聞く
-4. `docs/screens.md` の今回の画面に、URL と処理（`コントローラー#アクション`）を入れる
+4. `docs/features.md` の今回の画面に、URL と処理（`コントローラー#アクション`）を入れる
    - 画面が増減したら行も直す
    - 状態は、実装が済むまで「予定」のまま
 5. 仕様の抜けに気づいたら、`spec.md` を先に直し、直した所を知らせる
@@ -52,14 +52,14 @@ disable-model-invocation: true
 - 自分が確認すること
   - 今回使うテーブル（`docs/er.md`）が課題4章と同じか
   - ロジックの置き場所の理由を自分で言えるか
-- `docs/screens.md` で変えた行
+- `docs/features.md` で変えた行
 - どの「作るもの」にも出てこないルールがあれば、その番号
 
 ## OK が出たら
 
 1. 次のファイルだけをコミットする（push はしない）
    - `design.md`
-   - `docs/screens.md`
+   - `docs/features.md`
    - `spec.md`（直したときだけ）
 2. ADR の基準（`docs/adr/README.md`）に当たりそうな判断があれば、番号だけ挙げる
 3. 次に打つコマンド `/step3-tests $0` を伝える

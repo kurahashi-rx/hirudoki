@@ -15,7 +15,7 @@ disable-model-invocation: true
 
 - `docs/requirements/` の課題文。手元になければ、始めずに知らせる
 - `docs/specs/usecases.md`、`docs/plan.md` の2章（今回の範囲）と4章の手順1
-- `docs/specs/_template/spec.md`（書式）、`docs/specs/common.md`（共通の決まり）、関係する ADR と仕様書、`docs/screens.md`、`docs/wireframes/` のワイヤーフレーム
+- `docs/specs/_template/spec.md`（書式）、`docs/specs/common.md`（共通の決まり）、関係する ADR と仕様書、`docs/features.md`、`docs/wireframes/` のワイヤーフレーム
 
 ## やること
 
