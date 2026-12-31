@@ -63,6 +63,21 @@ RSpec.describe "献立一覧", :aggregate_failures, type: :system do
     expect(page).to have_css("main li a", exact_text: "注文する")
   end
 
+  it "残数があっても、締切を過ぎたら「注文する」を出さない" do
+    menu("鮭弁当")
+    travel_to Time.zone.local(2027, 1, 5, 11, 0)
+
+    visit menus_path(date: "2027-01-05")
+
+    expect(page).to have_css("main li", text: "締切を過ぎました").and have_no_link("注文する")
+  end
+
+  it "/ を開くと、未ログインは献立一覧へ移る" do
+    visit root_path
+
+    expect(page).to have_current_path(menus_path)
+  end
+
   describe "注文できない献立" do
     before { menu("鮭弁当", max_quantity: 0) }
 
@@ -70,6 +85,7 @@ RSpec.describe "献立一覧", :aggregate_failures, type: :system do
       visit menus_path
 
       expect(page).to have_css("main li", text: "売り切れ")
+      expect(page).to have_no_link("注文する")
     end
 
     it "締切も過ぎていれば、締切を出す" do

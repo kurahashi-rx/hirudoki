@@ -41,6 +41,13 @@ RSpec.describe Order, :aggregate_failures do
       end
     end
 
+    it "配達エリアの未選択は、エラー1件で弾く" do
+      order = build_order(delivery_area: nil)
+      order.valid?
+
+      expect(order.errors[:delivery_area].size).to eq(1)
+    end
+
     it "配達先住所は1文字と200文字を通す" do
       [ "a", "あ" * 200 ].each { |value| expect(errors_for(:delivery_address, value)).to be_empty }
     end
@@ -85,14 +92,21 @@ RSpec.describe Order, :aggregate_failures do
       expect(order.reload).to have_attributes(unit_price: 680, total_price: 734)
     end
 
-    it "利用者、献立の順に行をロックする" do
+    # 確認や保存がロックより前に出ると、同時に送られたときに上限を超える
+    def sql_of
+      statements = []
+      record = ->(event) { statements << event.payload[:sql] }
+      ActiveSupport::Notifications.subscribed(record, "sql.active_record") { yield }
+      statements
+    end
+
+    it "利用者、献立の順に行をロックしてから、合計を数えて保存する" do
       order = build_order
-      locks = []
-      record = ->(event) { locks << event.payload[:sql][/FROM "(\w+)"/, 1] if event.payload[:sql].include?("FOR UPDATE") }
+      statements = sql_of { order.place }
+      locks = statements.each_index.select { |i| statements[i].include?("FOR UPDATE") }
 
-      ActiveSupport::Notifications.subscribed(record, "sql.active_record") { order.place }
-
-      expect(locks).to eq([ "users", "daily_menus" ])
+      expect(locks.map { |i| statements[i][/FROM "(\w+)"/, 1] }).to eq([ "users", "daily_menus" ])
+      expect(statements.index { |sql| sql.match?(/SUM\(|INSERT INTO/) }).to be > locks.last
     end
 
     it "入力に誤りがあれば保存しない" do

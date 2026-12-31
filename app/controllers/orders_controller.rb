@@ -27,7 +27,8 @@ class OrdersController < ApplicationController
 
     # 画面を開くときはクエリ、送信するときはフォームの値で受け取る。なければ 404
     def set_daily_menu
-      id = action_name == "new" ? params[:daily_menu_id] : params.dig(:order, :daily_menu_id)
+      # 送信のまとまりの形がおかしいとき（改ざん）は、expect が 400 にする
+      id = action_name == "new" ? params[:daily_menu_id] : params.expect(order: [ :daily_menu_id ])[:daily_menu_id]
       @daily_menu = DailyMenu.find(id.to_s)
     end
 

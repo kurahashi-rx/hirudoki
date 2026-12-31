@@ -1,6 +1,6 @@
 # hirudoki の構成
 
-最終更新：2026-12-31（利用者の登録・ログイン・ログアウト）
+最終更新：2026-12-31（献立一覧と注文）
 
 「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は献立一覧（`/menus`。`/` はログイン中ならマイページ、未ログインなら献立一覧へ移る）、注文（`/orders/new`）、利用者登録（`/signup`）、利用者のログイン（`/login`）と仮のマイページ（`/mypage`）、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）、日別献立一覧（`/admin/daily_menus`）と登録フォーム（`/admin/daily_menus/new`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面があるのは `admins`・`bentos`・`delivery_areas`・`daily_menus`・`users` で、`orders` は注文の画面と献立一覧の残数だけ（注文の履歴はまだ）。`/admin` 配下は管理者の、マイページは利用者のログインが必要。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、機能ごとの仕様は `docs/specs/` に書く。
@@ -146,7 +146,7 @@ Rails 標準と違うところだけを書く。
 
 | 場所 | 役割 |
 |---|---|
-| `app/models/` | Active Record のモデルのほかに、テーブルのない判定のクラス（`DailyMenuCalendar`）も置く（ADR-0025） |
+| `app/models/` | Active Record のモデルのほかに、テーブルのない判定・計算のクラス（`DailyMenuCalendar`、`OrderPrice`）も置く（ADR-0025）。消費税率は `OrderPrice` の定数だけに書く |
 | `spec/` | テスト（RSpec）。`test/` は使わない |
 | `spec/config/` | アプリの設定を確かめるスペック |
 | `spec/support/capybara_chrome_reset.rb` | Chrome 158 以降の問題の回避策（ADR-0006）。Capybara を上げたら最初に確認する |

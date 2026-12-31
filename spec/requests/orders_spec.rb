@@ -134,6 +134,20 @@ RSpec.describe "注文", :aggregate_failures, type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
+    it "注文のまとまりの形がおかしい送信は、500にせず400にする" do
+      [ "abc", [ "abc" ], nil ].each do |order|
+        post orders_path, params: { order: order }
+
+        expect(response).to have_http_status(:bad_request), order.inspect
+      end
+    end
+
+    it "有効な配達エリアがなければ、選択肢は「選択してください」だけにする" do
+      open_form
+
+      expect(page.css("select[name='order[delivery_area_id]'] option").map(&:text)).to eq([ "選択してください" ])
+    end
+
     it "送られた金額、利用者、ステータス、定期注文設定は使わない" do
       post orders_path, params: order_params(unit_price: 1, unit_discount: 1, total_price: 1,
                                              user_id: create(:user).id, status: "received", recurring_order_id: 1)
