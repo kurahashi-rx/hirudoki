@@ -2,7 +2,7 @@
 
 最終更新：2026-12-30（日別献立の登録の画面）
 
-「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）、日別献立一覧（`/admin/daily_menus`）と登録フォーム（`/admin/daily_menus/new`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面とモデルがあるのは `admins`・`bentos`・`delivery_areas`・`daily_menus` で、`users` はモデルだけ。`/admin` 配下はログインが必要。
+「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は仮のトップページ、利用者のログイン（`/login`）と仮のマイページ（`/mypage`）、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）、日別献立一覧（`/admin/daily_menus`）と登録フォーム（`/admin/daily_menus/new`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面とモデルがあるのは `admins`・`bentos`・`delivery_areas`・`daily_menus` と `users`。`/admin` 配下は管理者の、マイページは利用者のログインが必要。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、機能ごとの仕様は `docs/specs/` に書く。
 構成を変えたら、この資料も同じコミットで直す。
 
@@ -106,6 +106,14 @@ PostgreSQL の中に、用途ごとに DB（データベース）を分けてい
 ## 全画面に共通する入力エラーの出し方
 
 エラーの文は `shared/_field_errors` で項目の下に出す。入力欄には `ApplicationHelper#field_aria` の結果を `aria:` に渡し、エラーがあるときに `aria-invalid` と、エラーの文を指す `aria-describedby` を付ける。フォームに項目を足すときは両方を書く。
+
+## 利用者のログイン
+
+| 項目 | 内容 |
+|---|---|
+| 入口の確認 | ログインが必要な画面のコントローラーは `before_action :require_user` を書く（`concerns/user_authentication.rb`。`ApplicationController` が取り込む）。開こうとした画面は GET のときだけセッションに控え、ログイン後に移る |
+| ログイン | `/login`、ログアウトは `DELETE /logout`。`session[:user_id]` に持つ。試行は同じ接続元から3分に10回まで（管理者とは別に数える。`concerns/login_rate_limit.rb`） |
+| セッション | ログインとログアウトで作り直すので、同じブラウザの管理者のログインも切れる |
 
 ## 管理画面の入口
 

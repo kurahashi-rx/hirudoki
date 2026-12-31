@@ -1,0 +1,23 @@
+<% content_for :title, t(".title") %>
+<% input_class = "min-h-11 w-full rounded-lg border-2 border-gray-900 px-3" %>
+
+<h1 class="mb-6 text-center text-xl font-bold"><%= t(".title") %></h1>
+
+<%# ブラウザの標準の検証は使わず、サーバー側の結果を出す（ADR-0005） %>
+<%= form_with url: login_path, class: "space-y-5", html: { novalidate: true } do |f| %>
+  <div>
+    <div class="mb-1">
+      <%= f.label :email, User.human_attribute_name(:email), class: "font-bold" %><%= render "shared/required_tag" %>
+    </div>
+    <%= f.email_field :email, value: params[:email], autocomplete: "username", class: input_class %>
+  </div>
+
+  <div>
+    <div class="mb-1">
+      <%= f.label :password, User.human_attribute_name(:password), class: "font-bold" %><%= render "shared/required_tag" %>
+    </div>
+    <%= f.password_field :password, autocomplete: "current-password", class: input_class %>
+  </div>
+
+  <%= render "shared/primary_submit", form: f, text: t(".submit") %>
+<% end %>

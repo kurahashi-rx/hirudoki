@@ -82,6 +82,25 @@ ja:
       admin_tag: 管理者
       logout: ログアウト
 
+  user_authentication:
+    require_user: ログインしてください
+
+  sessions:
+    new:
+      title: ログイン
+      submit: ログインする
+    create:
+      success: ログインしました
+      failure: メールアドレスまたはパスワードが違います
+      too_many_attempts: しばらくしてからもう一度お試しください
+    destroy:
+      success: ログアウトしました
+
+  mypage:
+    show:
+      title: マイページ
+      name: "%{name}さん"
+
   admin:
     base:
       require_admin: ログインしてください
