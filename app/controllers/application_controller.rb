@@ -22,8 +22,14 @@ class ApplicationController < ActionController::Base
       when Array then value.any? { |item| null_byte?(item) }
       when Hash then value.values.any? { |item| null_byte?(item) }
       # ファイル名は、そのまま DB に保存される
-      when ActionDispatch::Http::UploadedFile then value.original_filename.include?("\0")
+      when ActionDispatch::Http::UploadedFile then unstorable_filename?(value.original_filename)
       else false
       end
+    end
+
+    # NUL 文字と同じく、UTF-8 でない名前も PostgreSQL が受け付けずに 500 になる
+    def unstorable_filename?(filename)
+      name = filename.dup.force_encoding(Encoding::UTF_8)
+      !name.valid_encoding? || name.include?("\0")
     end
 end

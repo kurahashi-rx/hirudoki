@@ -283,6 +283,20 @@ RSpec.describe "管理者の弁当", :aggregate_failures, type: :request do
         end
       end
 
+      def post_order
+        daily_menu = create(:daily_menu, bento: bento, served_on: Date.current.next_day)
+        params = { quantity: "1", delivery_area_id: create(:delivery_area).id, delivery_address: "1-2-3" }
+        sign_in_as_user(create(:user))
+        post orders_path, params: { order: params.merge(daily_menu_id: daily_menu.id) }
+      end
+
+      it "非販売にすると注文できない" do
+        patch_sale("false")
+
+        expect { post_order }.not_to change(Order, :count)
+        expect(response).to have_http_status(422)
+      end
+
       it "存在しない弁当の切り替えは 404" do
         patch_sale("false", id: 0)
 
@@ -385,6 +399,47 @@ RSpec.describe "管理者の弁当", :aggregate_failures, type: :request do
     end
   end
 
+  describe "改ざんされた送信" do
+    let!(:bento) { create(:bento) }
+
+    before { sign_in_as_admin(admin) }
+
+    # Rack::Test は UTF-8 でないファイル名を作れないので、multipart の本文を直接組み立てる
+    def patch_with_filename(filename)
+      body = [ "--x", %(Content-Disposition: form-data; name="bento[image]"; filename="#{filename}"),
+               "Content-Type: image/jpeg", "", File.binread(image_path), "--x--", "" ]
+      patch admin_bento_path(bento), params: body.map(&:b).join("\r\n"),
+                                     headers: { "CONTENT_TYPE" => "multipart/form-data; boundary=x" }
+    end
+
+    it "ファイル名が UTF-8 でないと、何も変えず 422" do
+      expect { patch_with_filename("\xFF.jpg".b) }.not_to change(ActiveStorage::Blob, :count)
+      expect(response).to have_http_status(422)
+    end
+
+    it "日本語のファイル名は受け付ける" do
+      patch_with_filename("弁当.jpg")
+
+      expect(bento.reload.image.filename.to_s).to eq("弁当.jpg")
+    end
+
+    %i[name description on_sale].each do |field|
+      it "#{field} にファイルを送ると、何も変えず 422" do
+        expect { patch admin_bento_path(bento), params: { bento: { field => upload(image_path) } } }
+          .not_to change { bento.reload.attributes }
+        expect(response).to have_http_status(422)
+      end
+    end
+
+    it "登録でも、説明にファイルを送ると増えず 422" do
+      params = { name: "唐揚げ弁当", bento_type: "japanese", price: "700", position: "1",
+                 description: upload(image_path) }
+
+      expect { post admin_bentos_path, params: { bento: params } }.not_to change(Bento, :count)
+      expect(response).to have_http_status(422)
+    end
+  end
+
   describe "弁当タイプの絞り込み" do
     before do
       sign_in_as_admin(admin)
@@ -409,6 +464,14 @@ RSpec.describe "管理者の弁当", :aggregate_failures, type: :request do
 
         expect(names.size).to eq(3)
       end
+    end
+
+    it "弁当が1件もなければ、タイプを選んでいても登録がないことを出す" do
+      Bento.destroy_all
+
+      get admin_bentos_path(bento_type: "chinese")
+
+      expect(response.body).to include("まだ弁当が登録されていません")
     end
 
     it "該当がなければ、そのことを出す" do

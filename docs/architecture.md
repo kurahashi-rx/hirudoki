@@ -101,7 +101,7 @@ PostgreSQL の中に、用途ごとに DB（データベース）を分けてい
 
 ## 全画面に共通する入力の確認
 
-送られた値に NUL 文字があると、`ApplicationController` が何も処理せず 422 を返す（本文は空）。PostgreSQL や bcrypt に渡ると 500 になるため。画面を足すときは `ApplicationController` を継承すれば効く。
+送られた値に NUL 文字があると、`ApplicationController` が何も処理せず 422 を返す（本文は空）。PostgreSQL や bcrypt に渡ると 500 になるため。アップロードのファイル名は、UTF-8 でないものも同じように弾く。画面を足すときは `ApplicationController` を継承すれば効く。
 
 ## 全画面に共通する入力エラーの出し方
 

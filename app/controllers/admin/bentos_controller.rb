@@ -1,5 +1,6 @@
 class Admin::BentosController < Admin::BaseController
   before_action :set_bento, only: %i[show edit update destroy]
+  before_action :reject_files_in_text_fields, only: %i[create update]
 
   def index
     # 4タイプ以外の値は「すべて」にする
@@ -48,6 +49,14 @@ class Admin::BentosController < Admin::BaseController
   private
     def set_bento
       @bento = Bento.find(params[:id])
+    end
+
+    # 文字の欄にファイルを送られると、オブジェクトを文字にしたものが保存されるので弾く
+    def reject_files_in_text_fields
+      fields = params[:bento]
+      return unless fields.respond_to?(:except)
+
+      head :unprocessable_entity if fields.except(:image).values.any?(ActionDispatch::Http::UploadedFile)
     end
 
     def bento_params
