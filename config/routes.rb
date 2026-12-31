@@ -18,6 +18,9 @@ Rails.application.routes.draw do
   get "menus" => "menus#index"
   resources :orders, only: %i[new create show]
 
+  # Active Storage の直接アップロードは使わない。未ログインでもファイルを置けるので塞ぐ（画像の表示の入口は残す）
+  post "rails/active_storage/direct_uploads", to: ->(_env) { [ 404, {}, [] ] }
+
   namespace :admin do
     get "login" => "sessions#new"
     post "login" => "sessions#create"
