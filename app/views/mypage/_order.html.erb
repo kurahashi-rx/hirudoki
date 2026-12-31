@@ -1,12 +1,14 @@
 <%# locals: (order:, order_counter: nil, order_iteration: nil) %>
-<li class="rounded-xl border-2 border-gray-900 p-3 break-words">
-  <p class="flex flex-wrap items-center gap-2">
-    <span class="font-bold"><%= l(order.daily_menu.served_on, format: :month_day_weekday) %></span>
-    <%= render "shared/tag", text: order.status_text %>
-    <% if order.recurring_order_id %>
-      <%= render "shared/tag", text: t("shared.recurring_tag") %>
-    <% end %>
-  </p>
-  <p><%= order.daily_menu.bento.name %>　<%= t("shared.quantity", count: order.quantity) %></p>
-  <p><%= t(".total", price: number_with_delimiter(order.total_price)) %></p>
+<li>
+  <%= link_to order_path(order), class: "block rounded-xl border-2 border-gray-900 p-3 break-words" do %>
+    <p class="flex flex-wrap items-center gap-2">
+      <span class="font-bold"><%= l(order.daily_menu.served_on, format: :month_day_weekday) %></span>
+      <%= render "shared/tag", text: order.status_text %>
+      <% if order.recurring_order_id %>
+        <%= render "shared/tag", text: t("shared.recurring_tag") %>
+      <% end %>
+    </p>
+    <p><%= order.daily_menu.bento.name %>　<%= t("shared.quantity", count: order.quantity) %></p>
+    <p><%= t(".total", price: number_with_delimiter(order.total_price)) %></p>
+  <% end %>
 </li>

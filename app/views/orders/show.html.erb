@@ -1,0 +1,25 @@
+<% content_for :title, t(".title") %>
+<% daily_menu = @order.daily_menu %>
+<%# 金額は、弁当の今の価格ではなく、注文に控えた値を出す %>
+<% rows = [
+     [ t(".status"), @order.status_text ],
+     [ DailyMenu.human_attribute_name(:served_on), l(daily_menu.served_on, format: :month_day_weekday) ],
+     [ Bento.model_name.human, daily_menu.bento.name ],
+     [ Order.human_attribute_name(:quantity), t("shared.quantity", count: @order.quantity) ],
+     [ t(".unit_price"), t(".unit_price_value", price: number_with_delimiter(@order.unit_price)) ],
+     ([ t(".discount"), t(".discount_value", amount: number_with_delimiter(@order.unit_discount)) ] if @order.unit_discount.positive?),
+     [ t(".total"), t(".total_value", price: number_with_delimiter(@order.total_price)) ],
+     [ Order.human_attribute_name(:delivery_area), @order.delivery_area.name ],
+     [ Order.human_attribute_name(:delivery_address), @order.delivery_address ]
+   ].compact %>
+
+<dl class="divide-y divide-gray-300 border-b border-gray-300">
+  <% rows.each do |term, description| %>
+    <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] py-1.5">
+      <dt class="text-gray-600"><%= term %></dt>
+      <dd class="break-words"><%= description %></dd>
+    </div>
+  <% end %>
+</dl>
+
+<p class="mt-4"><%= link_to t(".back"), mypage_path, class: "inline-flex min-h-11 items-center underline" %></p>

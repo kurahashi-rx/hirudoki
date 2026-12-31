@@ -31,4 +31,46 @@ RSpec.describe "注文履歴", :aggregate_failures, type: :system do
 
     expect(page).to have_css("main li", text: "定期注文")
   end
+
+  describe "注文の詳細" do
+    def detail_rows
+      all("main dl > div").map { |row| row.all("dt, dd").map(&:text) }
+    end
+
+    let(:expected_rows) do
+      [ [ "ステータス", "注文済" ], [ "提供日", "1月5日（火）" ], [ "弁当", "鮭の塩焼き弁当" ], [ "個数", "2個" ],
+        [ "単価", "680円（税抜）" ], [ "合計", "1,468円（税込）" ], [ "配達エリア", "渋谷区神南" ],
+        [ "配達先住所", "1-2-3 ○○ビル 4階" ] ]
+    end
+
+    it "カードを押すと詳細へ移り、注文の内容を出す（R4・R6）" do
+      order = create_order(quantity: 2, total_price: 1468)
+      visit mypage_path
+
+      find("main li a").click
+
+      expect(page).to have_css("header h1", text: "注文の詳細").and have_current_path(order_path(order))
+      expect(detail_rows).to eq(expected_rows)
+    end
+
+    it "配達エリアが無効、弁当が非販売になっても、名前を出す（R6）" do
+      order = create_order
+      area.update!(active: false)
+      bento.update!(on_sale: false)
+
+      visit order_path(order)
+
+      expect(page).to have_text("渋谷区神南").and have_text("鮭の塩焼き弁当")
+    end
+
+    it "「マイページへ戻る」で戻れて、メニューは「マイページ」を今いる場所にする（R6・R15）" do
+      visit order_path(create_order)
+      find("summary[aria-label=メニュー]").click
+      expect(page).to have_css("header nav a[aria-current]", exact_text: "マイページ", count: 1)
+
+      click_link "マイページへ戻る"
+
+      expect(page).to have_current_path(mypage_path)
+    end
+  end
 end

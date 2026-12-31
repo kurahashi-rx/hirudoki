@@ -1,7 +1,7 @@
-# 利用者の手動の注文
+# 利用者の手動の注文と、注文の詳細
 class OrdersController < ApplicationController
   before_action :require_user
-  before_action :set_daily_menu
+  before_action :set_daily_menu, only: %i[new create]
 
   def new
     @order = Order.new(user: current_user, daily_menu: @daily_menu, quantity: 1, **last_destination)
@@ -18,6 +18,11 @@ class OrdersController < ApplicationController
       # Turbo はステータスが 422 のときに、フォームの再表示を画面に反映する
       render :new, status: :unprocessable_entity
     end
+  end
+
+  def show
+    # ほかの利用者の注文は、存在しない注文と同じ 404 にする
+    @order = current_user.orders.find(params[:id])
   end
 
   private

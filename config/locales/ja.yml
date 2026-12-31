@@ -165,6 +165,16 @@ ja:
       title: 注文
     create:
       success: 注文しました
+    show:
+      title: 注文の詳細
+      status: ステータス
+      unit_price: 単価
+      unit_price_value: "%{price}円（税抜）"
+      discount: 割引
+      discount_value: "1個 %{amount}円引き"
+      total: 合計
+      total_value: "%{price}円（税込）"
+      back: マイページへ戻る
     unorderable:
       daily_limit: "1人が注文できるのは、同じ日に%{count}個までです。"
       back: 献立一覧へ戻る
