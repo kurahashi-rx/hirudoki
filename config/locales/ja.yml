@@ -11,6 +11,7 @@ ja:
       bento: 弁当
       daily_menu: 日別献立
       delivery_area: 配達エリア
+      user: 利用者
     attributes:
       admin:
         name: 氏名
@@ -38,6 +39,12 @@ ja:
         name: エリア名
         postal_code: 郵便番号
         active: 有効フラグ
+      user:
+        name: 氏名
+        email: メールアドレス
+        phone_number: 電話番号
+        password: パスワード
+        password_confirmation: パスワード（確認）
     errors:
       models:
         daily_menu:
@@ -51,6 +58,10 @@ ja:
           attributes:
             postal_code:
               invalid: は7桁の数字で入力してください
+        user:
+          attributes:
+            phone_number:
+              invalid: は0から始まる10桁か11桁の数字で入力してください
 
   shared:
     form_errors:
