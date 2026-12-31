@@ -40,3 +40,4 @@
 | [0029](0029-check-registration-conditions-on-create-only.md) | 登録できるかどうかの条件は、登録のときだけ検証する | 承認済み |
 | [0030](0030-require-user-and-server-side-return-to.md) | 利用者の画面は require_user で守り、開こうとした画面はサーバーが控える | 承認済み |
 | [0031](0031-lock-rows-when-placing-orders.md) | 手動の注文は、利用者と献立の行をロックしてから残数と合計を確かめる | 承認済み |
+| [0032](0032-scope-user-records-through-current-user.md) | 利用者のデータは current_user から探し、他人のものは 404 にする | 承認済み |
