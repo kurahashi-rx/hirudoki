@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注文まわりの詳細ワイヤーフレーム</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #eee; color: #111; font-family: sans-serif; line-height: 1.5; }
+  a { color: #111; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  h2 { font-size: 18px; margin: 32px 0 12px; }
+  h3 { font-size: 16px; margin: 0 0 8px; }
+  h4 { font-size: 15px; margin: 24px 0 8px; }
+  .map { background: #fff; border: 1px solid #999; padding: 4px 16px 16px; max-width: 1140px; }
+  .map h2 { margin-top: 12px; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; font-size: 14px; }
+  svg rect { fill: #fff; stroke: #111; stroke-width: 1.5; }
+  svg .menu rect { stroke-width: 4; }
+  svg a:hover rect { fill: #ddd; }
+  svg path.line { fill: none; stroke: #111; stroke-width: 1.5; }
+  svg .label { font-size: 12px; fill: #333; }
+  .map ul { margin: 0; padding-left: 20px; }
+  .map li { margin: 6px 0; }
+  .screens { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  section { width: 375px; max-width: 100%; scroll-margin-top: 16px; }
+  section:target .phone { outline: 4px solid #111; }
+  .phone { position: relative; background: #fff; border: 1px solid #999; }
+  .head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 70px; padding: 12px 16px; border-bottom: 2px solid #111; }
+  .head > b { grid-column: 2; grid-row: 1; font-size: 17px; text-align: center; }
+  .head > span { grid-column: 3; grid-row: 1; display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; }
+  details { grid-column: 1; grid-row: 1; justify-self: start; }
+  summary { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 2px solid #111; border-radius: 8px; font-size: 22px; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  nav { position: absolute; left: 0; right: 0; top: 70px; background: #fff; border-bottom: 2px solid #111; z-index: 1; }
+  nav a { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-left: 4px solid transparent; text-decoration: none; }
+  nav a + a { border-top: 1px solid #ccc; }
+  nav a[aria-current] { font-weight: bold; border-left-color: #111; }
+  .main { padding: 24px 16px; }
+  .tag { display: inline-block; border: 1px solid #111; border-radius: 6px; padding: 1px 8px; font-size: 12px; font-weight: normal; font-style: normal; white-space: nowrap; }
+  .btn { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 2px solid #111; border-radius: 8px; background: #111; color: #fff; font-weight: bold; text-decoration: none; }
+  .btn.sub { background: #fff; color: #111; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field { margin-bottom: 20px; }
+  .box { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 4px; padding: 0 12px; border: 2px solid #111; border-radius: 8px; }
+  .box.tall { min-height: 88px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .opts span { display: flex; align-items: center; min-height: 44px; padding: 0 10px; border: 1px solid #111; border-radius: 8px; font-size: 14px; }
+  .card { display: block; border: 2px solid #111; border-radius: 12px; padding: 12px; margin-top: 12px; text-decoration: none; overflow-wrap: anywhere; }
+  .card.pic { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
+  .card p { margin: 4px 0 0; font-size: 14px; }
+  .img { display: flex; align-items: center; justify-content: center; min-height: 88px; background: #ddd; font-size: 13px; }
+  .img.big { min-height: 200px; }
+  dl { margin: 0 0 16px; }
+  dl div { display: grid; grid-template-columns: 104px minmax(0, 1fr); padding: 6px 0; border-bottom: 1px solid #ccc; }
+  dt { color: #444; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .when { margin-top: 20px; padding: 12px; border: 2px dashed #777; border-radius: 8px; }
+  .when > .cond { margin: 0 0 8px; font-size: 13px; font-weight: bold; }
+  .rows { margin: 0; padding: 0; list-style: none; }
+  .rows li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #ccc; }
+  .card.off { border-style: dashed; color: #555; }
+  .links { display: flex; flex-wrap: wrap; gap: 16px; }
+  .chips { display: flex; gap: 8px; margin: 4px 0 12px; overflow: hidden; }
+  .chips span { flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #111; border-radius: 22px; font-size: 14px; }
+  .chips span:first-child { background: #111; color: #fff; }
+  .chips.wrap { flex-wrap: wrap; }
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid #999; text-align: center; font-size: 13px; }
+  .cal span { min-height: 44px; border: 1px solid #ccc; padding-top: 2px; }
+  .cal .ng { background: #ddd; font-size: 11px; font-weight: bold; }
+  .hint, .note { font-size: 13px; color: #444; }
+  .total { margin: 8px 0 0; font-size: 24px; font-weight: bold; }
+
+  select, input { display: block; width: 100%; min-width: 0; height: 44px; margin-top: 4px; padding: 0 12px; border: 2px solid #111; border-radius: 8px; background: #fff; color: #111; font: inherit; }
+  .chips { overflow-x: auto; }
+  .chips button { flex: none; min-height: 44px; padding: 0 12px; border: 1px solid #111; border-radius: 22px; background: #fff; color: #111; font: inherit; font-size: 14px; cursor: pointer; }
+  .chips button[aria-pressed=true] { background: #111; color: #fff; }
+  .btn.ng { background: #ddd; color: #555; border-color: #999; }
+  .errbox, .flash { border: 2px solid #111; border-radius: 8px; padding: 10px 12px; margin-bottom: 20px; font-weight: bold; }
+  .flash { background: #eee; }
+  .err { margin: 4px 0 0; font-size: 14px; font-weight: bold; }
+  .field .hint { margin: 4px 0 0; }
+  .card.pic .btn { margin-top: 8px; }
+  .img { text-decoration: none; }
+  h2 { width: 100%; }
+</style>
+</head>
+<body>
+<h1>注文まわりの詳細：献立一覧、弁当の詳細、注文</h1>
+<p class="note">今日が2026年12月31日（木）11:00 のときの見本。日付とタイプのボタン、個数の選択、リンクを押して試せる（保存はされない）。ほかの画面は<a href="all-screens.html">全画面のワイヤーフレーム</a>へ動く。</p>
+<h2>献立一覧</h2>
+<div class="screens">
+  <section id="list">
+    <h3>1. 献立一覧（ふつうの日）</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="all-screens.html#mypage">マイページ</a><a href="#list" aria-current="page">献立</a><a href="all-screens.html#subs">定期注文</a></nav></details><b>献立一覧</b><span><a href="all-screens.html#login">ログアウト</a></span></div>
+      <div class="main">
+<div class="menu-list" data-day="5"></div>
+      </div>
+    </div>
+    <p class="note">弁当名か画像を押すと詳細へ、「注文する」で注文へ。日付とタイプは押すとすぐ切り替わる。日付は当日〜14日先の15日分を横に送る。開いたときに最初に選ぶ日は、10:00 までは今日、過ぎたら明日。</p>
+  </section>
+
+  <section id="list-closed">
+    <h3>2. 献立一覧（今日の締切後）</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="all-screens.html#mypage">マイページ</a><a href="#list" aria-current="page">献立</a><a href="all-screens.html#subs">定期注文</a></nav></details><b>献立一覧</b><span><a href="all-screens.html#login">ログアウト</a></span></div>
+      <div class="main">
+<div class="menu-list" data-day="0"></div>
+      </div>
+    </div>
+    <p class="note">今日が12月31日の11:00で、今日を選び直したとき。締切を過ぎた日も見られるが、注文はできない。</p>
+  </section>
+
+  <section id="list-empty">
+    <h3>3. 献立一覧（献立がない日。未ログイン）</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="#list" aria-current="page">献立</a><a href="all-screens.html#login">ログイン</a><a href="all-screens.html#signup">利用者登録</a></nav></details><b>献立一覧</b><span><a href="all-screens.html#login">ログイン</a></span></div>
+      <div class="main">
+<div class="menu-list" data-day="10"></div>
+      </div>
+    </div>
+    <p class="note">未ログインでも同じ内容が見られる。右上とメニューだけが変わる。</p>
+  </section>
+</div>
+<h2>弁当の詳細</h2>
+<div class="screens">
+  <section id="show">
+    <h3>4. 弁当の詳細（注文できる）</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="all-screens.html#mypage">マイページ</a><a href="#list" aria-current="page">献立</a><a href="all-screens.html#subs">定期注文</a></nav></details><b>弁当の詳細</b><span><a href="all-screens.html#login">ログアウト</a></span></div>
+      <div class="main">
+        <div class="img big">画像</div>
+        <h4>鮭の塩焼き弁当 <span class="tag">和食</span></h4>
+        <p>焼き鮭、だし巻き卵、ひじき煮。</p>
+        <dl><div><dt>価格</dt><dd>680円（税抜）</dd></div><div><dt>提供日</dt><dd>1月5日（火）</dd></div><div><dt>残数</dt><dd>12個</dd></div><div><dt>締切</dt><dd>1月5日（火）10:00</dd></div></dl>
+        <a class="btn" href="#order-first">注文する</a>
+        <h4>評価　★★★★☆ 4.3（3件）</h4>
+        <div class="card">★★★★★　<span class="hint">12月28日</span><p>鮭が大きくて満足でした。</p></div>
+        <div class="card">★★★★☆　<span class="hint">12月21日</span><p>卵焼きが少し甘め。</p></div>
+        <div class="card">★★★★☆　<span class="hint">12月14日</span><p><span class="hint">コメントなし</span></p></div>
+        <p><a href="#list">献立一覧へ戻る</a></p>
+      </div>
+    </div>
+    <p class="note">平均は小数1桁。評価は新しい順。書いた人の名前は出さない。</p>
+  </section>
+
+  <section id="show-ng">
+    <h3>5. 弁当の詳細（注文できない・評価なし）</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="all-screens.html#mypage">マイページ</a><a href="#list" aria-current="page">献立</a><a href="all-screens.html#subs">定期注文</a></nav></details><b>弁当の詳細</b><span><a href="all-screens.html#login">ログアウト</a></span></div>
+      <div class="main">
+        <div class="img big">画像</div>
+        <h4>油淋鶏弁当 <span class="tag">中華</span></h4>
+        <p>香味だれの油淋鶏と青菜炒め。</p>
+        <dl><div><dt>価格</dt><dd>720円（税抜）</dd></div><div><dt>提供日</dt><dd>1月5日（火）</dd></div><div><dt>残数</dt><dd>0個</dd></div><div><dt>締切</dt><dd>1月5日（火）10:00</dd></div></dl>
+        <span class="btn ng">売り切れ</span>
+        <h4>評価</h4>
+        <p>まだ評価がありません</p>
+        <p><a href="#list">献立一覧へ戻る</a></p>
+      </div>
+    </div>
+    <p class="note">締切後なら、同じ場所に「締切を過ぎました」。</p>
+  </section>
+</div>
+<h2>注文</h2>
+<div class="screens">
+  <section id="order-first">
+    <h3>6. 注文（はじめて）</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="all-screens.html#mypage">マイページ</a><a href="#list" aria-current="page">献立</a><a href="all-screens.html#subs">定期注文</a></nav></details><b>注文</b><span><a href="all-screens.html#login">ログアウト</a></span></div>
+      <div class="main">
+        <dl><div><dt>提供日</dt><dd>1月5日（火）</dd></div><div><dt>弁当</dt><dd>鮭の塩焼き弁当</dd></div><div><dt>価格</dt><dd>680円（税抜）</dd></div></dl>
+        <div class="field"><b>個数</b> <span class="tag">必須</span><select class="qty" data-price="680" aria-label="個数"><option value=1>1個</option><option value=2>2個</option><option value=3>3個</option></select></div>
+        <div class="field"><b>配達エリア</b> <span class="tag">必須</span><select aria-label="選択"><option>選択してください</option><option>渋谷区神南</option><option>渋谷区宇田川町</option></select></div>
+        <div class="field"><b>配達先住所</b> <span class="tag">必須</span><input aria-label="入力" value=""><p class="hint">番地、建物名、部屋番号まで</p></div>
+        <dl class="sum"><div><dt>小計</dt><dd></dd></div><div><dt>消費税（8%）</dt><dd></dd></div><div><dt><b>合計</b></dt><dd></dd></div></dl>
+        <p class="hint">お支払いは月末締めの請求書払い</p>
+        <div class="pair"><a class="btn sub" href="#list">戻る</a><a class="btn" href="#done">注文する</a></div>
+      </div>
+    </div>
+    <p class="note">配達エリアと住所は空。個数を変えると金額が変わる（試せる）。未ログインで来たときは、先にログイン画面へ。</p>
+  </section>
+
+  <section id="order-again">
+    <h3>7. 注文（2回目から）</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="all-screens.html#mypage">マイページ</a><a href="#list" aria-current="page">献立</a><a href="all-screens.html#subs">定期注文</a></nav></details><b>注文</b><span><a href="all-screens.html#login">ログアウト</a></span></div>
+      <div class="main">
+        <dl><div><dt>提供日</dt><dd>1月5日（火）</dd></div><div><dt>弁当</dt><dd>ハンバーグ弁当</dd></div><div><dt>価格</dt><dd>750円（税抜）</dd></div></dl>
+        <div class="field"><b>個数</b> <span class="tag">必須</span><select class="qty" data-price="750" aria-label="個数"><option value=1>1個</option><option value=2>2個</option></select><p class="hint">残り2個</p></div>
+        <div class="field"><b>配達エリア</b> <span class="tag">必須</span><select aria-label="選択"><option>渋谷区神南</option><option>渋谷区宇田川町</option></select></div>
+        <div class="field"><b>配達先住所</b> <span class="tag">必須</span><input aria-label="入力" value="1-2-3 ○○ビル 4階"><p class="hint">番地、建物名、部屋番号まで</p></div>
+        <dl class="sum"><div><dt>小計</dt><dd></dd></div><div><dt>消費税（8%）</dt><dd></dd></div><div><dt><b>合計</b></dt><dd></dd></div></dl>
+        <p class="hint">お支払いは月末締めの請求書払い</p>
+        <div class="pair"><a class="btn sub" href="#list">戻る</a><a class="btn" href="#done">注文する</a></div>
+      </div>
+    </div>
+    <p class="note">配達エリアと住所に、直近の注文の値を入れておく。そのエリアが無効になっていたら「選択してください」に戻す。個数は、注文できる数だけを選択肢に出す（残数と、同じ日の合計3個までの残りの少ないほう）。</p>
+  </section>
+
+  <section id="order-error">
+    <h3>8. 注文（エラー）</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="all-screens.html#mypage">マイページ</a><a href="#list" aria-current="page">献立</a><a href="all-screens.html#subs">定期注文</a></nav></details><b>注文</b><span><a href="all-screens.html#login">ログアウト</a></span></div>
+      <div class="main">
+        <div class="errbox">3件の入力に誤りがあります</div>
+        <dl><div><dt>提供日</dt><dd>1月5日（火）</dd></div><div><dt>弁当</dt><dd>ハンバーグ弁当</dd></div><div><dt>価格</dt><dd>750円（税抜）</dd></div></dl>
+        <div class="field"><b>個数</b> <span class="tag">必須</span><select class="qty" data-price="750" aria-label="個数"><option value=2>2個</option><option value=1>1個</option></select><p class="err">残りが1個になりました。個数を減らしてください</p></div>
+        <div class="field"><b>配達エリア</b> <span class="tag">必須</span><select aria-label="選択"><option>選択してください</option><option>渋谷区神南</option><option>渋谷区宇田川町</option></select><p class="err">配達エリアを入力してください</p></div>
+        <div class="field"><b>配達先住所</b> <span class="tag">必須</span><input aria-label="入力" value=""><p class="hint">番地、建物名、部屋番号まで</p><p class="err">配達先住所を入力してください</p></div>
+        <dl class="sum"><div><dt>小計</dt><dd></dd></div><div><dt>消費税（8%）</dt><dd></dd></div><div><dt><b>合計</b></dt><dd></dd></div></dl>
+        <p class="hint">お支払いは月末締めの請求書払い</p>
+        <div class="pair"><a class="btn sub" href="#list">戻る</a><a class="btn" href="#done">注文する</a></div>
+      </div>
+    </div>
+    <p class="note">入力した値は残す。残数は、画面を開いている間に減ることがあるので、注文するときにもう一度確かめる。</p>
+  </section>
+
+  <section id="order-ng">
+    <h3>9. 注文（注文できないとき）</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="all-screens.html#mypage">マイページ</a><a href="#list" aria-current="page">献立</a><a href="all-screens.html#subs">定期注文</a></nav></details><b>注文</b><span><a href="all-screens.html#login">ログアウト</a></span></div>
+      <div class="main">
+        <div class="errbox">1月5日（火）は、もう3個注文しています</div>
+        <p>1人が注文できるのは、同じ日に3個までです。</p>
+        <a class="btn" href="#list">献立一覧へ戻る</a>
+        <p><a href="all-screens.html#mypage">マイページで注文を確かめる</a></p>
+      </div>
+    </div>
+    <p class="note">入力欄は出さない。同じ形で、文だけ「締切（10:00）を過ぎました」「売り切れました」「この弁当は販売を終了しました」に変わる。</p>
+  </section>
+
+  <section id="done">
+    <h3>10. 注文したあと（マイページ）</h3>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav><a href="all-screens.html#mypage" aria-current="page">マイページ</a><a href="#list">献立</a><a href="all-screens.html#subs">定期注文</a></nav></details><b>マイページ</b><span><a href="all-screens.html#login">ログアウト</a></span></div>
+      <div class="main">
+        <div class="flash">注文しました</div>
+        <div class="pair"><a class="btn" href="#list">注文する</a><a class="btn sub" href="all-screens.html#subs">定期注文</a></div>
+        <h4>注文履歴</h4>
+        <a class="card" href="all-screens.html#order-show"><b>1月5日（火）</b> <span class="tag">注文済</span><br>鮭の塩焼き弁当　1個<br>734円（税込）</a>
+      </div>
+    </div>
+    <p class="note">いま注文したものが注文履歴に出る。マイページの詳細は、次のまとまりで描く。</p>
+  </section>
+</div>
+<script>
+const T = ['和食', '洋食', '中華', 'ヘルシー'], W = '日月火水木金土';
+const B = [['鮭の塩焼き弁当', 680, 12], ['ハンバーグ弁当', 750, 2], ['油淋鶏弁当', 720, 0], ['蒸し鶏と雑穀米弁当', 690, 20]];
+const none = { 9: [1, 3], 10: [0, 1, 2, 3] };  // 献立のない日とタイプ
+const day = i => { const d = new Date(2026, 11, 31 + i); return `${d.getMonth() + 1}/${d.getDate()}（${W[d.getDay()]}）`; };
+document.querySelectorAll('.menu-list').forEach(el => {
+  let d = +el.dataset.day, t = -1;
+  const draw = () => {
+    const x = el.querySelector('.chips')?.scrollLeft, m = T.map((_, i) => i).filter(i => (t < 0 || i === t) && !(none[d] || []).includes(i));
+    el.innerHTML = `<b>提供日</b><div class="chips">${[...Array(15)].map((_, i) => `<button data-d="${i}" aria-pressed="${i === d}">${i ? '' : '今日 '}${day(i)}</button>`).join('')}</div>
+      <b>弁当タイプ</b><div class="chips wrap">${['すべて', ...T].map((n, i) => `<button data-t="${i - 1}" aria-pressed="${i - 1 === t}">${n}</button>`).join('')}</div>
+      <p class="hint">${day(d)}の献立　締切 ${day(d)}10:00</p>` + (m.map(i => {
+        const [n, p, r] = B[i], ng = d === 0 ? '締切を過ぎました' : r ? '' : '売り切れ', show = r ? '#show' : '#show-ng';
+        return `<div class="card pic"><a class="img" href="${show}">画像</a><span><a href="${show}"><b>${n}</b></a><br><span class="tag">${T[i]}</span> 残り ${r}個<br>${p}円（税抜）${ng ? `<span class="btn ng">${ng}</span>` : `<a class="btn" href="${i === 1 ? '#order-again' : '#order-first'}">注文する</a>`}</span></div>`;
+      }).join('') || `<p>${t < 0 ? 'この日の献立はまだありません' : `この日の${T[t]}の献立はありません`}</p>`);
+    const c = el.querySelector('.chips'), b = c.children[d];
+    c.scrollLeft = x ?? b.offsetLeft - c.offsetLeft;
+  };
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.d) d = +b.dataset.d; else t = +b.dataset.t; draw(); });
+  draw();
+});
+document.querySelectorAll('.qty').forEach(q => {
+  const dd = q.closest('.main').querySelectorAll('.sum dd'), f = n => n.toLocaleString() + '円';
+  const calc = () => { const s = q.dataset.price * q.value, x = Math.floor(s * 8 / 100); dd[0].textContent = f(s); dd[1].textContent = f(x); dd[2].innerHTML = `<b>${f(s + x)}</b>`; };
+  q.addEventListener('change', calc); calc();
+});
+</script>
+</body>
+</html>
