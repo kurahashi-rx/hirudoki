@@ -55,6 +55,14 @@ RSpec.describe "献立一覧", :aggregate_failures, type: :system do
     expect(page).to have_text("この日の献立はまだありません")
   end
 
+  it "残数が1なら「注文する」を出す" do
+    menu("鮭弁当", max_quantity: 1)
+
+    visit menus_path
+
+    expect(page).to have_css("main li a", exact_text: "注文する")
+  end
+
   describe "注文できない献立" do
     before { menu("鮭弁当", max_quantity: 0) }
 
