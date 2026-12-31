@@ -7,7 +7,7 @@
 - 機能ごとの仕様：[docs/specs/](docs/specs/usecases.md)
 - ER 図：[docs/er.md](docs/er.md)
 - 機能一覧：[docs/features.md](docs/features.md)
-- 計画と進め方：[docs/plan.md](docs/plan.md)
+- 開発の進め方：[docs/development-flow.md](docs/development-flow.md)
 - 作業ログ：[docs/worklog.md](docs/worklog.md)
 
 ## 稼働環境とテストアカウント

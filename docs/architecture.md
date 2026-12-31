@@ -138,15 +138,14 @@ Rails 標準と違うところだけを書く。
 | `spec/` | テスト（RSpec）。`test/` は使わない |
 | `spec/config/` | アプリの設定を確かめるスペック |
 | `spec/support/capybara_chrome_reset.rb` | Chrome 158 以降の問題の回避策（ADR-0006）。Capybara を上げたら最初に確認する |
-| `.claude/skills/` | Claude Code のスキル。`/step1-spec` のように、進め方（`docs/plan.md` の4章）の手順ごとに1つ置く。`/check-requirements` は、成果物を課題とレギュレーションに突き合わせる |
+| `.claude/skills/` | Claude Code のスキル。進め方（`docs/development-flow.md`）の STEP ごとに1つ置く（`/feature-design`、`/feature-build`、`/feature-release`）。`/check-requirements` は、成果物を課題とレギュレーションに突き合わせる |
 | `docs/requirements/` | 課題の仕様とレギュレーション。絶対条件で、ADR や仕様書より優先する。書き換えない。課題文は git の管理外で、手元にだけ置く（リポジトリにはフォルダだけがある） |
 | `docs/adr/` | 設計判断の記録 |
-| `docs/plan.md` | マイルストーンの計画、進め方、AI の使い分け |
-| `docs/specs/` | 機能ごとの仕様・設計・テスト観点と、全体のユースケース一覧（`usecases.md`）、どの機能にも共通の決まり（`common.md`）。新しい仕様書は、`_template/` のひな形から `<機能>/` のフォルダに `spec.md`（仕様）・`design.md`（設計）・`tests.md`（テスト観点）を作る。M1 の2つは1ファイルのまま |
+| `docs/specs/` | 機能ごとの仕様書（ルール、作るもの、テストの種類）と、全体のユースケース一覧（`usecases.md`）、どの機能にも共通の決まり（`common.md`）。新しい仕様書は、ひな形（`_template.md`）から `<機能>.md` を1ファイルで作る。配達エリアと献立だけは、前の進め方で作った `<機能>/` のフォルダ（`spec.md`・`design.md`・`tests.md`）のまま残す |
 | `docs/er.md` | 業務データの DB のテーブルの ER 図。テーブルを追加・変更したら、同じコミットで直す |
-| `docs/features.md` | 機能一覧。画面の名前・URL・コントローラー・ユースケースの対応 |
+| `docs/features.md` | 機能一覧。画面の名前・URL・コントローラー・ユースケースの対応と、作る順番（マイルストーン） |
 | `docs/wireframes/` | ワイヤーフレーム。`all-screens.html` は画面遷移図と全画面のざっくりした絵。状態が多い画面の詳細は、まとまりごとに1ファイル（`order.html` など）。`bento/` は M1 で描いた弁当まわり。配達エリアと献立の詳細は `docs/specs/<機能>/wireframe.html` |
-| `docs/development-flow.md` | 次に新しくアプリを作るときの進め方。ひるどきの進め方は `docs/plan.md` |
+| `docs/development-flow.md` | 開発の進め方（フェーズ、STEP、説明チェック、AI の使い分け） |
 | `docs/worklog.md` | 作業ログ。提出物の1つ |
 | `config/ci.rb` | `bin/ci` の手順。RSpec と Tailwind のビルドに差し替えてある |
 | `.github/workflows/ci.yml` | CI。本番用イメージが作れるかを確かめる `docker-build` ジョブを足してある |

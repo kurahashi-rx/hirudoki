@@ -2,7 +2,7 @@
 
 業務データの11テーブル。正は `db/schema.rb` で、テーブルを追加・変更したら、この図も同じコミットで直す。
 本番だけにある Solid 系の15テーブルは載せない。役割と追加した理由は [README](../README.md)、列は `db/queue_schema.rb`・`db/cache_schema.rb`・`db/cable_schema.rb` を見る。
-「画面は M2」などは、そのテーブルを使う機能を作るマイルストーン（[計画](plan.md)）。
+「画面は M2」などは、そのテーブルを使う機能を作るマイルストーン（[作る順番](features.md)）。
 Active Storage の3テーブルは、課題 4章「すべてのテーブルに作成日時・更新日時」に合わせ、標準にない日時の列を足している。
 どのテーブルがどの DB にあるかは、[DB の一覧](architecture.md#db-の一覧) に書いてある。
 主キーの `id` は `create_table` が自動で作る列。`db/schema.rb` には書かれない。
