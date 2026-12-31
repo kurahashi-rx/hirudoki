@@ -207,4 +207,97 @@ RSpec.describe "管理者の弁当", :aggregate_failures, type: :request do
       end
     end
   end
+
+  describe "削除と販売切替" do
+    let!(:bento) { create(:bento, name: "油淋鶏弁当") }
+
+    def patch_sale(value, id: bento.id)
+      patch admin_bento_sale_path(id), params: { on_sale: value }
+    end
+
+    describe "未ログイン" do
+      it "削除せず、ログイン画面へ移る" do
+        expect { delete admin_bento_path(bento) }.not_to change(Bento, :count)
+        expect(response).to redirect_to(admin_login_path)
+      end
+
+      it "切り替えず、ログイン画面へ移る" do
+        expect { patch_sale("false") }.not_to change { bento.reload.on_sale }
+        expect(response).to redirect_to(admin_login_path)
+      end
+    end
+
+    describe "ログイン済み" do
+      before { sign_in_as_admin(admin) }
+
+      it "献立で使われていない弁当は削除して、一覧へ移る" do
+        expect { delete admin_bento_path(bento) }.to change(Bento, :count).by(-1)
+        expect(response).to redirect_to(admin_bentos_path)
+        expect(flash[:notice]).to eq("「油淋鶏弁当」を削除しました")
+      end
+
+      it "献立で使われている弁当は削除せず、詳細で理由を出す" do
+        create(:daily_menu, bento: bento)
+
+        expect { delete admin_bento_path(bento) }.not_to change(Bento, :count)
+        expect(response).to redirect_to(admin_bento_path(bento))
+        expect(flash[:alert]).to start_with("献立か注文で使われているため削除できません")
+      end
+
+      it "削除の二重送信は 404" do
+        delete admin_bento_path(bento)
+        delete admin_bento_path(bento)
+
+        expect(response).to have_http_status(404)
+      end
+
+      it "非販売にする操作は、2回届いても非販売のまま" do
+        2.times { patch_sale("false") }
+
+        expect(bento.reload.on_sale).to be(false)
+        expect(response).to redirect_to(admin_bento_path(bento))
+        expect(flash[:notice]).to eq("非販売にしました")
+      end
+
+      it "販売を再開できる" do
+        bento.update!(on_sale: false)
+
+        patch_sale("true")
+
+        expect(bento.reload.on_sale).to be(true)
+        expect(flash[:notice]).to eq("販売を再開しました")
+      end
+
+      it "献立や注文があっても切り替えられる" do
+        create(:order, daily_menu: create(:daily_menu, bento: bento))
+
+        expect { patch_sale("false") }.to change { bento.reload.on_sale }.to(false)
+      end
+
+      [ nil, "", "abc", "0" ].each do |value|
+        it "#{value.inspect} は、何も変えず 422" do
+          bento.update!(on_sale: false)
+
+          expect { patch_sale(value) }.not_to change { bento.reload.on_sale }
+          expect(response).to have_http_status(422)
+        end
+      end
+
+      it "存在しない弁当の切り替えは 404" do
+        patch_sale("false", id: 0)
+
+        expect(response).to have_http_status(404)
+      end
+
+      it "非販売にすると利用者の献立一覧に出ず、注文と献立は残る" do
+        order = create(:order, daily_menu: create(:daily_menu, bento: bento, served_on: Date.current.next_day))
+        patch_sale("false")
+
+        get menus_path(date: Date.current.next_day)
+
+        expect(response.body).not_to include("油淋鶏弁当")
+        expect(order.reload.daily_menu.bento).to eq(bento)
+      end
+    end
+  end
 end

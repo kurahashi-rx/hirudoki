@@ -237,10 +237,21 @@ ja:
         no_description: なし
         edit: 編集する
         back: 弁当一覧へ戻る
+        stop_sale: 非販売にする
+        resume_sale: 販売を再開する
+        delete: 削除する
+        confirm_delete: "「%{name}」を削除しますか？"
+      destroy:
+        success: "「%{name}」を削除しました"
+        in_use: 献立か注文で使われているため削除できません。販売をやめる場合は「非販売にする」を押してください
       edit:
         title: 弁当の編集
       update:
         success: 弁当を更新しました
+      sales:
+        update:
+          stopped: 非販売にしました
+          resumed: 販売を再開しました
       form:
         image: 画像（1枚）
         image_placeholder: 未選択

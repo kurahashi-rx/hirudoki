@@ -1,5 +1,5 @@
 class Admin::BentosController < Admin::BaseController
-  before_action :set_bento, only: %i[show edit update]
+  before_action :set_bento, only: %i[show edit update destroy]
 
   def index
     @bentos = Bento.ordered
@@ -31,6 +31,14 @@ class Admin::BentosController < Admin::BaseController
       redirect_to admin_bento_path(@bento), notice: t(".success")
     else
       render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    if @bento.destroy
+      redirect_to admin_bentos_path, notice: t(".success", name: @bento.name), status: :see_other
+    else
+      redirect_to admin_bento_path(@bento), alert: t(".in_use"), status: :see_other
     end
   end
 

@@ -190,4 +190,34 @@ RSpec.describe "管理者の弁当一覧", :aggregate_failures, type: :system do
       expect(page).to have_current_path(admin_bento_path(bento))
     end
   end
+
+  describe "販売切替と削除" do
+    let!(:bento) { create(:bento, name: "油淋鶏弁当") }
+
+    before { visit admin_bento_path(bento) }
+
+    it "ボタン1つで非販売にして、再開できる" do
+      click_button "非販売にする"
+      expect(page).to have_css("[role=status]", text: "非販売にしました")
+
+      click_button "販売を再開する"
+      expect(page).to have_css("[role=status]", text: "販売を再開しました")
+    end
+
+    it "確認のダイアログで OK すると削除する" do
+      accept_confirm { click_button "削除する" }
+
+      expect(page).to have_css("[role=status]", text: "「油淋鶏弁当」を削除しました")
+      expect(page).to have_current_path(admin_bentos_path)
+    end
+
+    it "使われている弁当は、確認を出さずに理由を出す" do
+      create(:daily_menu, bento: bento)
+      visit admin_bento_path(bento)
+
+      click_button "削除する"
+
+      expect(page).to have_css("[role=alert]", text: "献立か注文で使われているため削除できません")
+    end
+  end
 end

@@ -22,7 +22,9 @@ Rails.application.routes.draw do
     get "login" => "sessions#new"
     post "login" => "sessions#create"
     delete "logout" => "sessions#destroy"
-    resources :bentos, except: :destroy
+    resources :bentos do
+      resource :sale, only: :update, module: :bentos
+    end
     resources :delivery_areas, only: %i[index new create]
     resources :daily_menus, only: %i[index new create]
     resources :orders, only: :index

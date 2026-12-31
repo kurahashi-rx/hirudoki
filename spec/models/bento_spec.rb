@@ -205,4 +205,24 @@ RSpec.describe Bento do
       end
     end
   end
+
+  describe "削除" do
+    let!(:bento) { create(:bento) }
+
+    it "献立で使われていなければ消せる" do
+      expect { bento.destroy }.to change(described_class, :count).by(-1)
+    end
+
+    it "献立が1件でもあれば、注文がなくても消せない" do
+      create(:daily_menu, bento: bento)
+
+      expect { bento.destroy }.not_to change(described_class, :count)
+    end
+
+    it "キャンセル済みの注文しかなくても消せない" do
+      create(:order, daily_menu: create(:daily_menu, bento: bento), status: "canceled")
+
+      expect { bento.destroy }.not_to change(described_class, :count)
+    end
+  end
 end

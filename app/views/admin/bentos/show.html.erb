@@ -22,7 +22,18 @@
     <dd class="break-words whitespace-pre-wrap"><%= @bento.description.presence || t(".no_description") %></dd>
   </dl>
 
-  <%= render "shared/primary_link", text: t(".edit"), path: edit_admin_bento_path(@bento) %>
+  <% button_class = "min-h-11 w-full cursor-pointer rounded-lg border-2 border-gray-900 font-bold" %>
+
+  <%= button_to t(@bento.on_sale? ? ".stop_sale" : ".resume_sale"), admin_bento_sale_path(@bento),
+        method: :patch, params: { on_sale: !@bento.on_sale? }, class: button_class %>
+
+  <div class="grid grid-cols-2 gap-4">
+    <%= render "shared/primary_link", text: t(".edit"), path: edit_admin_bento_path(@bento) %>
+    <%# 削除できないときは確認を出さず、押したら理由を返す %>
+    <% confirm = t(".confirm_delete", name: @bento.name) if @bento.daily_menus.none? %>
+    <%= button_to t(".delete"), admin_bento_path(@bento), method: :delete, class: button_class,
+          form: { data: { turbo_confirm: confirm } } %>
+  </div>
 
   <p>
     <%= link_to t(".back"), admin_bentos_path, class: "inline-flex min-h-11 items-center underline" %>
