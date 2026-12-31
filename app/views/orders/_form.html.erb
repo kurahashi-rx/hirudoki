@@ -1,0 +1,78 @@
+<%# locals: (order:) %>
+<% daily_menu = order.daily_menu %>
+<% bento = daily_menu.bento %>
+<% input_class = "min-h-11 w-full rounded-lg border-2 border-gray-900 bg-white px-3" %>
+<% quantities = (1..order.max_orderable_quantity).to_a %>
+<% selected = quantities.include?(order.quantity) ? order.quantity : quantities.first %>
+
+<%# ブラウザの標準の検証は使わず、サーバー側の検証の結果を出す（ADR-0005） %>
+<%= form_with model: order, url: orders_path, class: "space-y-5",
+      html: { novalidate: true }, data: { controller: "order-price" } do |f| %>
+  <%= render "shared/form_errors", record: order %>
+  <%= hidden_field_tag "order[daily_menu_id]", daily_menu.id %>
+
+  <dl class="divide-y divide-gray-300 border-b border-gray-300">
+    <% [ [ DailyMenu.human_attribute_name(:served_on), l(daily_menu.served_on, format: :month_day_weekday) ],
+         [ Bento.model_name.human, bento.name ],
+         [ t(".price"), t(".tax_excluded_price", price: number_with_delimiter(bento.price)) ] ].each do |term, description| %>
+      <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] py-1.5">
+        <dt class="text-gray-600"><%= term %></dt>
+        <dd class="break-words"><%= description %></dd>
+      </div>
+    <% end %>
+  </dl>
+
+  <div>
+    <div class="mb-1">
+      <%= f.label :quantity, class: "font-bold" %><%= render "shared/required_tag" %>
+    </div>
+    <%= f.select :quantity, quantities.map { |quantity| [ t(".quantity", count: quantity), quantity ] }, { selected: selected },
+          class: input_class, data: { order_price_target: "quantity", action: "order-price#update" },
+          aria: field_aria(order, :quantity) %>
+    <% if daily_menu.remaining < Order::MAX_QUANTITY_PER_DAY %>
+      <p class="mt-1 text-sm text-gray-600"><%= t(".remaining", count: daily_menu.remaining) %></p>
+    <% end %>
+    <%= render "shared/field_errors", record: order, attribute: :quantity, messages: quantity_error_messages(order) %>
+  </div>
+
+  <div>
+    <div class="mb-1">
+      <%= f.label :delivery_area_id, Order.human_attribute_name(:delivery_area), class: "font-bold" %><%= render "shared/required_tag" %>
+    </div>
+    <%= f.collection_select :delivery_area_id, DeliveryArea.active.ordered, :id, :name, { include_blank: t(".select_area") },
+          class: input_class, aria: field_aria(order, :delivery_area) %>
+    <%= render "shared/field_errors", record: order, attribute: :delivery_area %>
+  </div>
+
+  <div>
+    <div class="mb-1">
+      <%= f.label :delivery_address, class: "font-bold" %><%= render "shared/required_tag" %>
+    </div>
+    <%= f.text_field :delivery_address, autocomplete: "street-address", class: input_class,
+          aria: field_aria(order, :delivery_address, hint: "order_delivery_address_hint") %>
+    <p id="order_delivery_address_hint" class="mt-1 text-sm text-gray-600"><%= t(".address_hint") %></p>
+    <%= render "shared/field_errors", record: order, attribute: :delivery_address %>
+  </div>
+
+  <%# 個数ごとの金額を出しておき、選んだ個数の分だけを見せる %>
+  <% quantities.each do |quantity| %>
+    <% price = OrderPrice.new(unit_price: bento.price, quantity: quantity) %>
+    <%= tag.dl class: "divide-y divide-gray-300 border-b border-gray-300", hidden: quantity != selected,
+          data: { order_price_target: "amount", quantity: quantity } do %>
+      <% [ [ t(".subtotal"), price.subtotal ], [ t(".tax", rate: OrderPrice::TAX_RATE_PERCENT), price.tax ],
+           [ t(".total"), price.total ] ].each do |term, amount| %>
+        <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] py-1.5 last:font-bold">
+          <dt><%= term %></dt>
+          <dd><%= t(".yen", amount: number_with_delimiter(amount)) %></dd>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+  <p class="text-sm text-gray-600"><%= t(".payment") %></p>
+
+  <div class="grid grid-cols-2 gap-4">
+    <%= link_to t(".back"), menus_path(date: daily_menu.served_on),
+          class: "flex min-h-11 items-center justify-center rounded-lg border-2 border-gray-900 font-bold" %>
+    <%= render "shared/primary_submit", form: f, text: t(".submit") %>
+  </div>
+<% end %>

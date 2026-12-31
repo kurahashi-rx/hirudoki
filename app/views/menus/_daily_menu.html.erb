@@ -20,6 +20,8 @@
     <% closed = if daily_menu.deadline_passed? then t(".deadline_passed") elsif remaining.zero? then t(".sold_out") end %>
     <% if closed %>
       <p class="flex min-h-11 items-center justify-center rounded-lg border-2 border-gray-400 bg-gray-200 font-bold text-gray-600"><%= closed %></p>
+    <% else %>
+      <%= render "shared/primary_link", text: t(".order"), path: new_order_path(daily_menu_id: daily_menu.id) %>
     <% end %>
   </div>
 </li>

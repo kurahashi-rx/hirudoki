@@ -1,7 +1,7 @@
-<%# locals: (record:, attribute:) %>
+<%# locals: (record:, attribute:, messages: record.errors.full_messages_for(attribute)) %>
 <% if record.errors[attribute].any? %>
   <ul id="<%= field_errors_id(record, attribute) %>" class="mt-1 text-sm font-bold">
-    <% record.errors.full_messages_for(attribute).each do |message| %>
+    <% messages.each do |message| %>
       <li><%= message %></li>
     <% end %>
   </ul>

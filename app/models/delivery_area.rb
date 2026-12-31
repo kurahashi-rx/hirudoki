@@ -16,6 +16,7 @@ class DeliveryArea < ApplicationRecord
   validates :active, inclusion: { in: [ true, false ] }
 
   scope :ordered, -> { order(:postal_code) }
+  scope :active, -> { where(active: true) }
 
   # 画面に出す郵便番号（〒150-0041）
   def postal_code_text

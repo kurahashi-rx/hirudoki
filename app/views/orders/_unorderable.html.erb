@@ -1,0 +1,8 @@
+<%# 1個も注文できないときは、入力欄を出さない %>
+<%# locals: (order:) %>
+<p role="alert" class="mb-4 rounded-lg border-2 border-gray-900 bg-gray-100 px-4 py-3 font-bold"><%= order.errors[:base].first %></p>
+<% if order.errors.of_kind?(:base, :daily_limit_reached) %>
+  <p class="mb-4"><%= t(".daily_limit", count: Order::MAX_QUANTITY_PER_DAY) %></p>
+<% end %>
+<%= render "shared/primary_link", text: t(".back"), path: menus_path %>
+<p class="mt-2"><%= link_to t(".mypage"), mypage_path, class: "inline-flex min-h-11 items-center underline" %></p>

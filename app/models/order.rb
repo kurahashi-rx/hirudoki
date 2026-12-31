@@ -36,6 +36,13 @@ class Order < ApplicationRecord
     end
   end
 
+  # 1個も注文できなければ、理由をエラーに足して false を返す
+  def check_orderable
+    reason = unorderable_reason
+    errors.add(:base, reason, date: I18n.l(daily_menu.served_on, format: :month_day_weekday)) if reason
+    reason.nil?
+  end
+
   # 今注文できる個数の上限
   def max_orderable_quantity
     [ daily_menu.remaining, quantity_left_on_day ].min
@@ -64,12 +71,7 @@ class Order < ApplicationRecord
   def daily_menu_must_be_orderable
     return unless daily_menu
 
-    reason = unorderable_reason
-    if reason
-      errors.add(:base, reason, date: I18n.l(daily_menu.served_on, format: :month_day_weekday))
-    elsif !errors.include?(:quantity)
-      quantity_must_be_within_limits
-    end
+    quantity_must_be_within_limits if check_orderable && !errors.include?(:quantity)
   end
 
   def quantity_must_be_within_limits

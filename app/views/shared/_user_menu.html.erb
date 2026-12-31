@@ -1,5 +1,6 @@
 <%# 利用者の画面のメニュー。作成済みの画面だけを載せるので、画面を作ったら links に足す %>
-<% menus = { "menus" => [ t(".menus"), menus_path ] } %>
+<%# 注文の画面でも「献立」を今いる場所にする %>
+<% menus = { (controller_name == "orders" ? "orders" : "menus") => [ t(".menus"), menus_path ] } %>
 <% links = if current_user
      { "mypage" => [ t(".mypage"), mypage_path ], **menus }
    else

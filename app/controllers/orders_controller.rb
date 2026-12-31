@@ -1,0 +1,41 @@
+# 利用者の手動の注文
+class OrdersController < ApplicationController
+  before_action :require_user
+  before_action :set_daily_menu
+
+  def new
+    @order = Order.new(user: current_user, daily_menu: @daily_menu, quantity: 1, **last_destination)
+    # 1個も注文できないときは、理由をエラーに入れて、入力欄の代わりに出す
+    @order.check_orderable
+  end
+
+  def create
+    @order = Order.new(order_params.merge(user: current_user, daily_menu: @daily_menu))
+
+    if @order.place
+      redirect_to mypage_path, notice: t(".success")
+    else
+      # Turbo はステータスが 422 のときに、フォームの再表示を画面に反映する
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  private
+    def order_params
+      params.expect(order: %i[quantity delivery_area_id delivery_address])
+    end
+
+    # 画面を開くときはクエリ、送信するときはフォームの値で受け取る。なければ 404
+    def set_daily_menu
+      id = action_name == "new" ? params[:daily_menu_id] : params.dig(:order, :daily_menu_id)
+      @daily_menu = DailyMenu.find(id.to_s)
+    end
+
+    # 配達先の初期値は、直近の注文の値。無効になったエリアは選ばない
+    def last_destination
+      last = current_user.orders.order(created_at: :desc, id: :desc).first
+      return {} unless last
+
+      { delivery_area: (last.delivery_area if last.delivery_area.active?), delivery_address: last.delivery_address }
+    end
+end

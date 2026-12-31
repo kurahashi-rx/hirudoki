@@ -1,2 +1,5 @@
 <% content_for :title, t(".title") %>
+<div class="mb-4">
+  <%= render "shared/primary_link", text: t(".order"), path: menus_path %>
+</div>
 <p class="break-words"><%= t(".name", name: current_user.name) %></p>

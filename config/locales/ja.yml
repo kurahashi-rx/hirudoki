@@ -152,11 +152,37 @@ ja:
       tax_excluded: （税抜）
       deadline_passed: 締切を過ぎました
       sold_out: 売り切れ
+      order: 注文する
+
+  orders:
+    new:
+      title: 注文
+    create:
+      success: 注文しました
+    unorderable:
+      daily_limit: "1人が注文できるのは、同じ日に%{count}個までです。"
+      back: 献立一覧へ戻る
+      mypage: マイページで注文を確かめる
+    form:
+      price: 価格
+      tax_excluded_price: "%{price}円（税抜）"
+      quantity: "%{count}個"
+      remaining: "残り%{count}個"
+      select_area: 選択してください
+      address_hint: 番地、建物名、部屋番号まで
+      subtotal: 小計
+      tax: "消費税（%{rate}%）"
+      total: 合計
+      yen: "%{amount}円"
+      payment: お支払いは月末締めの請求書払い
+      back: 戻る
+      submit: 注文する
 
   mypage:
     show:
       title: マイページ
       name: "%{name}さん"
+      order: 注文する
 
   admin:
     base:
