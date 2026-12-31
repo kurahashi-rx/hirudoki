@@ -10,7 +10,7 @@
     <%= f.label :image, t(".image"), class: "mb-1 block font-bold" %>
     <%= render "shared/bento_image", image: bento.saved_image, variant: :large, alt: bento.name,
           shape: "aspect-4/3 w-full object-contain", placeholder: t(".image_placeholder") %>
-    <%= f.file_field :image, accept: Bento::IMAGE_TYPES.join(","), class: "mt-2 block min-h-11 w-full py-2",
+    <%= f.file_field :image, accept: Bento::IMAGE_TYPES.join(","), class: "mt-2 block w-full cursor-pointer text-sm file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border-2 file:border-gray-900 file:bg-white file:px-4 file:font-bold",
           aria: field_aria(bento, :image) %>
     <%= render "shared/field_errors", record: bento, attribute: :image %>
     <%# 再表示では選んだファイルが消える（ブラウザの制限） %>
