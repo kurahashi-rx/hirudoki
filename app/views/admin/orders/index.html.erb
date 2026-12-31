@@ -1,0 +1,9 @@
+<% content_for :title, t(".title") %>
+
+<% if @orders.empty? %>
+  <p class="py-8 text-center text-gray-600"><%= t(".empty") %></p>
+<% else %>
+  <ul class="space-y-3">
+    <%= render partial: "order", collection: @orders %>
+  </ul>
+<% end %>

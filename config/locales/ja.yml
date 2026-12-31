@@ -102,6 +102,7 @@ ja:
       bentos: 弁当
       delivery_areas: 配達エリア
       daily_menus: 献立
+      orders: 注文
     user_menu:
       button: メニュー
       label: メニュー
@@ -253,6 +254,10 @@ ja:
       delivery_area:
         active: 有効
         inactive: 無効
+    orders:
+      index:
+        title: 注文一覧
+        empty: まだ注文はありません
     daily_menus:
       index:
         title: 日別献立一覧

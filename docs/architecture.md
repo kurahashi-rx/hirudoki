@@ -1,8 +1,8 @@
 # hirudoki の構成
 
-最終更新：2026-12-31（献立一覧と注文）
+最終更新：2026-12-31（注文履歴と管理者の注文一覧）
 
-「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は献立一覧（`/menus`。`/` はログイン中ならマイページ、未ログインなら献立一覧へ移る）、注文（`/orders/new`）、利用者登録（`/signup`）、利用者のログイン（`/login`）と仮のマイページ（`/mypage`）、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）、日別献立一覧（`/admin/daily_menus`）と登録フォーム（`/admin/daily_menus/new`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面があるのは `admins`・`bentos`・`delivery_areas`・`daily_menus`・`users` で、`orders` は注文の画面と献立一覧の残数だけ（注文の履歴はまだ）。`/admin` 配下は管理者の、マイページは利用者のログインが必要。
+「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は献立一覧（`/menus`。`/` はログイン中ならマイページ、未ログインなら献立一覧へ移る）、注文（`/orders/new`）、利用者登録（`/signup`）、利用者のログイン（`/login`）、注文履歴を出すマイページ（`/mypage`）と注文の詳細（`/orders/:id`）、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）、日別献立一覧（`/admin/daily_menus`）と登録フォーム（`/admin/daily_menus/new`）、注文一覧（`/admin/orders`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面があるのは `admins`・`bentos`・`delivery_areas`・`daily_menus`・`users`・`orders`。`/admin` 配下は管理者の、マイページと注文は利用者のログインが必要。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、機能ごとの仕様は `docs/specs/` に書く。
 構成を変えたら、この資料も同じコミットで直す。
 
@@ -126,7 +126,7 @@ PostgreSQL の中に、用途ごとに DB（データベース）を分けてい
 | 入口の確認 | `/admin` 配下はログインが必要（ログイン画面を除く）。`Admin::BaseController` の `before_action` で確かめるので、管理画面のコントローラーはこれを継承する |
 | ログイン | `/admin/login`。`has_secure_password`（ADR-0003）で確かめ、`session[:admin_id]` に持つ。試行は同じ接続元から3分に10回まで |
 | レイアウト | ログイン後の画面は `layouts/admin`（メニュー・見出し・「管理者」タグ・ログアウト） |
-| メニュー | 弁当、配達エリア、献立を行き来する。`shared/_admin_menu`（開閉の部品は利用者と共通の `shared/_header_menu`）の `<details>` で開閉し、画面を離れるときに Stimulus の `menu_controller.js` で閉じる（ADR-0022）。新しい管理機能を作ったらリンクを足す |
+| メニュー | 弁当、配達エリア、献立、注文を行き来する。`shared/_admin_menu`（開閉の部品は利用者と共通の `shared/_header_menu`）の `<details>` で開閉し、画面を離れるときに Stimulus の `menu_controller.js` で閉じる（ADR-0022）。新しい管理機能を作ったらリンクを足す |
 
 ## シード
 
