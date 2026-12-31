@@ -76,8 +76,16 @@ ja:
       bentos: 弁当
       delivery_areas: 配達エリア
       daily_menus: 献立
+    user_menu:
+      button: メニュー
+      label: メニュー
+      mypage: マイページ
+      login: ログイン
 
   layouts:
+    application:
+      login: ログイン
+      logout: ログアウト
     admin:
       admin_tag: 管理者
       logout: ログアウト

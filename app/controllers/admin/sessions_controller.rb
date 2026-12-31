@@ -2,6 +2,8 @@
 class Admin::SessionsController < ApplicationController
   include LoginRateLimit
 
+  layout "admin_login"
+
   def new
     redirect_to admin_bentos_path if Admin.exists?(id: session[:admin_id])
   end

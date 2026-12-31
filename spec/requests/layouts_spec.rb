@@ -5,8 +5,14 @@ RSpec.describe "画面の言語", type: :request do
     response.parsed_body.at_css("html")["lang"]
   end
 
-  it "利用者側とログイン画面のレイアウトは日本語と示す" do
+  it "利用者側のレイアウトは日本語と示す" do
     get root_path
+
+    expect(page_lang).to eq("ja")
+  end
+
+  it "管理者のログイン画面のレイアウトは日本語と示す" do
+    get admin_login_path
 
     expect(page_lang).to eq("ja")
   end

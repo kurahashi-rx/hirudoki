@@ -1,0 +1,12 @@
+<%# 管理者のログイン画面。利用者のヘッダーは出さない %>
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <%= render "shared/head" %>
+
+  <body>
+    <main class="mx-auto max-w-md px-4 py-8">
+      <%= render "shared/flash" %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

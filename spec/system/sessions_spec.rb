@@ -27,4 +27,24 @@ RSpec.describe "利用者のログイン・ログアウト", :aggregate_failures
 
     expect(page).to have_current_path(mypage_path(from: "mail"))
   end
+
+  describe "ログアウト" do
+    before do
+      sign_in_as_user(user)
+      click_button "ログアウト"
+    end
+
+    it "ログイン画面に移り、文言が出る" do
+      expect(page).to have_text("ログアウトしました")
+      expect(page).to have_current_path(login_path)
+    end
+
+    it "マイページは開けなくなる" do
+      expect(page).to have_text("ログアウトしました")
+
+      visit mypage_path
+
+      expect(page).to have_text("ログインしてください")
+    end
+  end
 end

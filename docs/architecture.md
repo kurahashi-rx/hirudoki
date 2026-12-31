@@ -107,6 +107,10 @@ PostgreSQL の中に、用途ごとに DB（データベース）を分けてい
 
 エラーの文は `shared/_field_errors` で項目の下に出す。入力欄には `ApplicationHelper#field_aria` の結果を `aria:` に渡し、エラーがあるときに `aria-invalid` と、エラーの文を指す `aria-describedby` を付ける。フォームに項目を足すときは両方を書く。
 
+## 利用者の画面のレイアウト
+
+`layouts/application`。ヘッダーにメニュー（☰）・見出し（`content_for :title`）・右上の「ログイン」か「ログアウト」を出す。メニューは `shared/_user_menu` で、作成済みの画面だけを載せる（画面を作ったらリンクを足す）。管理者のログイン画面は、ヘッダーのない `layouts/admin_login`。
+
 ## 利用者のログイン
 
 | 項目 | 内容 |
@@ -122,7 +126,7 @@ PostgreSQL の中に、用途ごとに DB（データベース）を分けてい
 | 入口の確認 | `/admin` 配下はログインが必要（ログイン画面を除く）。`Admin::BaseController` の `before_action` で確かめるので、管理画面のコントローラーはこれを継承する |
 | ログイン | `/admin/login`。`has_secure_password`（ADR-0003）で確かめ、`session[:admin_id]` に持つ。試行は同じ接続元から3分に10回まで |
 | レイアウト | ログイン後の画面は `layouts/admin`（メニュー・見出し・「管理者」タグ・ログアウト） |
-| メニュー | 弁当、配達エリア、献立を行き来する。`shared/_admin_menu` の `<details>` で開閉し、画面を離れるときに Stimulus の `menu_controller.js` で閉じる（ADR-0022）。新しい管理機能を作ったらリンクを足す |
+| メニュー | 弁当、配達エリア、献立を行き来する。`shared/_admin_menu`（開閉の部品は利用者と共通の `shared/_header_menu`）の `<details>` で開閉し、画面を離れるときに Stimulus の `menu_controller.js` で閉じる（ADR-0022）。新しい管理機能を作ったらリンクを足す |
 
 ## シード
 
