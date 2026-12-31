@@ -32,10 +32,10 @@
 | 画面 | URL | 処理 | できること | ユースケース | 状態 |
 |---|---|---|---|---|---|
 | 管理者ログイン | `/admin/login` | `admin/sessions#new` | ログイン | A1 | あり |
-| 弁当一覧 | `/admin/bentos` | `admin/bentos#index` | 見る（予定：絞り込み） | A2 | あり |
-| 弁当の登録 | `/admin/bentos/new` | `admin/bentos#new` | 登録（予定：画像） | A2 | あり |
-| 弁当の詳細 | `/admin/bentos/:id` | `admin/bentos#show` | 見る、販売切替（`admin/bentos/sales#update`）、削除（`admin/bentos#destroy`） | A2 | 予定 |
-| 弁当の編集 | `/admin/bentos/:id/edit` | `admin/bentos#edit` | 編集、画像の差し替え（送信は `admin/bentos#update`） | A2 | 予定 |
+| 弁当一覧 | `/admin/bentos` | `admin/bentos#index` | 見る、弁当タイプで絞り込む | A2 | あり |
+| 弁当の登録 | `/admin/bentos/new` | `admin/bentos#new` | 登録、画像の登録 | A2 | あり |
+| 弁当の詳細 | `/admin/bentos/:id` | `admin/bentos#show` | 見る、販売切替（`admin/bentos/sales#update`）、削除（`admin/bentos#destroy`） | A2 | あり |
+| 弁当の編集 | `/admin/bentos/:id/edit` | `admin/bentos#edit` | 編集、画像の差し替え（送信は `admin/bentos#update`） | A2 | あり |
 | 配達エリア一覧 | `/admin/delivery_areas` | `admin/delivery_areas#index` | 見る（予定：有効切替、削除） | A3 | あり |
 | 配達エリアの登録 | `/admin/delivery_areas/new` | `admin/delivery_areas#new` | 登録 | A3 | あり |
 | 配達エリアの編集 | | | 編集 | A3 | 予定 |
