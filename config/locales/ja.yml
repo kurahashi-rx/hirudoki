@@ -46,6 +46,10 @@ ja:
         quantity: 個数
         delivery_area: 配達エリア
         delivery_address: 配達先住所
+      order/statuses:
+        ordered: 注文済
+        received: 受取済
+        canceled: キャンセル済
       user:
         name: 氏名
         email: メールアドレス

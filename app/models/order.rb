@@ -15,6 +15,14 @@ class Order < ApplicationRecord
   # 手動の注文だけの条件。定期注文の生成は残数を見ないので、いつも成り立つ条件と分ける
   validate :delivery_area_must_be_active, :daily_menu_must_be_orderable, on: :manual_order
 
+  # 一覧の並び。提供日の新しい順、同じ提供日は作成の新しい順
+  scope :recent_first, -> { joins(:daily_menu).order(daily_menus: { served_on: :desc }, created_at: :desc, id: :desc) }
+
+  # 画面に出すステータスの表示名
+  def status_text
+    self.class.human_attribute_name("statuses.#{status}")
+  end
+
   # 手動の注文。同時に送られても残数と1日の合計を超えないように、行をロックしてから確かめる。
   # 利用者の行は、同じ日の別の弁当への同時注文を止める
   def place

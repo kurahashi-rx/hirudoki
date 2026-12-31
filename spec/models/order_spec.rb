@@ -231,4 +231,25 @@ RSpec.describe Order, :aggregate_failures do
       expect(order.update(status: "received")).to be(true)
     end
   end
+
+  describe ".recent_first（R3）" do
+    def order_on(date, created_at:)
+      daily_menu = DailyMenu.find_by(served_on: date) || create(:daily_menu, served_on: date)
+      create(:order, daily_menu: daily_menu, created_at: created_at)
+    end
+
+    it "提供日の新しい順に並べる。後から作った注文でも、提供日が前なら下" do
+      later_menu = order_on(Date.new(2027, 1, 7), created_at: 2.days.ago)
+      earlier_menu = order_on(Date.new(2027, 1, 6), created_at: 1.day.ago)
+
+      expect(described_class.recent_first).to eq([ later_menu, earlier_menu ])
+    end
+
+    it "同じ提供日なら、後から作った注文が上" do
+      new_order = order_on(Date.new(2027, 1, 6), created_at: 1.day.ago)
+      old_order = order_on(Date.new(2027, 1, 6), created_at: 2.days.ago)
+
+      expect(described_class.recent_first).to eq([ new_order, old_order ])
+    end
+  end
 end
