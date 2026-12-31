@@ -15,6 +15,7 @@ Rails.application.routes.draw do
   get "signup" => "users#new"
   post "signup" => "users#create"
   get "mypage" => "mypage#show"
+  get "menus" => "menus#index"
 
   namespace :admin do
     get "login" => "sessions#new"

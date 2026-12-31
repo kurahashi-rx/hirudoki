@@ -10,24 +10,24 @@ RSpec.describe "利用者の画面の共通ヘッダー", :aggregate_failures, t
   end
 
   describe "未ログイン" do
-    it "トップページに、見出しと「ログイン」を出す" do
-      visit root_path
+    it "献立一覧に、見出しと「ログイン」を出す" do
+      visit menus_path
 
-      expect(page).to have_css("header h1", text: "ひるどき")
+      expect(page).to have_css("header h1", text: "献立一覧")
       expect(page).to have_css("header a", exact_text: "ログイン")
       expect(page).to have_no_button("ログアウト")
     end
 
-    it "メニューにはログインと利用者登録を載せ、今いる画面に印を付ける" do
+    it "メニューには献立、ログイン、利用者登録を載せ、今いる画面に印を付ける" do
       visit login_path
       open_menu
 
-      expect(menu_links).to eq([ "ログイン", "利用者登録" ])
+      expect(menu_links).to eq([ "献立", "ログイン", "利用者登録" ])
       expect(page).to have_css("header nav a[aria-current='page']", exact_text: "ログイン")
     end
 
     it "右上の「ログイン」でログイン画面へ移る" do
-      visit root_path
+      visit menus_path
 
       within("header") { click_link "ログイン" }
 
@@ -45,11 +45,11 @@ RSpec.describe "利用者の画面の共通ヘッダー", :aggregate_failures, t
       expect(page).to have_no_css("header a", exact_text: "ログイン")
     end
 
-    it "メニューにはマイページだけを載せる" do
-      visit root_path
+    it "メニューにはマイページと献立を載せる" do
+      visit menus_path
       open_menu
 
-      expect(menu_links).to eq([ "マイページ" ])
+      expect(menu_links).to eq([ "マイページ", "献立" ])
       click_link "マイページ"
       expect(page).to have_current_path(mypage_path)
     end

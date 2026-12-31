@@ -1,8 +1,9 @@
 <%# 利用者の画面のメニュー。作成済みの画面だけを載せるので、画面を作ったら links に足す %>
+<% menus = { "menus" => [ t(".menus"), menus_path ] } %>
 <% links = if current_user
-     { "mypage" => [ t(".mypage"), mypage_path ] }
+     { "mypage" => [ t(".mypage"), mypage_path ], **menus }
    else
-     { "sessions" => [ t(".login"), login_path ], "users" => [ t(".signup"), signup_path ] }
+     { **menus, "sessions" => [ t(".login"), login_path ], "users" => [ t(".signup"), signup_path ] }
    end %>
 
 <%= render "shared/header_menu", button: t(".button"), label: t(".label"), links: links %>

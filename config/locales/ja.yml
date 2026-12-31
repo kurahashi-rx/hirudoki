@@ -4,6 +4,7 @@ ja:
     formats:
       month_day_weekday: "%-m月%-d日（%a）"
       long_with_weekday: "%Y年%-m月%-d日（%a）"
+      slash_weekday: "%-m/%-d（%a）"
 
   activerecord:
     models:
@@ -99,6 +100,7 @@ ja:
       button: メニュー
       label: メニュー
       mypage: マイページ
+      menus: 献立
       login: ログイン
       signup: 利用者登録
 
@@ -134,6 +136,22 @@ ja:
       login: ログイン
     create:
       success: 利用者登録しました
+
+  menus:
+    index:
+      title: 献立一覧
+      today: 今日
+      all: すべて
+      heading: "%{date}の献立　締切 %{date}%{hour}:00"
+      empty: この日の献立はまだありません
+      empty_type: "この日の%{type}の献立はありません"
+    daily_menu:
+      image: 画像
+      remaining: "残り %{count}個"
+      price: "%{price}円"
+      tax_excluded: （税抜）
+      deadline_passed: 締切を過ぎました
+      sold_out: 売り切れ
 
   mypage:
     show:

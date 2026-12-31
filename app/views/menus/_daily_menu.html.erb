@@ -1,0 +1,25 @@
+<%# locals: (daily_menu:, ordered_quantities:, daily_menu_counter: nil, daily_menu_iteration: nil) %>
+<% bento = daily_menu.bento %>
+<% remaining = daily_menu.remaining(ordered_quantities.fetch(daily_menu.id, 0)) %>
+<li class="flex gap-3 rounded-xl border-2 border-gray-900 p-3">
+  <%# 画像は M3。今は枠だけ %>
+  <div class="flex size-22 shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-gray-200 text-sm text-gray-600">
+    <%= t(".image") %>
+  </div>
+
+  <div class="min-w-0 flex-1 space-y-1">
+    <h3 class="font-bold break-words"><%= bento.name %></h3>
+    <p class="flex flex-wrap items-center gap-2 text-sm">
+      <%= render "shared/tag", text: bento.bento_type_text %>
+      <%= t(".remaining", count: remaining) %>
+    </p>
+    <p>
+      <%= t(".price", price: number_with_delimiter(bento.price)) %><span class="text-sm text-gray-600"><%= t(".tax_excluded") %></span>
+    </p>
+    <%# 締切と売り切れの両方なら、締切を出す %>
+    <% closed = if daily_menu.deadline_passed? then t(".deadline_passed") elsif remaining.zero? then t(".sold_out") end %>
+    <% if closed %>
+      <p class="flex min-h-11 items-center justify-center rounded-lg border-2 border-gray-400 bg-gray-200 font-bold text-gray-600"><%= closed %></p>
+    <% end %>
+  </div>
+</li>

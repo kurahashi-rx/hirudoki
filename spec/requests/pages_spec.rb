@@ -2,11 +2,18 @@ require "rails_helper"
 
 RSpec.describe "Pages", type: :request do
   describe "GET /" do
-    it "サイト名を表示する", :aggregate_failures do
+    it "ログインしていなければ、献立一覧へ移る" do
       get root_path
 
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include("ひるどき")
+      expect(response).to redirect_to(menus_path)
+    end
+
+    it "ログイン中は、マイページへ移る" do
+      sign_in_as_user(create(:user))
+
+      get root_path
+
+      expect(response).to redirect_to(mypage_path)
     end
   end
 end

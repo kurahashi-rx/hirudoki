@@ -1,0 +1,37 @@
+<% content_for :title, t(".title") %>
+<%# 日付やタイプを押しても、見ている位置を保ったまま描き直す（ADR-0026） %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% chip_class = "flex min-h-11 shrink-0 items-center rounded-full border border-gray-900 px-3 text-sm aria-[current]:bg-gray-900 aria-[current]:font-bold aria-[current]:text-white" %>
+
+<p class="font-bold"><%= DailyMenu.human_attribute_name(:served_on) %></p>
+<div class="mt-1 mb-3 flex gap-2 overflow-x-auto pb-1">
+  <% @dates.each do |date| %>
+    <%= link_to menus_path(date: date, type: @bento_type), data: { turbo_action: "replace" },
+          aria: { current: ("date" if date == @date) }, class: chip_class do %>
+      <%= t(".today") if date == Date.current %> <%= l(date, format: :slash_weekday) %>
+    <% end %>
+  <% end %>
+</div>
+
+<p class="font-bold"><%= Bento.human_attribute_name(:bento_type) %></p>
+<div class="mt-1 mb-3 flex flex-wrap gap-2">
+  <% [ nil, *Bento.bento_types.keys ].each do |type| %>
+    <%= link_to type ? Bento.human_attribute_name("bento_types.#{type}") : t(".all"),
+          menus_path(date: @date, type: type), data: { turbo_action: "replace" },
+          aria: { current: ("true" if type == @bento_type) }, class: chip_class %>
+  <% end %>
+</div>
+
+<h2 class="text-sm text-gray-600">
+  <%= t(".heading", date: l(@date, format: :month_day_weekday), hour: DailyMenu::DEADLINE_HOUR) %>
+</h2>
+
+<% if @daily_menus.empty? %>
+  <p class="mt-3">
+    <%= @bento_type ? t(".empty_type", type: Bento.human_attribute_name("bento_types.#{@bento_type}")) : t(".empty") %>
+  </p>
+<% else %>
+  <ul class="mt-3 space-y-3">
+    <%= render partial: "daily_menu", collection: @daily_menus, locals: { ordered_quantities: @ordered_quantities } %>
+  </ul>
+<% end %>
