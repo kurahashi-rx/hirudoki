@@ -53,6 +53,17 @@ RSpec.describe "利用者登録", :aggregate_failures, type: :request do
       expect(response).to have_http_status(422)
       expect(session[:user_id]).to be_nil
     end
+
+    # 画面のフォームは文字列しか送らないが、JSON では数値や真偽値を送れる（common C2）
+    [ 12_345_678, true, 1.5 ].each do |value|
+      it "パスワードに #{value.inspect} を送られても 500 にしない" do
+        body = { user: valid_params.merge(password: value, password_confirmation: value) }
+
+        post signup_path, params: body.to_json, headers: { "CONTENT_TYPE" => "application/json" }
+
+        expect(response).not_to have_http_status(:internal_server_error)
+      end
+    end
   end
 
   describe "ログイン済み" do

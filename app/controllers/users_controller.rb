@@ -17,7 +17,8 @@ class UsersController < ApplicationController
   end
 
   private
+    # JSON では数値や真偽値も送れる。has_secure_password は文字列でないと 500 になるので、そろえる
     def user_params
-      params.expect(user: %i[name email phone_number password password_confirmation])
+      params.expect(user: %i[name email phone_number password password_confirmation]).transform_values(&:to_s)
     end
 end

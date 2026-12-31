@@ -8,6 +8,14 @@ RSpec.describe "利用者のログイン・ログアウト", :aggregate_failures
   end
 
   describe "POST /login" do
+    # ブラウザの email の欄は前後の空白を除いて送るので、サーバー側はここで確かめる
+    it "メールアドレスに大文字や前後の空白があってもログインできる" do
+      log_in(email: "  #{user.email.upcase} ")
+
+      expect(response).to redirect_to(mypage_path)
+      expect(session[:user_id]).to eq(user.id)
+    end
+
     it "ログインを求められて来たときは、開こうとした画面へ移る" do
       get mypage_path(from: "mail")
 
@@ -74,6 +82,15 @@ RSpec.describe "利用者のログイン・ログアウト", :aggregate_failures
       log_in
 
       sign_in_as_admin(create(:admin))
+      get mypage_path
+
+      expect(response).to redirect_to(login_path)
+    end
+
+    it "管理者のログアウトをすると、利用者のログインは切れる" do
+      log_in
+
+      delete admin_logout_path
       get mypage_path
 
       expect(response).to redirect_to(login_path)
