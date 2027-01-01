@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>配達エリア（A3）M2 ワイヤーフレーム</title>
+<title>配達エリア（A3）ワイヤーフレーム</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding: 16px; background: #eee; color: #111; font-family: sans-serif; line-height: 1.5; }
@@ -36,11 +36,21 @@
   .card p { margin: 4px 0; }
   .field { margin-bottom: 20px; }
   .box { min-height: 44px; border: 2px solid #111; border-radius: 8px; margin-top: 4px; }
+  .box.val { display: flex; align-items: center; padding: 0 12px; }
+  .acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .acts .btn { font-size: 14px; }
+  .flash { margin-bottom: 16px; padding: 12px 16px; border: 2px solid #ccc; border-radius: 8px; }
+  .flash.alert { border-color: #111; background: #eee; font-weight: bold; }
+  .dialog { position: absolute; left: 24px; right: 24px; top: 150px; padding: 16px; background: #fff; border: 1px solid #777; border-radius: 8px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); }
+  .clip { overflow: hidden; }
+  .m3 { margin-top: 40px; padding-top: 16px; border-top: 2px solid #111; }
   .hint, .note { font-size: 13px; color: #444; }
 </style>
 </head>
 <body>
-<h1>配達エリア（A3）M2：共通ヘッダーのメニュー</h1>
+<h1>配達エリア（A3）</h1>
+<p class="note">1〜3 は M2（実装済み）、4〜8 は M3。</p>
+<h2>M2：共通ヘッダーのメニュー</h2>
 <p class="note">新しいのは、ヘッダー左のメニューボタン（☰）だけ。押すとメニューが開き、もう一度押すと閉じる。一覧とフォームは弁当の画面と同じ形で、流れを確かめるために置いた。黒塗りのボタンとメニューのリンクを押すと、行き先の画面へ動く。</p>
 
 <div class="screens">
@@ -85,6 +95,85 @@
       <div class="main"><p class="note">開いたメニューは、画面の上に重なる</p><div style="height:150px"></div></div>
     </div>
   </section>
+</div>
+
+<h2 class="m3">M3：編集、有効／無効の切替、削除</h2>
+<p class="note">一覧のカードにボタンを3つ足す。「編集する」だけが別の画面へ移り、切替と削除は一覧に戻る。見本では、渋谷区神南に注文があり、ほかの2件は使われていない。</p>
+
+<div class="screens">
+  <section id="m3-areas">
+    <h2>4. 配達エリア一覧</h2>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a href="#bentos">弁当</a><a href="#m3-areas" aria-current="page">配達エリア</a><a>献立</a><a>注文</a></nav></details><b>配達エリア一覧</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="main">
+        <a class="btn" href="#new">＋ 配達エリアを登録する</a>
+        <div class="card off"><b>港区南青山</b><p>〒107-0062</p><span class="tag">無効</span><div class="acts"><a class="btn sub">有効にする</a><a class="btn sub" href="#m3-edit">編集する</a><a class="btn sub" href="#m3-confirm">削除する</a></div></div>
+        <div class="card"><b>渋谷区神南</b><p>〒150-0041</p><span class="tag">有効</span><div class="acts"><a class="btn sub" href="#m3-toggled">無効にする</a><a class="btn sub" href="#m3-edit">編集する</a><a class="btn sub" href="#m3-refused">削除する</a></div></div>
+        <div class="card"><b>渋谷区宇田川町</b><p>〒150-0042</p><span class="tag">有効</span><div class="acts"><a class="btn sub" href="#m3-toggled">無効にする</a><a class="btn sub" href="#m3-edit">編集する</a><a class="btn sub" href="#m3-confirm">削除する</a></div></div>
+      </div>
+    </div>
+    <p class="note">カードそのものは押せない。ボタンは、よく使う順に左から並べる。左のボタンは、有効なら「無効にする」、無効なら「有効にする」。</p>
+  </section>
+
+  <section id="m3-edit">
+    <h2>5. 配達エリアの編集</h2>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a href="#bentos">弁当</a><a href="#m3-areas" aria-current="true">配達エリア</a><a>献立</a><a>注文</a></nav></details><b>配達エリアの編集</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="main">
+        <div class="field"><b>エリア名</b> <span class="tag">必須</span><div class="box val">渋谷区神南</div></div>
+        <div class="field"><b>郵便番号</b> <span class="tag">必須</span><div class="box val">1500041</div><div class="hint">7桁の数字。ハイフンはあってもなくてもよい</div></div>
+        <div class="field">☑ 有効にする（オフにすると利用者の選択肢に出ない）</div>
+        <div class="pair"><a class="btn sub" href="#m3-areas">キャンセル</a><a class="btn" href="#m3-areas">更新する</a></div>
+      </div>
+    </div>
+    <p class="note">登録と同じフォームに、今の値が入っている。更新すると一覧へ移り「配達エリアを更新しました」と出す。エラーの出方は登録と同じ。</p>
+  </section>
+
+  <section id="m3-toggled">
+    <h2>6. 「無効にする」を押したあと</h2>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a href="#bentos">弁当</a><a href="#m3-areas" aria-current="page">配達エリア</a><a>献立</a><a>注文</a></nav></details><b>配達エリア一覧</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="main">
+        <div class="flash">「渋谷区神南」を無効にしました</div>
+        <a class="btn" href="#new">＋ 配達エリアを登録する</a>
+        <div class="card off"><b>港区南青山</b><p>〒107-0062</p><span class="tag">無効</span><div class="acts"><a class="btn sub">有効にする</a><a class="btn sub" href="#m3-edit">編集する</a><a class="btn sub" href="#m3-confirm">削除する</a></div></div>
+        <div class="card off"><b>渋谷区神南</b><p>〒150-0041</p><span class="tag">無効</span><div class="acts"><a class="btn sub">有効にする</a><a class="btn sub" href="#m3-edit">編集する</a><a class="btn sub" href="#m3-refused">削除する</a></div></div>
+        <div class="card"><b>渋谷区宇田川町</b><p>〒150-0042</p><span class="tag">有効</span><div class="acts"><a class="btn sub" href="#m3-toggled">無効にする</a><a class="btn sub" href="#m3-edit">編集する</a><a class="btn sub" href="#m3-confirm">削除する</a></div></div>
+      </div>
+    </div>
+    <p class="note">一覧の先頭に戻り、結果の文を出す（J11）。有効に戻したときは「「渋谷区神南」を有効にしました」、削除したときは「「渋谷区宇田川町」を削除しました」が同じ場所に出る。</p>
+  </section>
+
+  <section id="m3-confirm">
+    <h2>7. 「削除する」を押したとき（使われていないエリア）</h2>
+    <div class="phone clip">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a href="#bentos">弁当</a><a href="#m3-areas" aria-current="page">配達エリア</a><a>献立</a><a>注文</a></nav></details><b>配達エリア一覧</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="main">
+        <a class="btn" href="#new">＋ 配達エリアを登録する</a>
+        <div class="card off"><b>港区南青山</b><p>〒107-0062</p><span class="tag">無効</span><div class="acts"><a class="btn sub">有効にする</a><a class="btn sub" href="#m3-edit">編集する</a><a class="btn sub" href="#m3-confirm">削除する</a></div></div>
+        <div class="card"><b>渋谷区神南</b><p>〒150-0041</p><span class="tag">有効</span><div class="acts"><a class="btn sub" href="#m3-toggled">無効にする</a><a class="btn sub" href="#m3-edit">編集する</a><a class="btn sub" href="#m3-refused">削除する</a></div></div>
+        <div class="card"><b>渋谷区宇田川町</b><p>〒150-0042</p><span class="tag">有効</span><div class="acts"><a class="btn sub" href="#m3-toggled">無効にする</a><a class="btn sub" href="#m3-edit">編集する</a><a class="btn sub" href="#m3-confirm">削除する</a></div></div>
+      </div>
+      <div class="dialog" role="group" aria-label="確認のダイアログ"><p>「渋谷区宇田川町」を削除しますか？</p><div class="pair"><a class="btn sub" href="#m3-areas">キャンセル</a><a class="btn" href="#m3-areas">OK</a></div></div>
+    </div>
+    <p class="note">ブラウザの標準の確認。見た目はブラウザで変わる。</p>
+  </section>
+
+  <section id="m3-refused">
+    <h2>8. 「削除する」を押したとき（注文か定期注文で使われているエリア）</h2>
+    <div class="phone">
+      <div class="head"><details><summary aria-label="メニュー">☰</summary><nav aria-label="管理メニュー"><a href="#bentos">弁当</a><a href="#m3-areas" aria-current="page">配達エリア</a><a>献立</a><a>注文</a></nav></details><b>配達エリア一覧</b><span><i class="tag">管理者</i><u>ログアウト</u></span></div>
+      <div class="main">
+        <div class="flash alert">「渋谷区神南」は注文か定期注文で使われているため削除できません。配達をやめる場合は「無効にする」を押してください</div>
+        <a class="btn" href="#new">＋ 配達エリアを登録する</a>
+        <div class="card off"><b>港区南青山</b><p>〒107-0062</p><span class="tag">無効</span><div class="acts"><a class="btn sub">有効にする</a><a class="btn sub" href="#m3-edit">編集する</a><a class="btn sub" href="#m3-confirm">削除する</a></div></div>
+        <div class="card"><b>渋谷区神南</b><p>〒150-0041</p><span class="tag">有効</span><div class="acts"><a class="btn sub" href="#m3-toggled">無効にする</a><a class="btn sub" href="#m3-edit">編集する</a><a class="btn sub" href="#m3-refused">削除する</a></div></div>
+        <div class="card"><b>渋谷区宇田川町</b><p>〒150-0042</p><span class="tag">有効</span><div class="acts"><a class="btn sub" href="#m3-toggled">無効にする</a><a class="btn sub" href="#m3-edit">編集する</a><a class="btn sub" href="#m3-confirm">削除する</a></div></div>
+      </div>
+    </div>
+    <p class="note">確認は出さず、一覧の先頭に戻って理由を出す（J11）。すでに無効のエリアなら、「配達をやめる場合は」から後ろは出さない。</p>
+  </section>
+
 </div>
 </body>
 </html>
