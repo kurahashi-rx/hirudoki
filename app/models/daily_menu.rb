@@ -5,14 +5,18 @@ class DailyMenu < ApplicationRecord
   ORDERABLE_DAYS_AHEAD = 14
 
   belongs_to :bento
-  has_many :orders
+  # 注文が1件でもあれば削除できない。キャンセル済みの注文も数える（課題 3-7）
+  has_many :orders, dependent: :restrict_with_error
 
   validates :served_on, presence: true
   validates :max_quantity, presence: true,
                            numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 1000,
                                            allow_blank: true }
-  # 提供日の範囲と販売中かどうかは登録のときだけ確かめる。非販売になった献立や過ぎた日の献立を、あとで更新できるようにする
-  validate :served_on_must_be_registrable, :bento_must_be_on_sale, on: :create
+  # 提供日の範囲は登録のときだけ、販売中かどうかは弁当を選んだときだけ確かめる。
+  # 過ぎた日の献立や非販売になった献立を、あとで更新できるようにする
+  validate :served_on_must_be_registrable, on: :create
+  validate :bento_must_not_change_when_ordered, on: :update, if: :will_save_change_to_bento_id?
+  validate :bento_must_be_on_sale, if: :will_save_change_to_bento_id?
   # ほかのエラーがあるかを見るので、最後に確かめる
   validate :bento_type_must_be_unique_on_served_on
 
@@ -50,8 +54,15 @@ class DailyMenu < ApplicationRecord
     errors.add(:served_on, :not_registrable)
   end
 
+  # 注文は弁当を献立から辿るので、変えると、利用者が頼んだ弁当があとから変わる
+  def bento_must_not_change_when_ordered
+    errors.add(:bento, :used_in_orders) if bento && orders.exists?
+  end
+
   def bento_must_be_on_sale
-    errors.add(:bento, :off_sale) if bento && !bento.on_sale
+    return if errors.include?(:bento)
+
+    errors.add(:bento, :off_sale) unless bento.on_sale
   end
 
   # DB の制約はなく、モデルの検証だけで守る（ADR-0027）

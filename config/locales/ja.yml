@@ -74,7 +74,8 @@ ja:
               not_registrable: は今日から翌月末までの日付にしてください
             bento:
               off_sale: は非販売のため選べません
-              same_type_taken: は、同じ提供日に同じ弁当タイプの献立があるため登録できません
+              same_type_taken: は、同じ提供日に同じ弁当タイプの献立があるため選べません
+              used_in_orders: 注文があるため変えられません
         delivery_area:
           attributes:
             postal_code:

@@ -129,7 +129,7 @@ RSpec.describe DailyMenu, :aggregate_failures do
 
       expect(errors_on(daily_menu, :bento)).to eq([ :same_type_taken ])
       expect(daily_menu.errors.full_messages)
-        .to eq([ "弁当は、同じ提供日に同じ弁当タイプの献立があるため登録できません" ])
+        .to eq([ "弁当は、同じ提供日に同じ弁当タイプの献立があるため選べません" ])
     end
 
     it "同じ弁当をもう一度でも、エラーは1件だけ" do
@@ -159,6 +159,86 @@ RSpec.describe DailyMenu, :aggregate_failures do
       travel_to 1.day.from_now
 
       expect(daily_menu.reload.update(max_quantity: 10)).to be(true)
+    end
+  end
+
+  describe "編集" do
+    let(:daily_menu) { create(:daily_menu) }
+
+    it "注文がなければ、同じタイプの販売中の別の弁当に変えられる" do
+      other = create(:bento)
+
+      expect(daily_menu.update(bento: other)).to be(true)
+      expect(daily_menu.reload.bento).to eq(other)
+    end
+
+    it "何も変えなくても保存できる" do
+      expect(daily_menu.update(bento_id: daily_menu.bento_id, max_quantity: daily_menu.max_quantity)).to be(true)
+    end
+
+    it "別の非販売の弁当へは、今の弁当が非販売でも変えられない" do
+      daily_menu.bento.update!(on_sale: false)
+      daily_menu.bento_id = create(:bento, :off_sale).id
+
+      expect(errors_on(daily_menu, :bento)).to eq([ :off_sale ])
+    end
+
+    [ nil, 0 ].each do |id|
+      it "弁当が #{id.inspect} なら1件だけのエラー" do
+        daily_menu.bento_id = id
+
+        daily_menu.validate
+        expect(daily_menu.errors.full_messages).to eq([ "弁当を入力してください" ])
+      end
+    end
+
+    it "同じ日に登録済みの、別のタイプの弁当へは変えられない" do
+      create(:daily_menu, bento: create(:bento, :western))
+      daily_menu.bento = create(:bento, :western)
+
+      expect(errors_on(daily_menu, :bento)).to eq([ :same_type_taken ])
+    end
+
+    describe "注文があるとき" do
+      it "キャンセル済みの1件だけでも、弁当は変えられない" do
+        create(:order, daily_menu: daily_menu, status: "canceled")
+        daily_menu.bento = create(:bento)
+
+        expect(errors_on(daily_menu, :bento)).to eq([ :used_in_orders ])
+      end
+
+      it "非販売の弁当に変えようとしても、エラーは1件だけ" do
+        create(:order, daily_menu: daily_menu)
+        daily_menu.bento = create(:bento, :off_sale)
+
+        expect(errors_on(daily_menu, :bento)).to eq([ :used_in_orders ])
+      end
+
+      it "提供数上限は、注文済みの個数より小さくもでき、残数は0になる" do
+        order = create(:order, daily_menu: daily_menu, quantity: 3)
+
+        expect(daily_menu.update(bento_id: daily_menu.bento_id, max_quantity: 2)).to be(true)
+        expect(daily_menu.remaining).to eq(0)
+        expect(order.reload.quantity).to eq(3)
+      end
+    end
+  end
+
+  describe "削除" do
+    let!(:daily_menu) { create(:daily_menu) }
+
+    it "注文がなければ、過ぎた日でも削除できる" do
+      travel_to 1.day.from_now
+
+      expect { daily_menu.destroy }.to change(described_class, :count).by(-1)
+    end
+
+    %w[ordered canceled].each do |status|
+      it "#{status} の注文が1件でもあれば削除できない" do
+        create(:order, daily_menu: daily_menu, status: status)
+
+        expect { expect(daily_menu.destroy).to be(false) }.not_to change(described_class, :count)
+      end
     end
   end
 
