@@ -42,3 +42,4 @@
 | [0031](0031-lock-rows-when-placing-orders.md) | 手動の注文は、利用者と献立の行をロックしてから残数と合計を確かめる | 承認済み |
 | [0032](0032-scope-user-records-through-current-user.md) | 利用者のデータは current_user から探し、他人のものは 404 にする | 承認済み |
 | [0033](0033-lock-bento-type-used-in-daily-menus.md) | 献立で使われている弁当は、弁当タイプを変えられなくする | 承認済み |
+| [0034](0034-allow-editing-delivery-areas-in-use.md) | 使われている配達エリアも、名前と郵便番号を変えられるようにする | 承認済み |
