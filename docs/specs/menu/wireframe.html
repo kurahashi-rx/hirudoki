@@ -135,7 +135,7 @@
     </div>
     <p class="note">弁当を選ばず、上限に1001を入れた例。入力した値は残る。</p>
   </section>
-  <h2 class="m3">ここから下は M3 の案（M2 では作らない）</h2>
+  <h2 class="m3">ここから下は M3（編集と削除）</h2>
   <section id="m3-list">
     <h2>5. 一覧の行に「変更する」が付く</h2>
     <div class="phone">
@@ -145,7 +145,7 @@
         <div class="day"><h3>1月20日（水）</h3><ul><li><span class="tag">和食</span><div>鮭の塩焼き弁当<br><span class="max">上限 30</span></div><a href="#m3-ordered">変更する</a></li><li><span class="tag">洋食</span><div>ハンバーグ弁当<br><span class="max">上限 30</span></div><a href="#m3-edit">変更する</a></li><li class="off"><span class="tag">中華</span><div>酢豚弁当 <span class="tag">非販売</span><br><span class="max">上限 20</span></div><a href="#m3-edit">変更する</a></li><li class="none"><span class="tag">ヘルシー</span><div>未登録</div><a href="#new">登録する</a></li></ul></div>
       </div>
     </div>
-    <p class="note">「登録する」と同じ場所に付けるので、M2 の行の形は変わらない。過ぎた日には付けない。</p>
+    <p class="note">「登録する」と同じ場所に付けるので、M2 の行の形は変わらない。過ぎた日の献立にも付ける（「登録する」は付けない）。</p>
   </section>
   <section id="m3-edit">
     <h2>6. 変更（注文がないとき）</h2>
@@ -166,7 +166,7 @@
         <div class="del"><a class="btn sub" href="#m3-list">この献立を削除する</a></div>
       </div>
     </div>
-    <p class="note">非販売の弁当を、同じタイプの販売中の弁当に差し替えられる。削除は、押すと確かめてから消す。</p>
+    <p class="note">提供日とタイプは表示だけ。非販売の弁当を、同じタイプの販売中の弁当に差し替えられる。削除は、押すと確かめてから消す。</p>
   </section>
   <section id="m3-ordered">
     <h2>7. 変更（注文があるとき）</h2>
@@ -185,10 +185,10 @@
           <p class="hint">0〜1000の整数</p>
         </div>
         <div class="pair"><a class="btn sub" href="#next">キャンセル</a><a class="btn" href="#next">更新する</a></div>
-        <div class="del"><p class="hint">注文があるので削除できない</p></div>
+        <div class="del"><button class="btn sub" style="width:100%;font-size:16px;border-color:#999;color:#767676" disabled aria-describedby="m3-ordered-why">この献立を削除する</button><p class="hint" id="m3-ordered-why">注文があるため削除できません</p></div>
       </div>
     </div>
-    <p class="note">変えられるのは提供数上限だけ。</p>
+    <p class="note">変えられるのは提供数上限だけ。削除ボタンは押せない見た目で残し、下に理由を出す。</p>
   </section>
 </div>
 <script>
