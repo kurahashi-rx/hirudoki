@@ -28,14 +28,42 @@ RSpec.describe "管理者の配達エリア", :aggregate_failures, type: :system
       expect(find("li:not(.border-dashed)", text: "渋谷区神南")).to have_text("有効").and have_text("〒150-0041")
       expect(find("li.border-dashed", text: "港区南青山")).to have_text("無効").and have_text("〒107-0062")
     end
+  end
 
-    it "カードには、リンクもボタンもない" do
-      create(:delivery_area)
-
+  describe "編集" do
+    before do
+      create(:delivery_area, :inactive, name: "渋谷区神南", postal_code: "1500041")
       visit admin_delivery_areas_path
+      within("li", text: "渋谷区神南") { click_link "編集する" }
+    end
 
-      expect(page).to have_css("li h2")
-      expect(page).to have_no_css("li a, li button")
+    it "フォームには今の値が入っている" do
+      expect(page).to have_field("エリア名", with: "渋谷区神南")
+      expect(page).to have_field("郵便番号", with: "1500041")
+      expect(page).to have_unchecked_field(active_label)
+    end
+
+    it "直して更新すると、一覧に反映される" do
+      fill_in "エリア名", with: "渋谷区宇田川町"
+      check active_label
+      click_button "更新する"
+
+      expect(page).to have_css("[role=status]", text: "配達エリアを更新しました")
+      expect(find("li:not(.border-dashed)", text: "渋谷区宇田川町")).to have_text("有効")
+    end
+
+    it "誤った値で送ると、エラーを出して、打った値を残す" do
+      fill_in "郵便番号", with: "150-004"
+      click_button "更新する"
+
+      expect(page).to have_css("#delivery_area_postal_code_errors", text: "郵便番号は7桁の数字で入力してください")
+      expect(page).to have_field("郵便番号", with: "150-004")
+    end
+
+    it "キャンセルで一覧へ戻る" do
+      click_link "キャンセル"
+
+      expect(page).to have_current_path(admin_delivery_areas_path)
     end
   end
 

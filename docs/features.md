@@ -38,7 +38,7 @@
 | 弁当の編集 | `/admin/bentos/:id/edit` | `admin/bentos#edit` | 編集、画像の差し替え（送信は `admin/bentos#update`） | A2 | あり |
 | 配達エリア一覧 | `/admin/delivery_areas` | `admin/delivery_areas#index` | 見る（予定：有効切替（`admin/delivery_areas/activations#update`）、削除（`admin/delivery_areas#destroy`）） | A3 | あり |
 | 配達エリアの登録 | `/admin/delivery_areas/new` | `admin/delivery_areas#new` | 登録 | A3 | あり |
-| 配達エリアの編集 | `/admin/delivery_areas/:id/edit` | `admin/delivery_areas#edit` | 編集（送信は `admin/delivery_areas#update`） | A3 | 予定 |
+| 配達エリアの編集 | `/admin/delivery_areas/:id/edit` | `admin/delivery_areas#edit` | 編集（送信は `admin/delivery_areas#update`） | A3 | あり |
 | 日別献立一覧 | `/admin/daily_menus` | `admin/daily_menus#index` | 見る | A4 | あり |
 | 日別献立の登録 | `/admin/daily_menus/new` | `admin/daily_menus#new` | 登録 | A4 | あり |
 | 日別献立の編集 | | | 編集、削除 | A4 | 予定 |

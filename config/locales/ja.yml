@@ -282,12 +282,17 @@ ja:
         title: 配達エリアの登録
       create:
         success: 配達エリアを登録しました
+      edit:
+        title: 配達エリアの編集
+      update:
+        success: 配達エリアを更新しました
       form:
         postal_code_hint: 7桁の数字。ハイフンはあってもなくてもよい
         active: 有効にする（オフにすると利用者の選択肢に出ない）
       delivery_area:
         active: 有効
         inactive: 無効
+        edit: 編集する
     orders:
       index:
         title: 注文一覧

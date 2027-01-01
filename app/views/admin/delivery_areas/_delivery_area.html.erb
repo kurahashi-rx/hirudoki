@@ -2,4 +2,9 @@
   <h2 class="font-bold break-words"><%= delivery_area.name %></h2>
   <p><%= delivery_area.postal_code_text %></p>
   <%= render "shared/tag", text: t(delivery_area.active? ? ".active" : ".inactive"), dashed: !delivery_area.active? %>
+
+  <% button_class = "flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg border-2 border-gray-900 text-sm font-bold" %>
+  <div class="grid grid-cols-3 gap-2 pt-2">
+    <%= link_to t(".edit"), edit_admin_delivery_area_path(delivery_area), class: button_class %>
+  </div>
 </li>

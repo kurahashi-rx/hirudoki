@@ -1,4 +1,6 @@
 class Admin::DeliveryAreasController < Admin::BaseController
+  before_action :set_delivery_area, only: %i[edit update]
+
   def index
     @delivery_areas = DeliveryArea.ordered
   end
@@ -18,7 +20,22 @@ class Admin::DeliveryAreasController < Admin::BaseController
     end
   end
 
+  def edit
+  end
+
+  def update
+    if @delivery_area.update(delivery_area_params)
+      redirect_to admin_delivery_areas_path, notice: t(".success")
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
   private
+    def set_delivery_area
+      @delivery_area = DeliveryArea.find(params[:id])
+    end
+
     def delivery_area_params
       params.expect(delivery_area: %i[name postal_code active])
     end

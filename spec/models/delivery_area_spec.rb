@@ -123,6 +123,25 @@ RSpec.describe DeliveryArea do
     end
   end
 
+  describe "編集するときの郵便番号の重複（R9）" do
+    let!(:delivery_area) { create(:delivery_area, postal_code: "1500041") }
+
+    %w[1500041 150-0041 １５０－００４１].each do |postal_code|
+      it "自分の番号の #{postal_code} なら更新できる" do
+        expect(delivery_area.update(name: "渋谷区神南一丁目", postal_code: postal_code)).to be(true)
+      end
+    end
+
+    { "有効" => true, "無効" => false }.each do |label, active|
+      it "ほかの#{label}のエリアの番号には変えられない" do
+        create(:delivery_area, postal_code: "1500042", active: active)
+        delivery_area.update(postal_code: "150-0042")
+
+        expect(delivery_area.errors.map(&:type)).to eq([ :taken ])
+      end
+    end
+  end
+
   describe "有効フラグ" do
     it "指定しなければ有効" do
       expect(described_class.new.active).to be(true)
