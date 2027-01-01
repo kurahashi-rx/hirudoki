@@ -1,6 +1,6 @@
 # hirudoki の構成
 
-最終更新：2027-01-02（デプロイのしかたに、鍵の時間制限と止め方を追加）
+最終更新：2027-01-02（本番データの初期化の手順を追加）
 
 「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は献立一覧（`/menus`。`/` はログイン中ならマイページ、未ログインなら献立一覧へ移る）、注文（`/orders/new`）、利用者登録（`/signup`）、利用者のログイン（`/login`）、注文履歴を出すマイページ（`/mypage`）と注文の詳細（`/orders/:id`）、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、弁当の詳細（`/admin/bentos/:id`）と編集（`/admin/bentos/:id/edit`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）、編集（`/admin/delivery_areas/:id/edit`）、日別献立一覧（`/admin/daily_menus`）と登録フォーム（`/admin/daily_menus/new`）と編集（`/admin/daily_menus/:id/edit`）、注文一覧（`/admin/orders`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面があるのは `admins`・`bentos`・`delivery_areas`・`daily_menus`・`users`・`orders`。`/admin` 配下は管理者の、マイページと注文は利用者のログインが必要。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、機能ごとの仕様は `docs/specs/` に書く。
@@ -145,6 +145,38 @@ PostgreSQL の中に、用途ごとに DB（データベース）を分けてい
 bin/kamal app exec "bin/rails db:seed"
 ```
 
+## 本番データの初期化
+
+本番のデータを、シードだけの状態に戻す手順。提出の直前（評価担当者が、まっさらな状態から確かめられるように）と、荒らされたときに使う。
+
+元に戻せないので、先に Lightsail の画面でインスタンスの手動スナップショットを取り、完了を待つ。`ssh-agent` への登録は「デプロイのしかた」と同じ。次の3つを順に実行する。
+
+1. 画像を消す
+
+```bash
+bin/kamal app exec --reuse "bin/rails runner 'ActiveStorage::Attachment.order(id: :desc).each(&:purge)'"
+```
+
+画像の本体は DB ではなくディスク（`hirudoki_storage`）にあり、手順2だけではファイルが残るので、先に消す。id の大きい順にするのは、縮小した画像を元の画像より先に、その場で消すため。
+
+2. 全テーブルの行を消して、シードを入れ直す
+
+```bash
+bin/kamal app exec --reuse "env DISABLE_DATABASE_ENVIRONMENT_CHECK=1 bin/rails db:seed:replant"
+```
+
+テーブルは残り、行だけが消える。環境変数は、本番での全削除を止める Rails の安全装置を、この1回だけ外すもの。`db:seed` だけでは、画面から入れたデータや変えた値が残る。cache・queue・cable の DB も同じ対象なので、中身が空になる。
+
+3. アプリを起動し直す
+
+```bash
+bin/kamal app boot
+```
+
+手順2で Solid Queue のプロセスの登録も消えるので、登録し直させる。
+
+シードに画像はないので、終わったら弁当の画像を管理画面から登録する。
+
 ## ディレクトリの役割
 
 Rails 標準と違うところだけを書く。
@@ -170,4 +202,4 @@ Rails 標準と違うところだけを書く。
 
 ## 未決事項
 
-- 提出時のリポジトリの見せ方（公開するか、評価担当者を招待するか）。今は private
+なし
