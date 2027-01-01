@@ -66,7 +66,11 @@ class DailyMenu < ApplicationRecord
 
   # 注文は弁当を献立から辿るので、変えると、利用者が頼んだ弁当があとから変わる
   def bento_must_not_change_when_ordered
-    errors.add(:bento, :used_in_orders) if bento && ordered?
+    return unless ordered?
+
+    # 弁当の欄を出さない画面なので、「入力してください」などは出さず、この1件だけにする
+    errors.delete(:bento)
+    errors.add(:bento, :used_in_orders)
   end
 
   def bento_must_be_on_sale

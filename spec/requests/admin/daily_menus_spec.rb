@@ -297,11 +297,33 @@ RSpec.describe "管理者の日別献立", :aggregate_failures, type: :request d
         expect(error_text(:bento)).to eq("弁当は、同じ提供日に同じ弁当タイプの献立があるため選べません")
       end
 
-      [ "", "0", "99999999999999999999", [ "1" ] ].each do |bento_id|
-        it "弁当が #{bento_id.inspect} でも 500 にならず、上限も変えない" do
-          expect { patch_daily_menu(bento_id: bento_id) }.not_to change { daily_menu.reload.attributes }
-          expect(response.status).to be < 500
+      [ "", "0", "99999999999999999999", [ "1" ], { "a" => "1" } ].each do |bento_id|
+        it "弁当が #{bento_id.inspect} なら 422 で、上限も変えない" do
+          expect_to_be_invalid(bento_id: bento_id, max_quantity: "12")
         end
+      end
+
+      it "上限が配列なら 422 で、弁当も変えない" do
+        expect_to_be_invalid(bento_id: create(:bento).id, max_quantity: [ "12" ])
+      end
+
+      it "選んだ弁当が選択肢になければ、別の弁当を選んだ状態にせず、選び直してもらう" do
+        expect_to_be_invalid(bento_id: create(:bento, :off_sale).id)
+
+        expect(response.parsed_body.css("option[selected]")).to be_empty
+        expect(response.parsed_body.at_css("option").text).to eq("選択してください")
+      end
+
+      it "今の弁当が非販売でも、そのまま送れば上限を変えられる" do
+        bento.update!(on_sale: false)
+
+        expect { patch_daily_menu(max_quantity: "12") }.to change { daily_menu.reload.max_quantity }.to(12)
+      end
+
+      it "違うタイプの弁当でも、そのタイプが未登録なら更新する" do
+        western = create(:bento, :western)
+
+        expect { patch_daily_menu(bento_id: western.id) }.to change { daily_menu.reload.bento }.to(western)
       end
 
       it "上限が範囲の外なら 422 で、入れた値が残る" do

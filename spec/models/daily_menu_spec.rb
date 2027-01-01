@@ -214,6 +214,13 @@ RSpec.describe DailyMenu, :aggregate_failures do
         expect(errors_on(daily_menu, :bento)).to eq([ :used_in_orders ])
       end
 
+      it "存在しない弁当に変えようとしても、注文があることだけを伝える" do
+        create(:order, daily_menu: daily_menu)
+        daily_menu.bento_id = 0
+
+        expect(errors_on(daily_menu, :bento)).to eq([ :used_in_orders ])
+      end
+
       it "提供数上限は、注文済みの個数より小さくもでき、残数は0になる" do
         order = create(:order, daily_menu: daily_menu, quantity: 3)
 

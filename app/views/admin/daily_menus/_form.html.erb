@@ -32,7 +32,9 @@
       <div class="mb-1">
         <%= f.label :bento_id, DailyMenu.human_attribute_name(:bento), class: "font-bold" %><%= render "shared/required_tag" %>
       </div>
-      <%= f.select :bento_id, bento_options, { include_blank: (t(".select_bento") if daily_menu.new_record?) },
+      <%# 選んだ弁当が選択肢にないとき（直前に非販売になったなど）は、先頭の弁当を選んだ状態にせず、選び直してもらう %>
+      <% needs_choice = daily_menu.new_record? || bento_options.none? { |_, id| id == daily_menu.bento_id } %>
+      <%= f.select :bento_id, bento_options, { include_blank: (t(".select_bento") if needs_choice) },
             class: input_class, aria: field_aria(daily_menu, :bento) %>
       <% if bento_options.empty? %>
         <p class="mt-1 text-sm text-gray-600"><%= t(".no_bentos") %></p>
