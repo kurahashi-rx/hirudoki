@@ -37,9 +37,11 @@
 | [0026](0026-keep-scroll-position-with-turbo-morph.md) | 同じ画面で表示を切り替えるときは、Turbo のページ更新で位置を保つ | 承認済み |
 | [0027](0027-one-menu-per-bento-type-in-model.md) | 同じ提供日・同じ弁当タイプの献立は1件だけ、をモデルの検証で守る | 承認済み |
 | [0028](0028-weekends-are-serving-days.md) | 土曜・日曜も提供日とし、平日だけにするのは定期注文に限る | 承認済み |
-| [0029](0029-check-registration-conditions-on-create-only.md) | 登録できるかどうかの条件は、登録のときだけ検証する | 承認済み |
+| [0029](0029-check-registration-conditions-on-create-only.md) | 登録できるかどうかの条件は、登録のときだけ検証する | 置き換え済み（→ 0035） |
 | [0030](0030-require-user-and-server-side-return-to.md) | 利用者の画面は require_user で守り、開こうとした画面はサーバーが控える | 承認済み |
 | [0031](0031-lock-rows-when-placing-orders.md) | 手動の注文は、利用者と献立の行をロックしてから残数と合計を確かめる | 承認済み |
 | [0032](0032-scope-user-records-through-current-user.md) | 利用者のデータは current_user から探し、他人のものは 404 にする | 承認済み |
 | [0033](0033-lock-bento-type-used-in-daily-menus.md) | 献立で使われている弁当は、弁当タイプを変えられなくする | 承認済み |
 | [0034](0034-allow-editing-delivery-areas-in-use.md) | 使われている配達エリアも、名前と郵便番号を変えられるようにする | 承認済み |
+| [0035](0035-check-registration-conditions-when-chosen.md) | 登録できるかどうかの条件は、その値を選んだときに検証する | 承認済み |
+| [0036](0036-lock-bento-of-ordered-daily-menus.md) | 注文がある献立は、弁当を変えられなくする | 承認済み |
