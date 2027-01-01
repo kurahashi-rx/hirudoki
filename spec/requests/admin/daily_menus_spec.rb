@@ -6,6 +6,16 @@ RSpec.describe "管理者の日別献立", :aggregate_failures, type: :request d
   # 水曜。翌月は年をまたいで 2027年1月になる
   before { travel_to Time.zone.local(2026, 12, 30, 12, 0) }
 
+  # 献立の行をロックする SQL が、注文を調べる SQL より前に出ること
+  def expect_to_lock_before_checking_orders(&)
+    statements = []
+    record = ->(event) { statements << event.payload[:sql] }
+    ActiveSupport::Notifications.subscribed(record, "sql.active_record", &)
+
+    lock = statements.index { |sql| sql.match?(/FROM "daily_menus".*FOR UPDATE/) }
+    expect(lock).to be < statements.index { |sql| sql.include?('FROM "orders"') }
+  end
+
   describe "GET /admin/daily_menus" do
     # 選んだ日の献立の見出し
     def selected_heading
@@ -207,6 +217,127 @@ RSpec.describe "管理者の日別献立", :aggregate_failures, type: :request d
 
         expect(response).to redirect_to(admin_daily_menus_path(date: "2027-01-09"))
         expect(flash[:alert]).to eq("この日とタイプは登録できません")
+      end
+    end
+  end
+
+  describe "編集" do
+    let!(:bento) { create(:bento) }
+    let!(:daily_menu) { create(:daily_menu, served_on: "2027-01-09", bento: bento) }
+
+    def patch_daily_menu(**overrides)
+      patch admin_daily_menu_path(daily_menu),
+            params: { daily_menu: { bento_id: bento.id, max_quantity: "30" }.merge(overrides) }
+    end
+
+    def error_text(attribute)
+      response.parsed_body.at_css("#daily_menu_#{attribute}_errors")&.text.to_s.squish
+    end
+
+    def expect_to_be_invalid(**overrides)
+      expect { patch_daily_menu(**overrides) }.not_to change { daily_menu.reload.attributes }
+      expect(response).to have_http_status(422)
+    end
+
+    it "未ログインなら、画面も更新もログイン画面へ移り、変わらない" do
+      get edit_admin_daily_menu_path(daily_menu)
+      expect(response).to redirect_to(admin_login_path)
+
+      expect { patch_daily_menu(max_quantity: "5") }.not_to change { daily_menu.reload.max_quantity }
+      expect(response).to redirect_to(admin_login_path)
+    end
+
+    describe "ログイン済み" do
+      before { sign_in_as_admin(admin) }
+
+      it "弁当と上限を更新し、その提供日の一覧へ移る" do
+        other = create(:bento)
+
+        patch_daily_menu(bento_id: other.id, max_quantity: "12")
+
+        expect(daily_menu.reload).to have_attributes(bento: other, max_quantity: 12)
+        expect(response).to redirect_to(admin_daily_menus_path(date: "2027-01-09"))
+      end
+
+      it "過ぎた日の献立も、画面を開いて更新できる" do
+        travel_to Time.zone.local(2027, 1, 10, 12, 0)
+        sign_in_as_admin(admin)
+
+        get edit_admin_daily_menu_path(daily_menu)
+        expect(response).to have_http_status(200)
+
+        expect { patch_daily_menu(max_quantity: "12") }.to change { daily_menu.reload.max_quantity }.to(12)
+      end
+
+      it "提供日が送られても無視する" do
+        patch_daily_menu(served_on: "2027-01-10", max_quantity: "12")
+
+        expect(daily_menu.reload).to have_attributes(served_on: Date.new(2027, 1, 9), max_quantity: 12)
+      end
+
+      it "存在しない献立の画面と更新は 404" do
+        get edit_admin_daily_menu_path(0)
+        expect(response).to have_http_status(404)
+
+        patch admin_daily_menu_path(0), params: { daily_menu: { max_quantity: "1" } }
+        expect(response).to have_http_status(404)
+      end
+
+      it "非販売の弁当へは変えられず 422" do
+        expect_to_be_invalid(bento_id: create(:bento, :off_sale).id)
+
+        expect(error_text(:bento)).to eq("弁当は非販売のため選べません")
+      end
+
+      it "同じ日に登録済みの、別のタイプの弁当へは変えられず 422" do
+        create(:daily_menu, served_on: "2027-01-09", bento: create(:bento, :western))
+
+        expect_to_be_invalid(bento_id: create(:bento, :western).id)
+
+        expect(error_text(:bento)).to eq("弁当は、同じ提供日に同じ弁当タイプの献立があるため選べません")
+      end
+
+      [ "", "0", "99999999999999999999", [ "1" ] ].each do |bento_id|
+        it "弁当が #{bento_id.inspect} でも 500 にならず、上限も変えない" do
+          expect { patch_daily_menu(bento_id: bento_id) }.not_to change { daily_menu.reload.attributes }
+          expect(response.status).to be < 500
+        end
+      end
+
+      it "上限が範囲の外なら 422 で、入れた値が残る" do
+        expect_to_be_invalid(max_quantity: "1001")
+
+        expect(response.parsed_body.at_css("#daily_menu_max_quantity")["value"]).to eq("1001")
+      end
+
+      it "上限に NUL 文字を含むと 422 で、変わらない" do
+        expect_to_be_invalid(max_quantity: "12\u0000")
+      end
+
+      it "注文があれば、弁当の選択欄を出さず、上限だけを変えられる" do
+        create(:order, daily_menu: daily_menu, status: "canceled")
+        get edit_admin_daily_menu_path(daily_menu)
+        expect(response.parsed_body.css("select")).to be_empty
+
+        patch admin_daily_menu_path(daily_menu), params: { daily_menu: { max_quantity: "5" } }
+        expect(daily_menu.reload).to have_attributes(bento: bento, max_quantity: 5)
+      end
+
+      it "注文があるのに別の弁当が送られたら 422 で、理由と保存済みの弁当を出す" do
+        create(:order, daily_menu: daily_menu, status: "canceled")
+        bento.update!(on_sale: false)
+
+        expect_to_be_invalid(bento_id: create(:bento, name: "別の弁当").id)
+
+        expect(error_text(:bento)).to eq("注文があるため変えられません")
+        expect(response.body).to include("鮭の塩焼き弁当（非販売）").and(satisfy { |body| body.exclude?("別の弁当") })
+      end
+
+      # 確認がロックより前に出ると、同時に入った注文に気づかずに弁当を変えてしまう
+      it "献立の行をロックしてから、注文の有無を確かめる" do
+        other_id = create(:bento).id
+
+        expect_to_lock_before_checking_orders { patch_daily_menu(bento_id: other_id) }
       end
     end
   end

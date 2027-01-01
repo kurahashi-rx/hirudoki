@@ -330,13 +330,20 @@ ja:
         unregistered: 未登録
         max_quantity: "上限 %{count}"
         register: 登録する
+        edit: 変更する
       new:
         title: 日別献立の登録
       create:
         success: 献立を登録しました
+      edit:
+        title: 日別献立の変更
+      update:
+        success: 献立を更新しました
       form:
         bento_type: タイプ
         select_bento: 選択してください
         no_bentos: 販売中の弁当がありません
+        off_sale_bento: "%{name}（非販売）"
+        bento_locked: 注文があるので変えられない
         max_quantity_hint: 0〜1000の整数
       unregistrable: この日とタイプは登録できません

@@ -31,7 +31,7 @@ Rails.application.routes.draw do
     resources :delivery_areas, except: :show do
       resource :activation, only: :update, module: :delivery_areas
     end
-    resources :daily_menus, only: %i[index new create]
+    resources :daily_menus, only: %i[index new create edit update]
     resources :orders, only: :index
   end
 

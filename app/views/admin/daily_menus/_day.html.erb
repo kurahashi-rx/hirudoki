@@ -1,5 +1,7 @@
 <%# locals: (calendar:) %>
 <% date = calendar.selected_date %>
+<%# 押せる範囲を広げ、行の高さは変えない %>
+<% link_class = "-my-2.5 flex min-h-11 items-center font-bold text-gray-900 underline" %>
 <section id="day_menus" class="mt-4 overflow-hidden rounded-xl border-2 border-gray-900">
   <h2 class="border-b-2 border-gray-900 bg-gray-200 px-3 py-2 font-bold">
     <%= l(date, format: :month_day_weekday) %>
@@ -17,12 +19,11 @@
             <% end %>
             <span class="block text-sm"><%= t(".max_quantity", count: menu.max_quantity) %></span>
           </div>
+          <%= link_to t(".edit"), edit_admin_daily_menu_path(menu), class: link_class %>
         <% else %>
           <div><%= t(".unregistered") %></div>
           <% if DailyMenu.registrable_dates.cover?(date) %>
-            <%# 押せる範囲を広げ、行の高さは変えない %>
-            <%= link_to t(".register"), new_admin_daily_menu_path(date: date, bento_type: bento_type),
-                  class: "-my-2.5 flex min-h-11 items-center font-bold text-gray-900 underline" %>
+            <%= link_to t(".register"), new_admin_daily_menu_path(date: date, bento_type: bento_type), class: link_class %>
           <% end %>
         <% end %>
       </li>

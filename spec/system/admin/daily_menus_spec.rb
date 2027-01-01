@@ -101,7 +101,7 @@ RSpec.describe "管理者の日別献立", :aggregate_failures, type: :system do
 
       expect(page).to have_css("#day_menus h2", text: "12月31日（木）")
       expect(day_rows)
-        .to eq([ "和食 japaneseの弁当 上限 12", "洋食 westernの弁当 非販売 上限 12", "中華 未登録 登録する", "ヘルシー 未登録 登録する" ])
+        .to eq([ "和食 japaneseの弁当 上限 12 変更する", "洋食 westernの弁当 非販売 上限 12 変更する", "中華 未登録 登録する", "ヘルシー 未登録 登録する" ])
     end
 
     it "選んだ日だけに aria-current が付く" do
@@ -223,6 +223,71 @@ RSpec.describe "管理者の日別献立", :aggregate_failures, type: :system do
       click_link "キャンセル"
 
       expect(page).to have_css("#day_menus h2", text: "1月9日（土）")
+    end
+  end
+
+  describe "変更" do
+    let(:bento) { create(:bento, name: "酢豚弁当", bento_type: "chinese", position: 3) }
+    let!(:daily_menu) { create(:daily_menu, served_on: "2027-01-20", bento: bento, max_quantity: 20) }
+
+    before do
+      create(:bento, name: "油淋鶏弁当", bento_type: "chinese", position: 2)
+      create(:bento, name: "麻婆豆腐弁当", bento_type: "chinese", position: 1)
+      create(:bento, :off_sale, name: "休止の弁当", bento_type: "chinese")
+      create(:bento, name: "和食の弁当")
+    end
+
+    def open_form_from_list(date: "2027-01-20")
+      visit admin_daily_menus_path(date: date)
+      within("#day_menus") { find("li", text: "中華").click_link("変更する") }
+    end
+
+    it "一覧の「変更する」から、今の値が入った画面が開く" do
+      open_form_from_list
+
+      expect(page).to have_css("dl", text: "2027年1月20日（水）").and have_css("dl", text: "中華")
+      expect(page).to have_select("弁当", selected: "酢豚弁当", options: %w[麻婆豆腐弁当 油淋鶏弁当 酢豚弁当])
+      expect(page).to have_field("提供数上限", with: "20")
+    end
+
+    it "過ぎた日の献立にも「変更する」が出る" do
+      past = create(:daily_menu, bento: bento)
+      travel_to Time.zone.local(2026, 12, 31, 12, 0)
+
+      open_form_from_list(date: past.served_on)
+
+      expect(page).to have_css("dl", text: "2026年12月30日（水）")
+    end
+
+    it "今の弁当が非販売なら、選択肢に「（非販売）」を付けて出す" do
+      bento.update!(on_sale: false)
+      open_form_from_list
+
+      expect(page).to have_select("弁当", selected: "酢豚弁当（非販売）", options: %w[酢豚弁当（非販売） 麻婆豆腐弁当 油淋鶏弁当])
+    end
+
+    it "別の弁当に差し替えると、その提供日を選んだ一覧へ移る" do
+      open_form_from_list
+      select "油淋鶏弁当", from: "弁当"
+      click_button "更新する"
+
+      expect(page).to have_css("[role=status]", text: "献立を更新しました")
+      expect(page).to have_css("#day_menus h2", text: "1月20日（水）").and have_css("#day_menus li", text: "油淋鶏弁当")
+    end
+
+    it "注文があれば、弁当は表示だけにして理由を出す" do
+      create(:order, daily_menu: daily_menu)
+      open_form_from_list
+
+      expect(page).to have_text("酢豚弁当").and have_text("注文があるので変えられない")
+      expect(page).to have_no_select("弁当")
+    end
+
+    it "「キャンセル」で、その提供日を選んだ一覧へ戻る" do
+      open_form_from_list
+      click_link "キャンセル"
+
+      expect(page).to have_css("#day_menus h2", text: "1月20日（水）")
     end
   end
 end

@@ -1,6 +1,7 @@
 class Admin::DailyMenusController < Admin::BaseController
   # タイプは献立の列ではないので、献立の項目とは別に受け取る
   before_action :set_bento_type, only: %i[new create]
+  before_action :set_daily_menu, only: %i[edit update]
 
   def index
     # date があれば month は見ない
@@ -26,7 +27,26 @@ class Admin::DailyMenusController < Admin::BaseController
     end
   end
 
+  def edit
+  end
+
+  def update
+    # 提供日は変えられないので受け取らない
+    attributes = params.expect(daily_menu: %i[bento_id max_quantity])
+
+    # 同時に入る注文を待たせ、注文の有無を確かめてから保存するまでの間に注文が入らないようにする（ADR-0031）
+    if @daily_menu.with_lock { @daily_menu.update(attributes) }
+      redirect_to admin_daily_menus_path(date: @daily_menu.served_on), notice: t(".success")
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
   private
+    def set_daily_menu
+      @daily_menu = DailyMenu.find(params[:id])
+    end
+
     def daily_menu_params
       params.expect(daily_menu: %i[served_on bento_id max_quantity])
     end

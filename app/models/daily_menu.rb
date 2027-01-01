@@ -46,6 +46,16 @@ class DailyMenu < ApplicationRecord
     [ max_quantity - ordered_quantity, 0 ].max
   end
 
+  # 注文が1件でもあるか。キャンセル済みの注文も数える
+  def ordered?
+    orders.exists?
+  end
+
+  # 保存されている弁当。検証に失敗したときは、選んだ弁当ではなく、今の弁当を返す
+  def saved_bento
+    Bento.find(bento_id_in_database)
+  end
+
   private
 
   def served_on_must_be_registrable
@@ -56,7 +66,7 @@ class DailyMenu < ApplicationRecord
 
   # 注文は弁当を献立から辿るので、変えると、利用者が頼んだ弁当があとから変わる
   def bento_must_not_change_when_ordered
-    errors.add(:bento, :used_in_orders) if bento && orders.exists?
+    errors.add(:bento, :used_in_orders) if bento && ordered?
   end
 
   def bento_must_be_on_sale
