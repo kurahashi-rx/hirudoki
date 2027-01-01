@@ -11,7 +11,7 @@ RSpec.describe Order, :aggregate_failures do
 
   def build_order(menu: daily_menu, **attributes)
     described_class.new(user: user, daily_menu: menu, delivery_area: area, quantity: 1,
-                        delivery_address: "1-2-3", **attributes)
+                        delivery_address: "1-2-3", seen_bento_id: menu.bento_id, **attributes)
   end
 
   def messages(order)
@@ -229,6 +229,45 @@ RSpec.describe Order, :aggregate_failures do
       area.update!(active: false)
 
       expect(order.update(status: "received")).to be(true)
+    end
+  end
+
+  describe "画面を開いたあとの献立の変更" do
+    # 同じ献立を、管理者が別の画面で変えたことにする
+    def change_menu(**attributes)
+      DailyMenu.find(daily_menu.id).update!(attributes)
+    end
+
+    it "その献立の弁当が変わっていたら、ほかの理由より先に伝えて弾く" do
+      order = build_order
+      change_menu(bento: create(:bento), max_quantity: 0)
+
+      expect(order.place).to be(false)
+      expect(messages(order)).to eq([ "献立が変わりました。献立一覧から選び直してください" ])
+    end
+
+    it "その献立の提供数上限だけが変わったときは、残数が足りれば注文できる" do
+      order = build_order
+      change_menu(max_quantity: 1)
+
+      expect(order.place).to be(true)
+    end
+
+    it "同じ日の別のタイプの献立と、別の日の献立が変わっても注文できる" do
+      order = build_order
+      another_menu.update!(bento: create(:bento, :western))
+      create(:daily_menu, served_on: Date.new(2027, 1, 6)).destroy!
+
+      expect(order.place).to be(true)
+    end
+
+    it "見ていた弁当が分からない値なら弾く" do
+      [ nil, "", "abc", "0" ].each do |id|
+        order = build_order(seen_bento_id: id)
+
+        expect(order.place).to be(false), id.inspect
+        expect(messages(order)).to eq([ "献立が変わりました。献立一覧から選び直してください" ])
+      end
     end
   end
 

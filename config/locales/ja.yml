@@ -83,6 +83,7 @@ ja:
         order:
           attributes:
             base:
+              menu_changed: 献立が変わりました。献立一覧から選び直してください
               off_sale: この弁当は販売を終了しました
               deadline_passed: 締切（10:00）を過ぎました
               too_far_ahead: 注文できるのは14日先までです

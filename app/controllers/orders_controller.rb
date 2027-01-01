@@ -27,7 +27,7 @@ class OrdersController < ApplicationController
 
   private
     def order_params
-      params.expect(order: %i[quantity delivery_area_id delivery_address])
+      params.expect(order: %i[quantity delivery_area_id delivery_address seen_bento_id])
     end
 
     # 画面を開くときはクエリ、送信するときはフォームの値で受け取る。なければ 404

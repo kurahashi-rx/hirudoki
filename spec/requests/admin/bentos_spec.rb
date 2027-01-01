@@ -287,7 +287,7 @@ RSpec.describe "管理者の弁当", :aggregate_failures, type: :request do
         daily_menu = create(:daily_menu, bento: bento, served_on: Date.current.next_day)
         params = { quantity: "1", delivery_area_id: create(:delivery_area).id, delivery_address: "1-2-3" }
         sign_in_as_user(create(:user))
-        post orders_path, params: { order: params.merge(daily_menu_id: daily_menu.id) }
+        post orders_path, params: { order: params.merge(daily_menu_id: daily_menu.id, seen_bento_id: bento.id) }
       end
 
       it "非販売にすると注文できない" do

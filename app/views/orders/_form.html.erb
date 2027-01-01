@@ -10,6 +10,7 @@
       html: { novalidate: true }, data: { controller: "order-price" } do |f| %>
   <%= render "shared/form_errors", record: order %>
   <%= hidden_field_tag "order[daily_menu_id]", daily_menu.id %>
+  <%= hidden_field_tag "order[seen_bento_id]", bento.id %>
 
   <dl class="divide-y divide-gray-300 border-b border-gray-300">
     <% [ [ DailyMenu.human_attribute_name(:served_on), l(daily_menu.served_on, format: :month_day_weekday) ],

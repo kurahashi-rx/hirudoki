@@ -8,7 +8,7 @@ RSpec.describe "注文", :aggregate_failures, type: :request do
   let(:area) { create(:delivery_area) }
 
   def order_params(**overrides)
-    { order: { daily_menu_id: daily_menu.id, quantity: "1", delivery_area_id: area.id,
+    { order: { daily_menu_id: daily_menu.id, seen_bento_id: daily_menu.bento_id, quantity: "1", delivery_area_id: area.id,
                delivery_address: "1-2-3", **overrides } }
   end
 
@@ -175,6 +175,28 @@ RSpec.describe "注文", :aggregate_failures, type: :request do
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to include("残りが1個になりました。個数を減らしてください")
       expect(address_value).to eq("1-2-3")
+    end
+
+    # 画面を開いてから送信するまでの間に、献立の弁当を変える
+    def submit_after_bento_change
+      open_form
+      seen_bento_id = page.at("input[name='order[seen_bento_id]']")["value"]
+      daily_menu.update!(bento: create(:bento))
+      post orders_path, params: order_params(seen_bento_id: seen_bento_id)
+    end
+
+    it "画面を開いている間に献立の弁当が変わったら、注文せず、選び直してもらう" do
+      expect { submit_after_bento_change }.not_to change(Order, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("献立が変わりました。献立一覧から選び直してください")
+      expect(page.css("select")).to be_empty
+    end
+
+    it "見ていた弁当が配列で届いても、500にせず422にする" do
+      post orders_path, params: order_params(seen_bento_id: [ daily_menu.bento_id ])
+
+      expect(response).to have_http_status(:unprocessable_entity)
     end
 
     it "送信したときに1個も注文できなければ、入力欄を出さない" do

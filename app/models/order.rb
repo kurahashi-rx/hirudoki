@@ -6,6 +6,9 @@ class Order < ApplicationRecord
   belongs_to :daily_menu
   belongs_to :delivery_area
 
+  # 注文の画面で見ていた弁当の ID。画面を開いたあとに献立の弁当が変わったことに気づくために使う
+  attr_accessor :seen_bento_id
+
   enum :status, { ordered: "ordered", received: "received", canceled: "canceled" }, validate: true
 
   validates :quantity, presence: true,
@@ -78,6 +81,8 @@ class Order < ApplicationRecord
 
   def daily_menu_must_be_orderable
     return unless daily_menu
+    # 見ていたものと違う弁当の注文が入るのを防ぐ
+    return errors.add(:base, :menu_changed) if seen_bento_id.to_s != daily_menu.bento_id.to_s
 
     quantity_must_be_within_limits if check_orderable && !errors.include?(:quantity)
   end
