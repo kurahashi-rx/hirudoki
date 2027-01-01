@@ -87,6 +87,27 @@ RSpec.describe "管理者の配達エリア", :aggregate_failures, type: :system
     end
   end
 
+  describe "削除" do
+    let!(:delivery_area) { create(:delivery_area, name: "渋谷区神南") }
+
+    it "確認のダイアログで OK すると削除する" do
+      visit admin_delivery_areas_path
+      accept_confirm("「渋谷区神南」を削除しますか？") { click_button "削除する" }
+
+      expect(page).to have_css("[role=status]", text: "「渋谷区神南」を削除しました")
+      expect(page).to have_no_css("li h2")
+    end
+
+    it "使われているエリアは、確認を出さずに理由を出す" do
+      create(:order, delivery_area: delivery_area)
+      visit admin_delivery_areas_path
+      click_button "削除する"
+
+      expect(page).to have_css("[role=alert]", text: "「渋谷区神南」は注文か定期注文で使われているため削除できません")
+      expect(page).to have_css("li h2", text: "渋谷区神南")
+    end
+  end
+
   describe "登録" do
     it "一覧から登録フォームを開いて登録すると、一覧に出る" do
       visit admin_delivery_areas_path

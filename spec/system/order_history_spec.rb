@@ -25,7 +25,7 @@ RSpec.describe "注文履歴", :aggregate_failures, type: :system do
   end
 
   it "定期注文から生成した注文には「定期注文」を出す（R4）" do
-    create_order(recurring_order_id: insert_recurring_order(user: user, delivery_area: area))
+    create_order(recurring_order_id: create(:recurring_order, user: user, delivery_area: area).id)
 
     visit mypage_path
 

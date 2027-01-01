@@ -23,7 +23,7 @@ RSpec.describe "管理者の注文一覧", :aggregate_failures, type: :system do
 
   it "定期注文から生成した注文には「定期注文」を出す（R11）" do
     create(:order, user: user, delivery_area: area,
-                   recurring_order_id: insert_recurring_order(user: user, delivery_area: area))
+                   recurring_order_id: create(:recurring_order, user: user, delivery_area: area).id)
 
     visit admin_orders_path
 

@@ -1,8 +1,10 @@
 class Admin::DeliveryAreasController < Admin::BaseController
-  before_action :set_delivery_area, only: %i[edit update]
+  before_action :set_delivery_area, only: %i[edit update destroy]
 
   def index
     @delivery_areas = DeliveryArea.ordered
+    # 1件ずつ調べると問い合わせが増えるので、まとめて調べる
+    @unused_ids = DeliveryArea.unused.ids
   end
 
   def new
@@ -28,6 +30,16 @@ class Admin::DeliveryAreasController < Admin::BaseController
       redirect_to admin_delivery_areas_path, notice: t(".success")
     else
       render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    if @delivery_area.destroy
+      redirect_to admin_delivery_areas_path, notice: t(".success", name: @delivery_area.name), status: :see_other
+    else
+      # 無効のエリアには「無効にする」のボタンがないので、案内を付けない
+      alert = t(@delivery_area.active? ? ".in_use_active" : ".in_use", name: @delivery_area.name)
+      redirect_to admin_delivery_areas_path, alert: alert, status: :see_other
     end
   end
 

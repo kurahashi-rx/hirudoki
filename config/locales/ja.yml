@@ -13,6 +13,7 @@ ja:
       daily_menu: 日別献立
       delivery_area: 配達エリア
       order: 注文
+      recurring_order: 定期注文設定
       user: 利用者
     attributes:
       admin:
@@ -286,6 +287,10 @@ ja:
         title: 配達エリアの編集
       update:
         success: 配達エリアを更新しました
+      destroy:
+        success: "「%{name}」を削除しました"
+        in_use: "「%{name}」は注文か定期注文で使われているため削除できません"
+        in_use_active: "「%{name}」は注文か定期注文で使われているため削除できません。配達をやめる場合は「無効にする」を押してください"
       activations:
         update:
           activated: "「%{name}」を有効にしました"
@@ -299,6 +304,8 @@ ja:
         activate: 有効にする
         deactivate: 無効にする
         edit: 編集する
+        delete: 削除する
+        confirm_delete: "「%{name}」を削除しますか？"
     orders:
       index:
         title: 注文一覧

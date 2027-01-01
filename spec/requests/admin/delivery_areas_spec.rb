@@ -173,7 +173,7 @@ RSpec.describe "管理者の配達エリア", :aggregate_failures, type: :reques
       end
 
       it "定期注文設定で使われていても変えられる" do
-        insert_recurring_order(user: create(:user), delivery_area: delivery_area)
+        create(:recurring_order, delivery_area: delivery_area)
 
         expect { patch_delivery_area(name: "渋谷区宇田川町", postal_code: "1500042") }
           .to change { delivery_area.reload.attributes.values_at("name", "postal_code") }
@@ -237,10 +237,10 @@ RSpec.describe "管理者の配達エリア", :aggregate_failures, type: :reques
       end
 
       it "定期注文設定で使われていても無効にでき、設定は残る" do
-        insert_recurring_order(user: create(:user), delivery_area: delivery_area)
+        recurring_order = create(:recurring_order, delivery_area: delivery_area)
 
         expect { patch_activation("false") }.to change { delivery_area.reload.active }.to(false)
-        expect(Order.connection.select_values("SELECT delivery_area_id FROM recurring_orders")).to eq([ delivery_area.id ])
+        expect(recurring_order.reload).to have_attributes(delivery_area: delivery_area, active: true)
       end
     end
 
@@ -273,6 +273,52 @@ RSpec.describe "管理者の配達エリア", :aggregate_failures, type: :reques
 
         expect { post orders_path, params: { order: params } }.not_to change(Order, :count)
         expect(response).to have_http_status(422)
+      end
+    end
+  end
+
+  describe "削除" do
+    let!(:delivery_area) { create(:delivery_area, name: "渋谷区神南") }
+
+    def delete_delivery_area
+      delete admin_delivery_area_path(delivery_area)
+    end
+
+    it "未ログインなら削除せず、ログイン画面へ移る" do
+      expect { delete_delivery_area }.not_to change(DeliveryArea, :count)
+      expect_to_require_login
+    end
+
+    describe "ログイン済み" do
+      before { sign_in_as_admin(admin) }
+
+      it "使われていないエリアは削除して、一覧へ移る" do
+        expect { delete_delivery_area }.to change(DeliveryArea, :count).by(-1)
+        expect(response).to redirect_to(admin_delivery_areas_path)
+        expect(flash[:notice]).to eq("「渋谷区神南」を削除しました")
+      end
+
+      it "使われている有効なエリアは削除せず、理由と「無効にする」の案内を出す" do
+        create(:order, delivery_area: delivery_area)
+
+        expect { delete_delivery_area }.not_to change(DeliveryArea, :count)
+        expect(response).to redirect_to(admin_delivery_areas_path)
+        expect(flash[:alert]).to eq("「渋谷区神南」は注文か定期注文で使われているため削除できません。" \
+                                    "配達をやめる場合は「無効にする」を押してください")
+      end
+
+      it "使われている無効のエリアは削除せず、理由だけを出す" do
+        delivery_area.update!(active: false)
+        create(:recurring_order, delivery_area: delivery_area)
+
+        expect { delete_delivery_area }.not_to change(DeliveryArea, :count)
+        expect(flash[:alert]).to eq("「渋谷区神南」は注文か定期注文で使われているため削除できません")
+      end
+
+      it "削除の二重送信は 404" do
+        2.times { delete_delivery_area }
+
+        expect(response).to have_http_status(404)
       end
     end
   end

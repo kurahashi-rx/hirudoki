@@ -166,6 +166,40 @@ RSpec.describe DeliveryArea do
     end
   end
 
+  describe "削除（R13）" do
+    let!(:delivery_area) { create(:delivery_area) }
+
+    { "有効" => true, "無効" => false }.each do |label, active|
+      it "使われていない#{label}のエリアは消せる" do
+        delivery_area.update!(active: active)
+
+        expect { delivery_area.destroy }.to change(described_class, :count).by(-1)
+      end
+    end
+
+    { "注文" => ->(area) { create(:order, delivery_area: area) },
+      "キャンセル済みの注文" => ->(area) { create(:order, delivery_area: area, status: "canceled") },
+      "定期注文設定" => ->(area) { create(:recurring_order, delivery_area: area) },
+      "無効の定期注文設定" => ->(area) { create(:recurring_order, :inactive, delivery_area: area) } }
+      .each do |label, create_reference|
+      it "#{label}が1件だけでもあれば消せない" do
+        instance_exec(delivery_area, &create_reference)
+
+        expect { delivery_area.destroy }.not_to change(described_class, :count)
+      end
+    end
+  end
+
+  describe ".unused" do
+    it "注文からも定期注文設定からも使われていないエリアだけを返す" do
+      unused = create(:delivery_area)
+      create(:order)
+      create(:recurring_order)
+
+      expect(described_class.unused).to eq([ unused ])
+    end
+  end
+
   describe "DB の制約" do
     let!(:delivery_area) { create(:delivery_area, postal_code: "1500041") }
 

@@ -8,6 +8,6 @@
   <p class="py-8 text-center text-gray-600"><%= t(".empty") %></p>
 <% else %>
   <ul class="space-y-4">
-    <%= render partial: "delivery_area", collection: @delivery_areas %>
+    <%= render partial: "delivery_area", collection: @delivery_areas, locals: { unused_ids: @unused_ids } %>
   </ul>
 <% end %>

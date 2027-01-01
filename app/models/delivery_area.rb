@@ -4,6 +4,10 @@ class DeliveryArea < ApplicationRecord
   # strip は全角の空白を取り除かないので、[[:space:]] を使う
   SURROUNDING_SPACES = /\A[[:space:]]+|[[:space:]]+\z/
 
+  # 使われているエリアは削除できない（課題 3-7）。キャンセル済みの注文と、無効の定期注文設定も数える
+  has_many :orders, dependent: :restrict_with_error
+  has_many :recurring_orders, dependent: :restrict_with_error
+
   normalizes :postal_code, with: ->(postal_code) {
     postal_code.tr("０-９", "0-9").gsub(HYPHENS, "").gsub(SURROUNDING_SPACES, "")
   }
@@ -17,6 +21,8 @@ class DeliveryArea < ApplicationRecord
 
   scope :ordered, -> { order(:postal_code) }
   scope :active, -> { where(active: true) }
+  # 削除できるエリア
+  scope :unused, -> { where.missing(:orders, :recurring_orders) }
 
   # 画面に出す郵便番号（〒150-0041）
   def postal_code_text

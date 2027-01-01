@@ -1,3 +1,4 @@
+<%# locals: (delivery_area:, unused_ids:, **) %>
 <li class="<%= class_names("space-y-1 rounded-xl border-2 border-gray-900 p-4", "border-dashed text-gray-600": !delivery_area.active?) %>">
   <h2 class="font-bold break-words"><%= delivery_area.name %></h2>
   <p><%= delivery_area.postal_code_text %></p>
@@ -8,5 +9,9 @@
     <%= button_to t(delivery_area.active? ? ".deactivate" : ".activate"), admin_delivery_area_activation_path(delivery_area),
           method: :patch, params: { active: !delivery_area.active? }, class: button_class %>
     <%= link_to t(".edit"), edit_admin_delivery_area_path(delivery_area), class: button_class %>
+    <%# 削除できないときは確認を出さず、押したら理由を返す %>
+    <% confirm = t(".confirm_delete", name: delivery_area.name) if unused_ids.include?(delivery_area.id) %>
+    <%= button_to t(".delete"), admin_delivery_area_path(delivery_area), method: :delete, class: button_class,
+          form: { data: { turbo_confirm: confirm } } %>
   </div>
 </li>
