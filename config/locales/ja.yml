@@ -337,8 +337,13 @@ ja:
         success: 献立を登録しました
       edit:
         title: 日別献立の変更
+        delete: この献立を削除する
+        confirm_delete: "%{date}の「%{name}」の献立を削除しますか？"
       update:
         success: 献立を更新しました
+      destroy:
+        success: 献立を削除しました
+        in_use: 注文があるため削除できません
       form:
         bento_type: タイプ
         select_bento: 選択してください

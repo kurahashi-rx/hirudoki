@@ -1,3 +1,15 @@
 <% content_for :title, t(".title") %>
 
 <%= render "form", daily_menu: @daily_menu, bento_type: @daily_menu.saved_bento.bento_type %>
+
+<div class="mt-6 border-t border-gray-300 pt-6">
+  <% button_class = "min-h-11 w-full rounded-lg border-2 font-bold" %>
+  <% if @daily_menu.ordered? %>
+    <button type="button" disabled aria-describedby="delete_reason" class="<%= button_class %> border-gray-400 text-gray-500"><%= t(".delete") %></button>
+    <p id="delete_reason" class="mt-1 text-sm text-gray-600"><%= t("admin.daily_menus.destroy.in_use") %></p>
+  <% else %>
+    <% confirm = t(".confirm_delete", date: l(@daily_menu.served_on, format: :month_day_weekday), name: @daily_menu.saved_bento.name) %>
+    <%= button_to t(".delete"), admin_daily_menu_path(@daily_menu), method: :delete,
+          class: "#{button_class} cursor-pointer border-gray-900", form: { data: { turbo_confirm: confirm } } %>
+  <% end %>
+</div>

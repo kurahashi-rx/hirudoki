@@ -41,7 +41,7 @@
 | 配達エリアの編集 | `/admin/delivery_areas/:id/edit` | `admin/delivery_areas#edit` | 編集（送信は `admin/delivery_areas#update`） | A3 | あり |
 | 日別献立一覧 | `/admin/daily_menus` | `admin/daily_menus#index` | 見る | A4 | あり |
 | 日別献立の登録 | `/admin/daily_menus/new` | `admin/daily_menus#new` | 登録 | A4 | あり |
-| 日別献立の編集 | `/admin/daily_menus/:id/edit` | `admin/daily_menus#edit` | 編集（送信は `admin/daily_menus#update`）、削除（`admin/daily_menus#destroy`） | A4 | 予定 |
+| 日別献立の編集 | `/admin/daily_menus/:id/edit` | `admin/daily_menus#edit` | 編集（送信は `admin/daily_menus#update`）、削除（`admin/daily_menus#destroy`） | A4 | あり |
 | 定期注文の生成 | | | 対象日を指定して生成、結果を見る | A5 | 予定 |
 | 注文一覧 | `/admin/orders` | `admin/orders#index` | 見る（予定：氏名・提供日で絞り込む） | A6 | あり |
 | 注文の詳細 | | | 見る、ステータスの変更 | A6 | 予定 |

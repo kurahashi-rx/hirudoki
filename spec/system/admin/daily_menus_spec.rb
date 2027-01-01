@@ -290,4 +290,25 @@ RSpec.describe "管理者の日別献立", :aggregate_failures, type: :system do
       expect(page).to have_css("#day_menus h2", text: "1月20日（水）")
     end
   end
+
+  describe "削除" do
+    let!(:daily_menu) { create(:daily_menu, served_on: "2027-01-20", bento: bentos["chinese"]) }
+
+    it "確認してから削除し、その提供日を選んだ一覧へ移る" do
+      visit edit_admin_daily_menu_path(daily_menu)
+
+      accept_confirm("1月20日（水）の「chineseの弁当」の献立を削除しますか？") { click_button "この献立を削除する" }
+
+      expect(page).to have_css("[role=status]", text: "献立を削除しました")
+      expect(page).to have_css("#day_menus h2", text: "1月20日（水）").and have_no_css("#day_menus", text: "chineseの弁当")
+    end
+
+    it "注文があれば、ボタンを押せない見た目にして理由を結び付ける" do
+      create(:order, daily_menu: daily_menu)
+      visit edit_admin_daily_menu_path(daily_menu)
+
+      button = find_button("この献立を削除する", disabled: true)
+      expect(page).to have_css("##{button["aria-describedby"]}", text: "注文があるため削除できません")
+    end
+  end
 end

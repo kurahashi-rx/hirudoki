@@ -1,7 +1,7 @@
 class Admin::DailyMenusController < Admin::BaseController
   # タイプは献立の列ではないので、献立の項目とは別に受け取る
   before_action :set_bento_type, only: %i[new create]
-  before_action :set_daily_menu, only: %i[edit update]
+  before_action :set_daily_menu, only: %i[edit update destroy]
 
   def index
     # date があれば month は見ない
@@ -39,6 +39,15 @@ class Admin::DailyMenusController < Admin::BaseController
       redirect_to admin_daily_menus_path(date: @daily_menu.served_on), notice: t(".success")
     else
       render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    # 更新と同じく、注文の有無を確かめる前にロックする
+    if @daily_menu.with_lock { @daily_menu.destroy }
+      redirect_to admin_daily_menus_path(date: @daily_menu.served_on), notice: t(".success"), status: :see_other
+    else
+      redirect_to edit_admin_daily_menu_path(@daily_menu), alert: t(".in_use"), status: :see_other
     end
   end
 

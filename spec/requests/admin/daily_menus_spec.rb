@@ -341,4 +341,44 @@ RSpec.describe "管理者の日別献立", :aggregate_failures, type: :request d
       end
     end
   end
+
+  describe "DELETE /admin/daily_menus/:id" do
+    let!(:daily_menu) { create(:daily_menu, served_on: "2027-01-09") }
+
+    def delete_daily_menu
+      delete admin_daily_menu_path(daily_menu)
+    end
+
+    it "未ログインなら削除せず、ログイン画面へ移る" do
+      expect { delete_daily_menu }.not_to change(DailyMenu, :count)
+      expect(response).to redirect_to(admin_login_path)
+    end
+
+    describe "ログイン済み" do
+      before { sign_in_as_admin(admin) }
+
+      it "注文がなければ削除して、その提供日の一覧へ移る" do
+        expect { delete_daily_menu }.to change(DailyMenu, :count).by(-1)
+        expect(response).to redirect_to(admin_daily_menus_path(date: "2027-01-09"))
+      end
+
+      it "もう一度送られたら 404" do
+        2.times { delete_daily_menu }
+
+        expect(response).to have_http_status(404)
+      end
+
+      it "キャンセル済みの注文だけでも削除せず、変更画面へ戻して理由を出す" do
+        create(:order, daily_menu: daily_menu, status: "canceled")
+
+        expect { delete_daily_menu }.not_to change(DailyMenu, :count)
+        expect(response).to redirect_to(edit_admin_daily_menu_path(daily_menu))
+        expect(flash[:alert]).to eq("注文があるため削除できません")
+      end
+
+      it "献立の行をロックしてから、注文の有無を確かめる" do
+        expect_to_lock_before_checking_orders { delete_daily_menu }
+      end
+    end
+  end
 end
