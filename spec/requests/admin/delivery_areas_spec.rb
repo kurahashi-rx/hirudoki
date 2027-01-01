@@ -73,6 +73,15 @@ RSpec.describe "管理者の配達エリア", :aggregate_failures, type: :reques
         expect(response).to have_http_status(422)
       end
 
+      %i[name postal_code].each do |attribute|
+        it "#{attribute} にファイルを送られても、増えず 422" do
+          file = Rack::Test::UploadedFile.new(StringIO.new("1500042"), "text/plain", original_filename: "a.txt")
+
+          expect { post_delivery_area(attribute => file) }.not_to change(DeliveryArea, :count)
+          expect(response).to have_http_status(422)
+        end
+      end
+
       it "エラーのある欄は、エラーの文を指す（郵便番号は説明も）" do
         post_delivery_area(name: "", postal_code: "", active: "")
 
@@ -269,7 +278,8 @@ RSpec.describe "管理者の配達エリア", :aggregate_failures, type: :reques
 
       it "無効にしたエリアを送っても、注文できない" do
         switch_to("false")
-        params = { daily_menu_id: daily_menu.id, quantity: "1", delivery_area_id: delivery_area.id, delivery_address: "1-2-3" }
+        params = { daily_menu_id: daily_menu.id, seen_bento_id: daily_menu.bento_id, quantity: "1",
+                   delivery_area_id: delivery_area.id, delivery_address: "1-2-3" }
 
         expect { post orders_path, params: { order: params } }.not_to change(Order, :count)
         expect(response).to have_http_status(422)
