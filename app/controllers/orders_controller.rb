@@ -2,6 +2,7 @@
 class OrdersController < ApplicationController
   before_action :require_user
   before_action :set_daily_menu, only: %i[new create]
+  before_action :reject_file_in_address, only: :create
 
   def new
     @order = Order.new(user: current_user, daily_menu: @daily_menu, quantity: 1, **last_destination)
@@ -28,6 +29,11 @@ class OrdersController < ApplicationController
   private
     def order_params
       params.expect(order: %i[quantity delivery_area_id delivery_address seen_bento_id])
+    end
+
+    # 住所にファイルを送られると、オブジェクトを文字にしたものが保存されるので弾く
+    def reject_file_in_address
+      head :unprocessable_entity if order_params[:delivery_address].is_a?(ActionDispatch::Http::UploadedFile)
     end
 
     # 画面を開くときはクエリ、送信するときはフォームの値で受け取る。なければ 404

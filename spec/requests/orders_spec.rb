@@ -167,6 +167,13 @@ RSpec.describe "注文", :aggregate_failures, type: :request do
       expect(Order.count).to eq(0)
     end
 
+    it "住所にファイルを送ると、注文せず 422" do
+      file = Rack::Test::UploadedFile.new(StringIO.new("1-2-3"), "text/plain", original_filename: "a.txt")
+
+      expect { post orders_path, params: order_params(delivery_address: file) }.not_to change(Order, :count)
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
     it "画面を開いている間に残数が減ったら、入力を残して伝える" do
       daily_menu.update!(max_quantity: 1)
 
