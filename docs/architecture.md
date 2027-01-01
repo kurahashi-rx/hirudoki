@@ -1,6 +1,6 @@
 # hirudoki の構成
 
-最終更新：2027-01-01（献立の編集・削除）
+最終更新：2027-01-02（デプロイのしかたに、鍵の時間制限と止め方を追加）
 
 「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は献立一覧（`/menus`。`/` はログイン中ならマイページ、未ログインなら献立一覧へ移る）、注文（`/orders/new`）、利用者登録（`/signup`）、利用者のログイン（`/login`）、注文履歴を出すマイページ（`/mypage`）と注文の詳細（`/orders/:id`）、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、弁当の詳細（`/admin/bentos/:id`）と編集（`/admin/bentos/:id/edit`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）、編集（`/admin/delivery_areas/:id/edit`）、日別献立一覧（`/admin/daily_menus`）と登録フォーム（`/admin/daily_menus/new`）と編集（`/admin/daily_menus/:id/edit`）、注文一覧（`/admin/orders`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面があるのは `admins`・`bentos`・`delivery_areas`・`daily_menus`・`users`・`orders`。`/admin` 配下は管理者の、マイページと注文は利用者のログインが必要。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、機能ごとの仕様は `docs/specs/` に書く。
@@ -40,9 +40,14 @@ SSH 鍵にパスフレーズがあるので、先に `ssh-agent` に登録して
 
 ```bash
 eval "$(ssh-agent -s)"
-ssh-add <デプロイ用の秘密鍵のパス>
+ssh-add -t 1h <デプロイ用の秘密鍵のパス>
 bin/kamal deploy
+ssh-agent -k
 ```
+
+- `-t 1h` は、登録した鍵を1時間で使えなくする指定
+- `ssh-agent` はターミナルを閉じても残るので、終わったら同じターミナルで `ssh-agent -k` を実行して止める
+- 止め忘れは `ps -o pid,lstart,cmd -C ssh-agent` で確かめ、`pkill -u "$USER" -x ssh-agent` でまとめて止める（鍵のファイルは消えない）
 
 初回デプロイ時の実測（2GB のサーバー）：全体の使用は約 920MB（アプリ約 305MiB、PostgreSQL 約 97MiB、kamal-proxy 約 9MiB）で、ADR-0010 の見積もりの範囲。
 
