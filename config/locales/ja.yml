@@ -286,12 +286,18 @@ ja:
         title: 配達エリアの編集
       update:
         success: 配達エリアを更新しました
+      activations:
+        update:
+          activated: "「%{name}」を有効にしました"
+          deactivated: "「%{name}」を無効にしました"
       form:
         postal_code_hint: 7桁の数字。ハイフンはあってもなくてもよい
         active: 有効にする（オフにすると利用者の選択肢に出ない）
       delivery_area:
         active: 有効
         inactive: 無効
+        activate: 有効にする
+        deactivate: 無効にする
         edit: 編集する
     orders:
       index:

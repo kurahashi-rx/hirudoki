@@ -67,6 +67,26 @@ RSpec.describe "管理者の配達エリア", :aggregate_failures, type: :system
     end
   end
 
+  describe "有効切替" do
+    it "ボタン1つで無効にする" do
+      create(:delivery_area, name: "渋谷区神南")
+      visit admin_delivery_areas_path
+      click_button "無効にする"
+
+      expect(page).to have_css("[role=status]", text: "「渋谷区神南」を無効にしました")
+      expect(page).to have_css("li.border-dashed", text: "渋谷区神南")
+    end
+
+    it "ボタン1つで有効に戻す" do
+      create(:delivery_area, :inactive, name: "渋谷区神南")
+      visit admin_delivery_areas_path
+      click_button "有効にする"
+
+      expect(page).to have_css("[role=status]", text: "「渋谷区神南」を有効にしました")
+      expect(page).to have_css("li:not(.border-dashed)", text: "渋谷区神南")
+    end
+  end
+
   describe "登録" do
     it "一覧から登録フォームを開いて登録すると、一覧に出る" do
       visit admin_delivery_areas_path

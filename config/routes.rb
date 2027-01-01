@@ -28,7 +28,9 @@ Rails.application.routes.draw do
     resources :bentos do
       resource :sale, only: :update, module: :bentos
     end
-    resources :delivery_areas, only: %i[index new create edit update]
+    resources :delivery_areas, only: %i[index new create edit update] do
+      resource :activation, only: :update, module: :delivery_areas
+    end
     resources :daily_menus, only: %i[index new create]
     resources :orders, only: :index
   end

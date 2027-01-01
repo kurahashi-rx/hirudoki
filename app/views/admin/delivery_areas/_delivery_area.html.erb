@@ -5,6 +5,8 @@
 
   <% button_class = "flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg border-2 border-gray-900 text-sm font-bold" %>
   <div class="grid grid-cols-3 gap-2 pt-2">
+    <%= button_to t(delivery_area.active? ? ".deactivate" : ".activate"), admin_delivery_area_activation_path(delivery_area),
+          method: :patch, params: { active: !delivery_area.active? }, class: button_class %>
     <%= link_to t(".edit"), edit_admin_delivery_area_path(delivery_area), class: button_class %>
   </div>
 </li>

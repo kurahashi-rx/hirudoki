@@ -181,4 +181,99 @@ RSpec.describe "管理者の配達エリア", :aggregate_failures, type: :reques
       end
     end
   end
+
+  describe "有効切替" do
+    let!(:delivery_area) { create(:delivery_area, name: "渋谷区神南") }
+
+    def patch_activation(value, id: delivery_area.id)
+      patch admin_delivery_area_activation_path(id), params: { active: value }
+    end
+
+    it "未ログインなら切り替えず、ログイン画面へ移る" do
+      expect { patch_activation("false") }.not_to change { delivery_area.reload.active }
+      expect_to_require_login
+    end
+
+    describe "ログイン済み" do
+      before { sign_in_as_admin(admin) }
+
+      it "無効にする操作は、2回届いても無効のまま" do
+        2.times { patch_activation("false") }
+
+        expect(delivery_area.reload.active).to be(false)
+        expect(response).to redirect_to(admin_delivery_areas_path)
+        expect(flash[:notice]).to eq("「渋谷区神南」を無効にしました")
+      end
+
+      it "有効に戻せる" do
+        delivery_area.update!(active: false)
+
+        patch_activation("true")
+
+        expect(delivery_area.reload.active).to be(true)
+        expect(flash[:notice]).to eq("「渋谷区神南」を有効にしました")
+      end
+
+      [ nil, "", "abc", "0" ].each do |value|
+        it "#{value.inspect} は、何も変えず 422" do
+          delivery_area.update!(active: false)
+
+          expect { patch_activation(value) }.not_to change { delivery_area.reload.active }
+          expect(response).to have_http_status(422)
+        end
+      end
+
+      it "存在しないエリアの切り替えは 404" do
+        patch_activation("false", id: 0)
+
+        expect(response).to have_http_status(404)
+      end
+
+      it "注文で使われていても無効にでき、注文は残る" do
+        order = create(:order, delivery_area: delivery_area)
+
+        expect { patch_activation("false") }.to change { delivery_area.reload.active }.to(false)
+        expect(order.reload.delivery_area).to eq(delivery_area)
+      end
+
+      it "定期注文設定で使われていても無効にでき、設定は残る" do
+        insert_recurring_order(user: create(:user), delivery_area: delivery_area)
+
+        expect { patch_activation("false") }.to change { delivery_area.reload.active }.to(false)
+        expect(Order.connection.select_values("SELECT delivery_area_id FROM recurring_orders")).to eq([ delivery_area.id ])
+      end
+    end
+
+    describe "利用者の注文" do
+      let(:daily_menu) { create(:daily_menu, served_on: Date.current.next_day) }
+
+      # 管理者のログインは、利用者のログインで切れるので、毎回ログインし直す
+      def switch_to(value)
+        sign_in_as_admin(admin)
+        patch_activation(value)
+        sign_in_as_user(create(:user))
+      end
+
+      def area_options
+        get new_order_path(daily_menu_id: daily_menu.id)
+        response.parsed_body.css("select[name='order[delivery_area_id]'] option").map(&:text)
+      end
+
+      it "無効にすると選択肢から消え、有効に戻すとまた出る" do
+        switch_to("false")
+        expect(area_options).to eq([ "選択してください" ])
+
+        switch_to("true")
+        expect(area_options).to eq([ "選択してください", "渋谷区神南" ])
+      end
+
+      it "無効にしたエリアを送っても、注文できない" do
+        switch_to("false")
+        params = { daily_menu_id: daily_menu.id, quantity: "1", delivery_area_id: delivery_area.id, delivery_address: "1-2-3" }
+
+        expect { post orders_path, params: { order: params } }.not_to change(Order, :count)
+        expect(response).to have_http_status(422)
+      end
+    end
+  end
 end
