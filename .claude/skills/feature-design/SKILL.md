@@ -13,6 +13,7 @@ disable-model-invocation: true
 
 - `docs/requirements/`（全部。決まりは別の章にも散らばっている）。手元になければ、始めずに知らせる
 - `docs/features.md`（今回の範囲）、`docs/development-flow.md`（古い仕様書の扱い）、`docs/specs/_template.md`（書式）
+- `docs/specs/rules.md`（あれば）
 - `docs/specs/usecases.md`、`docs/specs/common.md`、`docs/er.md`、`docs/wireframes/`、関係する ADR
 - 似た機能のコードとスペック
 - `docs/testing.md`
@@ -25,6 +26,8 @@ disable-model-invocation: true
    - 状態が多い画面なのに詳細がなければ、先に描いて確認をもらう（まとまりごとに1回）
    - 画面の行き来が変わるときは、画面遷移図も直す
 2. ひな形から設計を書く
+   - `docs/specs/rules.md` があれば、対象のユースケースが付いた行を全部拾い、設計の「根拠」に番号（B1 など）を書く
+   - `rules.md` の「機能の設計で決めること」に対象のユースケースのものがあれば、それも決める
    - 「〜できない」場合と、境界値（通る値と弾く値）を必ず書く
    - [testing.md の 3-1](../../../docs/testing.md#3-1-主なテスト観点) のとおりに観点と照らし、当てはまる観点の境界値や「できないとき」を足す。照らした表は残さない
    - 「テスト」列は、[testing.md の2章](../../../docs/testing.md#2-テスト種別)から、保証したいことが言える種類を選ぶ。複数で言えるなら上の行を選ぶ。同じことは重ねず、保証することが違えば両方書く
