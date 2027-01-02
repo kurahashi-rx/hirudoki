@@ -1,6 +1,6 @@
 # hirudoki の構成
 
-最終更新：2027-01-02（本番データの初期化の手順を追加）
+最終更新：2027-01-02（レビューの取り決めと記録の置き場所を追加）
 
 「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は献立一覧（`/menus`。`/` はログイン中ならマイページ、未ログインなら献立一覧へ移る）、注文（`/orders/new`）、利用者登録（`/signup`）、利用者のログイン（`/login`）、注文履歴を出すマイページ（`/mypage`）と注文の詳細（`/orders/:id`）、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、弁当の詳細（`/admin/bentos/:id`）と編集（`/admin/bentos/:id/edit`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）、編集（`/admin/delivery_areas/:id/edit`）、日別献立一覧（`/admin/daily_menus`）と登録フォーム（`/admin/daily_menus/new`）と編集（`/admin/daily_menus/:id/edit`）、注文一覧（`/admin/orders`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面があるのは `admins`・`bentos`・`delivery_areas`・`daily_menus`・`users`・`orders`。`/admin` 配下は管理者の、マイページと注文は利用者のログインが必要。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、機能ごとの仕様は `docs/specs/` に書く。
@@ -192,10 +192,12 @@ Rails 標準と違うところだけを書く。
 | `docs/adr/` | 設計判断の記録 |
 | `docs/specs/` | 機能ごとの仕様書（ルール、作るもの、テストの種類）と、全体のユースケース一覧（`usecases.md`）、どの機能にも共通の決まり（`common.md`）。新しい仕様書は、ひな形（`_template.md`）から `<機能>.md` を1ファイルで作る。配達エリアと献立だけは、前の進め方で作った `<機能>/` のフォルダ（`spec.md`・`design.md`・`tests.md`）のまま残す |
 | `docs/testing.md` | どの機能にも共通のテストの決まり |
+| `docs/review.md` | どの機能にも共通のレビューの決まり |
+| `docs/reviews/` | レビューの記録。書式は `docs/review.md` の4章 |
 | `docs/er.md` | 業務データの DB のテーブルの ER 図。テーブルを追加・変更したら、同じコミットで直す |
 | `docs/features.md` | 機能一覧。画面の名前・URL・コントローラー・ユースケースの対応と、作る順番（マイルストーン） |
 | `docs/wireframes/` | ワイヤーフレーム。`all-screens.html` は画面遷移図と全画面のざっくりした絵。状態が多い画面の詳細は、まとまりごとに1ファイル（`order.html` など）。`bento/` は M1 で描いた弁当まわり。配達エリアと献立の詳細は `docs/specs/<機能>/wireframe.html` |
-| `docs/development-flow.md` | 開発の進め方（フェーズ、STEP、説明チェック、AI の使い分け） |
+| `docs/development-flow.md` | 開発の進め方（フェーズ、STEP、AI の使い分け） |
 | `docs/worklog.md` | 作業ログ。提出物の1つ |
 | `config/ci.rb` | `bin/ci` の手順。RSpec と Tailwind のビルドに差し替えてある |
 | `.github/workflows/ci.yml` | CI。本番用イメージが作れるかを確かめる `docker-build` ジョブを足してある |
