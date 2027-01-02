@@ -193,6 +193,12 @@ RSpec.describe Order, :aggregate_failures do
       expect_rejected(build_order, "1月5日（火）は、もう3個注文しています")
     end
 
+    it "[order-R11] 受取済の注文も、同じ日の合計に数える" do
+      create(:order, user: user, daily_menu: another_menu, quantity: 3, status: "received")
+
+      expect_rejected(build_order, "1月5日（火）は、もう3個注文しています")
+    end
+
     it "キャンセル済み、ほかの日、ほかの利用者の注文は、合計に数えない" do
       create(:order, user: user, daily_menu: another_menu, quantity: 3, status: "canceled")
       create(:order, user: user, daily_menu: create(:daily_menu, served_on: Date.new(2027, 1, 6)), quantity: 3)
@@ -229,6 +235,24 @@ RSpec.describe Order, :aggregate_failures do
       area.update!(active: false)
 
       expect(order.update(status: "received")).to be(true)
+    end
+  end
+
+  describe "DB の制約" do
+    [ 0, 4 ].each do |quantity|
+      it "個数が#{quantity}の注文は、検証を飛ばしても保存できない" do
+        order = create(:order)
+
+        expect { order.update_column(:quantity, quantity) }
+          .to raise_error(ActiveRecord::StatementInvalid, /orders_quantity_valid/)
+      end
+    end
+
+    it "決まっていないステータスは、検証を飛ばしても保存できない" do
+      order = create(:order)
+
+      expect { order.update_column(:status, "shipped") }
+        .to raise_error(ActiveRecord::StatementInvalid, /orders_status_valid/)
     end
   end
 

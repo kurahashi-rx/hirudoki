@@ -102,6 +102,21 @@ RSpec.describe "注文", :aggregate_failures, type: :request do
       expect(address_value).to eq("新しい住所")
     end
 
+    def create_own_and_newer_other_orders
+      create(:order, user: user, daily_menu: past_menu, delivery_area: area, delivery_address: "自分の住所",
+                     created_at: 2.days.ago)
+      create(:order, daily_menu: daily_menu, delivery_address: "他人の住所", created_at: 1.day.ago)
+    end
+
+    it "[order-R16] ほかの利用者の新しい注文は、初期値に入れない" do
+      create_own_and_newer_other_orders
+
+      open_form
+
+      expect(selected_area).to eq(area.name)
+      expect(address_value).to eq("自分の住所")
+    end
+
     it "直近のエリアが無効なら、エリアだけ未選択にする" do
       create(:order, user: user, daily_menu: past_menu, delivery_area: create(:delivery_area, :inactive),
                      delivery_address: "前の住所")

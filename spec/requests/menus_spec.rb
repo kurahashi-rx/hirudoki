@@ -43,6 +43,22 @@ RSpec.describe "献立一覧", :aggregate_failures, type: :request do
     end
   end
 
+  # 注文済2個、受取済1個、キャンセル済3個の注文がある献立を作る
+  def create_menu_with_orders
+    daily_menu = create(:daily_menu, max_quantity: 10)
+    { "ordered" => 2, "received" => 1, "canceled" => 3 }.each do |status, quantity|
+      create(:order, daily_menu: daily_menu, status: status, quantity: quantity)
+    end
+  end
+
+  it "[order-R5] 一覧の残数は、注文済と受取済の個数を引き、キャンセル済は引かない" do
+    create_menu_with_orders
+
+    get menus_path
+
+    expect(Nokogiri::HTML5(response.body).at("main li").text).to include("残り 7個")
+  end
+
   it "4タイプ以外の値は「すべて」にする" do
     create(:daily_menu)
 
