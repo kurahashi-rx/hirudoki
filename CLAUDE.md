@@ -26,11 +26,13 @@
 
 ## テストの書き方
 
-| 粒度 | 種類 | フォルダ |
-|---|---|---|
-| 単体 | モデルスペック | `spec/models/` |
-| 結合 | リクエストスペック | `spec/requests/` |
-| 総合寄り | システムスペック（ブラウザ） | `spec/system/` |
+テストは `docs/testing.md` に従う。
+
+| テスト種別 | フォルダ |
+|---|---|
+| モデルスペック | `spec/models/` |
+| リクエストスペック | `spec/requests/` |
+| システムスペック（ブラウザ） | `spec/system/` |
 
 - システムスペックは headless Chrome で動く（`spec/support/capybara.rb`）
 - 画面を含むスペックの前に、Tailwind の CSS がビルドされている必要がある（`bin/dev` 起動中なら自動、なければ `bin/rails tailwindcss:build`）
