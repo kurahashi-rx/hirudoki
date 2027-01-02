@@ -1,6 +1,6 @@
 # 基本設計の資料どうしのつながりを点検する。アプリのルートで実行する：
 #   ruby .claude/skills/basic-design/check.rb
-# 見るのは、リンク切れと書き漏れだけ。中身が正しいかは見ない。
+# 見るのは、リンク切れ、書き漏れ、印の付け忘れだけ。中身が正しいかは見ない。
 problems = []
 
 read = lambda do |path|
@@ -19,7 +19,9 @@ rules = read.call("docs/specs/rules.md")
 
 # 1. 全部のユースケースが機能一覧にあるか（「U6〜U9」は U6、U7、U8、U9 と読む）
 in_features = features.gsub(/([A-Z])(\d+)〜\1?(\d+)/) { ($2.to_i..$3.to_i).map { |n| "#{$1}#{n}" }.join(" ") }
-usecases.scan(/^\|\s*([A-Z]\d+)\s*\|/).flatten.each do |id|
+usecase_ids = usecases.scan(/^\|\s*([A-Z]\d+)\s*\|/).flatten
+problems << "usecases.md からユースケースを読み取れない（「| U1 |」の形で書く）" if usecase_ids.empty? && !usecases.empty?
+usecase_ids.each do |id|
   problems << "features.md に #{id} がない" unless in_features.match?(/(?<![A-Za-z0-9])#{id}(?!\d)/)
 end
 
@@ -29,6 +31,19 @@ ids.tally.each { |id, count| problems << "絵の id が重なっている：#{id
 (html.scan(/href="#([^"]*)"/).flatten.uniq - ids).each { |id| problems << "絵のリンク先がない：##{id}" }
 in_map = html.scan(%r{<svg.*?</svg>}m).join.scan(/href="#([^"]+)"/).flatten
 (ids - in_map).each { |id| problems << "遷移図に箱がない：#{id}" }
+
+# 絵の印（?1 など）と「仮に決めた所」の番号が合い、番号のリンクが印のある画面を指しているか
+section = %r{<section[^>]*\sid="([^"]+)"[^>]*>(.*?)</section>}m
+mark = %r{<b class="q">(\?\d+)</b>}
+marks = html.scan(section).to_h { |id, body| [ id, body.scan(mark).flatten ] }
+notes = html.gsub(section, "")
+noted = notes.scan(mark).flatten
+(marks.values.flatten.uniq - noted).each { |number| problems << "「仮に決めた所」にない印：#{number}" }
+(noted.uniq - marks.values.flatten).each { |number| problems << "絵に印がない：#{number}" }
+noted.tally.each { |number, count| problems << "「仮に決めた所」の番号が重なっている：#{number}" if count > 1 }
+note_links = notes.scan(%r{<a href="#([^"]+)"><b class="q">(\?\d+)</b></a>})
+(noted.uniq - note_links.map(&:last)).each { |number| problems << "「仮に決めた所」の番号にリンクがない：#{number}" }
+note_links.each { |id, number| problems << "#{number} のリンク先に印がない：##{id}" unless marks.fetch(id, []).include?(number) }
 
 # 3. 機能一覧と絵が、もれなく対応しているか
 linked = features.scan(/all-screens\.html#([\w-]+)/).flatten.uniq
