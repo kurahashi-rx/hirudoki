@@ -48,9 +48,9 @@ disable-model-invocation: true
 - 突き合わせで直した所と、解釈が分かれる所
 - 当てはまるか迷ったテスト観点（迷ったものだけ）
 
-あわせて、設計を読んで気づいたことのメモを求める（[review.md の4章](../../../docs/review.md#4-記録)の「メモの書き方」）。
+あわせて、設計を読んで気づいたことを聞く。
 
 ## OK が出たら
 
-1. [review.md の4章](../../../docs/review.md#4-記録)の書式で `docs/reviews/YYYY-MM-DD-<機能>.md` を作り、「設計」を書く。メモがなければ「気づきなし」と書く
+1. [review.md の4章](../../../docs/review.md#4-記録)のとおりに `docs/reviews/YYYY-MM-DD-<機能>.md` を作り、「設計」を書く
 2. 設計、記録、一緒に直した資料だけをコミットする（push はしない）。次のコマンド `/feature-build $0` を伝える。
