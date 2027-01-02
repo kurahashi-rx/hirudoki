@@ -187,7 +187,7 @@ Rails 標準と違うところだけを書く。
 | `spec/` | テスト（RSpec）。`test/` は使わない |
 | `spec/config/` | アプリの設定を確かめるスペック |
 | `spec/support/capybara_chrome_reset.rb` | Chrome 158 以降の問題の回避策（ADR-0006）。Capybara を上げたら最初に確認する |
-| `.claude/skills/` | Claude Code のスキル。進め方（`docs/development-flow.md`）の要件定義と STEP ごとに1つ置く（`/define-requirements`、`/feature-design`、`/feature-build`、`/feature-release`）。`/check-requirements` は、成果物を課題とレギュレーションに突き合わせる |
+| `.claude/skills/` | Claude Code のスキル。進め方（`docs/development-flow.md`）の要件定義、基本設計と、STEP ごとに1つ置く（`/define-requirements`、`/basic-design`、`/feature-design`、`/feature-build`、`/feature-release`）。`/check-requirements` は、成果物を課題とレギュレーションに突き合わせる |
 | `docs/requirements/` | 課題の仕様とレギュレーション。絶対条件で、ADR や仕様書より優先する。書き換えない。課題文は git の管理外で、手元にだけ置く（リポジトリにはフォルダだけがある） |
 | `docs/adr/` | 設計判断の記録 |
 | `docs/specs/` | 機能ごとの仕様書（ルール、作るもの、テストの種類）と、全体のユースケース一覧（`usecases.md`）、どの機能にも共通の決まり（`common.md`）。新しい仕様書は、ひな形（`_template.md`）から `<機能>.md` を1ファイルで作る。配達エリアと献立だけは、前の進め方で作った `<機能>/` のフォルダ（`spec.md`・`design.md`・`tests.md`）のまま残す |

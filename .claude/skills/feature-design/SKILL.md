@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # STEP1：機能の設計
 
-対象：`docs/specs/$0.md`（前からあるフォルダなら `docs/specs/$0/spec.md`）（引数の全体：$ARGUMENTS）。機能名がないときは、`docs/features.md` の「作る順番」から次の候補を挙げて聞く。
+対象：`docs/specs/$0.md`（前からあるフォルダなら `docs/specs/$0/spec.md`）（引数の全体：$ARGUMENTS）。機能名がないときは、`docs/features.md` の「作る順番」から（なければ、状態が「予定」の画面から）次の候補を挙げて聞く。
 
 ## 読むもの
 
