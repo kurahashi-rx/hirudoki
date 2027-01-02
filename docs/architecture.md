@@ -1,6 +1,6 @@
 # hirudoki の構成
 
-最終更新：2027-01-02（レビューの取り決めと記録の置き場所を追加）
+最終更新：2027-01-02（未決事項にレビューで「後で」にしたものを追加）
 
 「ひるどき」は、お昼のお弁当を注文できる Rails 8.1 アプリ。今の画面は献立一覧（`/menus`。`/` はログイン中ならマイページ、未ログインなら献立一覧へ移る）、注文（`/orders/new`）、利用者登録（`/signup`）、利用者のログイン（`/login`）、注文履歴を出すマイページ（`/mypage`）と注文の詳細（`/orders/:id`）、管理者のログイン（`/admin/login`）、弁当一覧（`/admin/bentos`）と登録フォーム（`/admin/bentos/new`）、弁当の詳細（`/admin/bentos/:id`）と編集（`/admin/bentos/:id/edit`）、配達エリア一覧（`/admin/delivery_areas`）と登録フォーム（`/admin/delivery_areas/new`）、編集（`/admin/delivery_areas/:id/edit`）、日別献立一覧（`/admin/daily_menus`）と登録フォーム（`/admin/daily_menus/new`）と編集（`/admin/daily_menus/:id/edit`）、注文一覧（`/admin/orders`）。テーブルは、これから作る機能の分も含めて全部作ってある（[ER 図](er.md)）。画面があるのは `admins`・`bentos`・`delivery_areas`・`daily_menus`・`users`・`orders`。`/admin` 配下は管理者の、マイページと注文は利用者のログインが必要。
 この資料は「今どうなっているか」の全体図。課題の仕様（絶対条件）は `docs/requirements/`、設計判断の理由は `docs/adr/`、機能ごとの仕様は `docs/specs/` に書く。
@@ -205,4 +205,6 @@ Rails 標準と違うところだけを書く。
 
 ## 未決事項
 
-なし
+- ヘルスチェック（`/up`）は、アプリの起動だけを見ていて、DB の接続を確かめない。足すなら、デプロイの切り替えに使う `/up` は変えず、別の URL にする案（2027-01-02 時点では直さない。監視がないので、足すだけでは気づけない）
+- `config/routes.rb` の並び順と書き方：`root` を一番上にし、`menus` と `mypage` は `resources`・`resource` で書ける（次に `routes.rb` を触るときに直す）
+- 献立の更新に、改ざんで配列だけの値が届くと 422 ではなく 400 になる。400 のままでよいが、`Admin::DailyMenusController#update_params` のコメントが動きと違う（次に触るときに直す）
